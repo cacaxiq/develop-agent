@@ -18,8 +18,9 @@ cycle:
   human_approval:          # points that wait for your "ok"
     - pitch
     - architecture
+    - specs                # the sequence of specifications, before anything is built
     - foundation           # pipeline and environments, before the first feature commit
-    - story                # the plan of each story, before it is implemented
+    - spec                 # each spec, before it is implemented
     - production
   worktrees: false         # true: independent tasks in parallel, each in its own git worktree
 
@@ -69,6 +70,15 @@ security:
   skill:                   # empty: inherit from your preferences (default security-review)
   block_on: high           # findings at or above this severity reject the cycle
 
+memory:
+  graph:                   # empty: inherit from your preferences (default graphify)
+
+research:                  # market research in discovery
+  tool:                    # empty: inherit from your preferences; none: Claude's own web research
+  depth: basic             # basic | deep
+  regions: []              # markets to look at, e.g. [BR, PT]
+  focus:                   # what matters most: competitors, pricing, regulation...
+
 infra:
   provider:                # empty: you are asked before the foundation is built
   iac:
@@ -85,6 +95,12 @@ deploy:
       url:
       how:
       confirm: true        # always asks for confirmation before publishing
+
+budget:                    # token budget; empty limits mean no limit
+  tokens_total:            # for the whole project, e.g. 5000000
+  tokens_per_spec:         # for each spec, e.g. 400000
+  warn_at: 80              # percent at which the team warns you
+  on_limit: ask            # ask: stop and ask you | stop: stop the run
 
 models:                    # optional per-agent override, e.g. architect: opus
 

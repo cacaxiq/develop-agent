@@ -7,7 +7,7 @@ Requested environment: $ARGUMENTS
 
 Follow the `develop:protocol` skill. With no argument, use the first environment under `deploy.environments` in `.develop/config.yml`.
 
-1. If the foundation is not closed (`state.md`), run step 3 "Foundation" of `/develop:start` and stop there.
+1. If the foundation is not closed (`state.md`), run step 4 "Foundation" of `${CLAUDE_PLUGIN_ROOT}/commands/start.md` and stop there.
 2. If the environment does not exist in `config.yml` or has no `how`, ask the user how it is published. Do not invent a procedure and do not choose a provider.
 3. Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-cycle.sh"` for the latest cycle. If it fails, show what is missing and stop, unless the user explicitly asks to publish anyway.
 4. For production, delegate the **release** audit to `develop:security` first.

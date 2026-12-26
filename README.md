@@ -4,18 +4,22 @@ A full team of AI agents for software development. Starting from an idea, the ag
 
 Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts versioned as files, an explicit workflow, and agents with well-defined roles.
 
-> Status: **v0.2 — early**. The plugin validates and its gate script, hooks and board are tested; the full workflow has not yet been run end to end on a real product.
+> Status: **v0.3 — early**. The plugin validates and its scripts, hooks and board are tested; the full workflow has not yet been run end to end on a real product.
 
-![The board: agents, hand-offs, tasks and activity](docs/board.png)
+![The mine: each agent is a miner, each accepted spec a gem](docs/board.png)
 
 ## What makes it different
 
+- **Just talk.** No commands to remember: say what you want — an idea, "continue", "the login is broken", "publish it" — and the team routes it. Every change still gets a record.
+- **Specs before code.** After the architecture, the work is cut into minimal, ordered specifications with explicit dependencies and parallel waves; agents execute them one by one. They export to Azure DevOps, Jira or a spreadsheet.
+- **Traceable.** Requests, decisions, changes, evidence and history are plain Markdown in the repository, linked to each other, sealed in a hash-chained ledger and checked in CI.
 - **Language-agnostic.** The team is opinionated about principles — simplicity, scalability, clean architecture, DDD, TDD, clean code — not about languages. There is no built-in default stack.
 - **Set your tools once.** A personal preferences file tells the team what you always work with, so you never repeat it to the architect.
 - **Deployable from day one.** The pipeline and the first environment are closed before any feature is written, so every accepted story is live.
 - **Security in the flow.** A security agent audits the design, the pipeline, every cycle and every release.
 - **Proven, not claimed.** QA uses the running product, and a gate script reads the verdicts before anything is published.
-- **Visual.** A board shows the agents working, who handed what to whom and what QA sent back — readable by people who are not developers.
+- **On a budget.** Set a token limit for the project and per spec; the team records what each agent spends and stops at the limit.
+- **Visual.** The mine: each agent is a miner that digs while it works, tires as it spends tokens and finds a gem when a spec is accepted. Click anything for its full trace — readable by people who are not developers.
 
 ## Requirements
 
@@ -45,17 +49,22 @@ To update: `/plugin marketplace update develop-agent`.
 
 ## Usage
 
+Just say what you want:
+
 ```
-/develop:start a booking app for barbershops with online payment
+I have an idea: a booking app for barbershops with online payment.
 ```
+
+The team takes it from there and asks when it needs you. Later, "continue", "add export to PDF", "the login is broken", "where are we?" or "publish it" all work the same way. The commands below are optional shortcuts.
 
 | Command | What it does |
 |---|---|
 | `/develop:setup` | saves your stack, tools, security and git preferences once, for every project |
 | `/develop:start <idea>` | full workflow, from idea to published product |
 | `/develop:pitch <idea>` | PO only: discovery, pitch, PRD and backlog |
-| `/develop:architecture` | architect only: design, technology mapping and task plan |
-| `/develop:cycle [story]` | one cycle: implement → verify → review → security → QA → publish |
+| `/develop:architecture` | architect only: design, technology mapping, then the specs |
+| `/develop:cycle [spec]` | one cycle for a spec: implement → verify → review → security → QA → publish |
+| `/develop:export [target]` | CSV of stories, specs and tasks for Azure DevOps, Jira or a spreadsheet |
 | `/develop:security [scope]` | security audit of the design, foundation, cycle or release |
 | `/develop:qa` | runs QA on the current state, in the running product |
 | `/develop:deploy [environment]` | publishes to an environment, or closes the delivery foundation |
@@ -86,16 +95,17 @@ Each agent has a default model (a stronger one for `po`, `architect`, `reviewer`
 ## The workflow
 
 ```
-idea → PO → Architect → Infra + Deploy ─► ┌ Devs → Verify → Reviewer → Security → QA ┐ ─► published
-            (design audit)  (foundation)  └──────────── sent back: next cycle ────────┘     per story
+idea → PO → Architect → Specs → Infra + Deploy ─► ┌ Devs → Verify → Reviewer → Security → QA ┐ ─► published
+          (design audit) (plan)   (foundation)    └──────────── sent back: next cycle ────────┘     per spec
 ```
 
 1. **PO** restates the idea, asks what is open, then writes the pitch, the PRD and the backlog.
 2. **Architect** designs the domain, boundaries and contracts and maps them to your stack; **Security** audits the design.
-3. **Infra** and **Deploy** close the path from a commit to a running environment, before any feature exists.
-4. For each story: **Devs** implement test-first, the checks run, **Reviewer** and **Security** audit, and **QA** proves it in the running product. Anything rejected goes back to the dev, the architect or the PO and the cycle repeats.
-5. An accepted story is committed and published automatically; **Deploy** confirms it and **QA** smoke-tests the environment.
-6. Production is released with your confirmation.
+3. **Architect** writes the specs: minimal, ordered, with dependencies and parallel waves. The first spec is always the foundation.
+4. **Infra** and **Deploy** close the path from a commit to a running environment, before any feature exists.
+5. For each spec, in order: **Devs** implement test-first, the checks run, **Reviewer** and **Security** audit, and **QA** proves it in the running product. Anything rejected goes back to the dev, the architect or the PO and the cycle repeats.
+6. An accepted spec is committed and published automatically; **Deploy** confirms it and **QA** smoke-tests the environment.
+7. Production is released with your confirmation.
 
 Details in [docs/workflow.md](docs/workflow.md).
 
@@ -107,13 +117,22 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 .develop/
 ├── config.yml          # your preferences: stack, tests, infra, deploy
 ├── templates/          # artifact templates, copied from the plugin
-├── board/              # the visual board (index.html + state.js)
+├── board/              # the mine (index.html + generated state.js)
 ├── pitch.md            # PO
 ├── prd.md              # PO
-├── backlog.md          # PO — stories and acceptance criteria
+├── backlog.md          # PO — index of stories
+├── stories/            # S-NNN — one requirement each, with acceptance criteria
 ├── architecture.md     # architect
 ├── discovery.md        # PO — what was understood and the open questions
 ├── adr/                # architecture decision records
+├── specs/              # SP-NNN — the ordered steps the team executes, and plan.md
+├── changes/            # C-NNN — one record per feature, fix or tweak, with its trace
+├── history.md          # append-only line per accepted change
+├── lessons.md          # rules learned from recurring findings
+├── activity.log        # append-only hand-offs and decisions
+├── cost.log            # tokens spent per agent and spec
+├── ledger.log          # hash chain sealing the evidence
+├── export/             # CSV for Azure DevOps, Jira, spreadsheets
 ├── infra.md            # environments, variables, how a commit is published
 ├── security/           # design and foundation audits
 ├── ux/                 # flows and design system
@@ -128,9 +147,15 @@ Run `/develop:setup` once to save what you always work with in `~/.develop/prefe
 
 Precedence: project `config.yml` > your `preferences.yml` > the architect's decision (recorded in an ADR, and asked when unclear). Details in [docs/configuration.md](docs/configuration.md).
 
+## Memory and traceability
+
+The memory is the `.develop/` folder itself: plain Markdown with frontmatter and `[[wikilinks]]`, versioned with the code. It opens as a linked vault in Obsidian or any Markdown tool, and depends on none. A graph index (`graphify` by default, if installed) can sit on top to let agents navigate instead of reading everything; it is derived data and can be rebuilt or swapped.
+
+For audits, every accepted change has a record that links the request to the spec, the story, the tasks, the commits, the gate reports and the publication. Reports are sealed in `.develop/ledger.log`, a SHA-256 chain: edit a sealed report and `scripts/ledger.sh verify` fails. On its own that makes tampering detectable, not impossible — it becomes a guarantee when the pipeline re-runs the checks and verifies the ledger on a protected branch. See [docs/workflow.md](docs/workflow.md#integrity-of-the-evidence).
+
 ## The board
 
-`/develop:board` opens `.develop/board/index.html`, a single self-contained page with no server and no dependencies. It shows each agent's status, the hand-offs between them, the feedback paths from QA, stories, tasks, open findings and an activity log, and refreshes by itself while the team works. Its Preferences tab is a form that builds your `preferences.yml`.
+`/develop:board`, or just asking to see the board, opens `.develop/board/index.html`: a single self-contained page with no server and no dependencies, generated from the records by `scripts/board.sh`. Each agent is a miner — digging while it works, holding a gem when its part is done, flagged when blocked, and tiring as it spends tokens against the budget. Each accepted spec becomes a gem in the vault. Selecting a miner, a gem, a spec or a change opens its full trace: what was asked, what was done, tasks, gate verdicts, findings, cost and the activity trail. It refreshes by itself while the team works. Its Preferences tab is a form that builds your `preferences.yml`.
 
 ## Repository layout
 
@@ -138,9 +163,9 @@ Precedence: project `config.yml` > your `preferences.yml` > the architect's deci
 .claude-plugin/   plugin and marketplace manifests
 agents/           the team's agents
 commands/         the /develop:* commands
-skills/           protocol, engineering principles, testing, design baseline, stack notes
+skills/           team (conversation router), protocol, engineering principles, testing, design baseline, stack notes
 hooks/            session restore, compaction guidance, secret guard
-scripts/          cycle gate, hook scripts, repository validation
+scripts/          cycle gate, board data, export, ledger, hook scripts, repository validation
 board/            the visual board
 templates/        templates for the .develop/ artifacts
 docs/             workflow and configuration documentation

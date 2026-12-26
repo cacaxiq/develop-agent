@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-26
+
+### Added
+- `team` skill: the whole workflow driven by plain conversation; commands are optional shortcuts.
+- Specs phase: minimal, ordered specifications with dependencies and parallel waves (`specs/SP-NNN`, `specs/plan.md`), executed one at a time.
+- `scripts/export.sh` and `/develop:export`: CSV for Azure DevOps, Jira and spreadsheets.
+- Traceability: change records (`changes/C-NNN`), append-only `history.md` and `activity.log`, `lessons.md`, one file per story, wikilinks between records.
+- `scripts/ledger.sh`: SHA-256 chain that seals reports and detects later edits.
+- Token budget: limits per project and per spec, `cost.log`, warnings and a hard stop.
+- Optional graph index (`memory.graph`, Graphify by default) and market-research tool choice.
+
+### Changed
+- The board is now the mine: animated miners, gems for accepted specs, energy that drains with token spend, and click-through details with the full trace. Its data is generated from the records by `scripts/board.sh` instead of being written by the orchestrator.
+- Cycles run per spec instead of per story; approvals add `specs` and `spec`.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

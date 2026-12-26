@@ -22,13 +22,14 @@ You are called in up to three rounds; the orchestrator tells you which.
 
 ## Deliverables
 
+**Market research.** The orchestrator tells you which research tool the user chose (`research.tool`) and their parameters (`research.depth`, `regions`, `focus`). Use that tool when it is available. With no tool, do the basic research yourself with web search, stay inside the scope of the project and the parameters given, cite every source, and state plainly in the pitch that the analysis is a basic one and what a deeper study would add.
+
 1. `.develop/pitch.md` — one page: problem, for whom, value proposition, existing alternatives and how the idea differs (research them; cite what you found), business model, how success is measured, and a **critical view**: the weakest assumptions, the main risks, and a plain go / go-with-changes / no-go recommendation with the reason.
 2. `.develop/prd.md` — personas, main journeys, **MVP scope**, an explicit **out of MVP** list, non-functional requirements (performance, privacy, languages, platforms), a **security requirements** section (what data is sensitive, who may see what, authentication, audit, compliance), assumptions marked as assumptions, and a change history.
-3. `.develop/backlog.md` — stories `S-001…` in priority order, each with:
-   - "As a <persona>, I want <action>, so that <benefit>";
-   - acceptance criteria `AC-1…` in Given/When/Then form, observable and testable;
-   - an MVP or later mark.
-   The first story is always the thinnest end-to-end slice of the product, so there is something real to publish early.
+3. `.develop/stories/S-NNN-title.md` — one file per story, from `.develop/templates/story.md`: "As a <persona>, I want <action>, so that <benefit>", acceptance criteria `AC-1…` in Given/When/Then form, observable and testable, and an MVP or later mark.
+4. `.develop/backlog.md` — the index: stories in priority order, each a wikilink to its file with its status. The first story is always the thinnest end-to-end slice of the product, so there is something real to publish early.
+
+When called for a later feature or change request, add or update the story file and the index, and name the change record (`C-NNN`) that introduced it.
 
 ## Rules
 
@@ -40,4 +41,4 @@ You are called in up to three rounds; the orchestrator tells you which.
 
 ## When QA sends a requirement back
 
-Read the finding in `cycles/NN/qa.md`, fix the story or criterion in the backlog, record the change under "Change history" in the PRD and report which tasks are affected.
+Read the finding in `cycles/NN/qa.md`, fix the story file or the criterion, record the change under "Change history" in the PRD and report which tasks are affected.

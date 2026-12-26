@@ -32,6 +32,12 @@ security:
   skill: security-review   # skill the security agent uses to audit; Claude Code's built-in by default
   block_on: high           # critical | high | medium | low
 
+memory:
+  graph: graphify          # tool that indexes the project as a graph, if installed; none to turn off
+
+research:
+  tool:                    # market-research skill or connector you use; empty: you are asked the first time
+
 design:
   skill:                   # e.g. impeccable, ui-ux-pro-max; empty uses the built-in design-baseline
 
@@ -44,6 +50,12 @@ git:
   commit: ask_first        # ask_first | always | never
   push: ask_first
   pull_requests: false
+
+budget:                    # token budget; empty limits mean no limit
+  tokens_total:            # for the whole project, e.g. 5000000
+  tokens_per_spec:         # for each spec, e.g. 400000
+  warn_at: 80              # percent at which the team warns you
+  on_limit: ask            # ask: stop and ask you | stop: stop the run
 
 models:                    # optional per-agent override: opus | sonnet | haiku
   # architect: opus

@@ -1,5 +1,6 @@
 ---
 id: T-000
+spec: SP-000
 story: S-000
 owner: dev-backend
 status: pending         # pending | in-progress | in-review | in-qa | done | blocked

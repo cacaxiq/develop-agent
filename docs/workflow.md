@@ -16,9 +16,28 @@
 |---|---|---|---|---|
 | 1 | Discovery and pitch | `po` | `discovery.md`, `pitch.md`, `prd.md`, `backlog.md` | answers to the open questions; `pitch` |
 | 2 | Architecture | `architect`, `security` | `architecture.md`, `adr/`, `tasks/`, `security/design.md` | `architecture` |
-| 3 | Foundation | `infra`, `deploy`, `security` | walking skeleton, pipeline, environments, `infra.md`, `security/foundation.md` | provider; first commit and push; `foundation` |
-| 4 | Cycles, one story at a time | `dev-*`, `reviewer`, `security`, `qa`, `deploy` | code and tests, `cycles/NN/` reports, a published increment | `story` plan, unless an autonomy grant covers it |
-| 5 | Production release | `security`, `deploy` | release audit, `cycles/NN/deploy.md` | `production`, always |
+| 3 | Specs | `architect` | `specs/SP-NNN-*.md`, `specs/plan.md`, `tasks/` | `specs` |
+| 4 | Foundation | `infra`, `deploy`, `security` | walking skeleton, pipeline, environments, `infra.md`, `security/foundation.md` | provider; first commit and push; `foundation` |
+| 5 | Cycles, one spec at a time | `dev-*`, `reviewer`, `security`, `qa`, `deploy` | code and tests, `cycles/NN/` reports, a published increment | each `spec`, unless an autonomy grant covers it |
+| 6 | Production release | `security`, `deploy` | release audit, `cycles/NN/deploy.md` | `production`, always |
+
+## Talking instead of commanding
+
+The `team` skill is the front door. It reads what the user says, restates it when it is long or ambiguous, and routes it: a new idea, "continue", a feature, a fix, a tweak, a status or history question, a publication, an approval, an autonomy grant, a budget or a preference. Features, fixes and tweaks each open a change record before any work, so nothing is done loose. Commands are shortcuts to the same flows.
+
+## Specs
+
+After the architecture is approved the architect cuts the work into specifications: minimal, ordered, each with its dependencies and a wave number. Specs in the same wave do not depend on each other and may run in parallel; a spec never starts before the ones it depends on are accepted. `SP-001` is always the foundation; what everything needs (data store, authentication, application shell) follows; then one user-facing step at a time. Each spec is detailed enough to be built by an agent with no other context and is broken into tasks, one owner each.
+
+The hierarchy is story → spec → task, and `scripts/export.sh` writes it as CSV:
+
+| Ours | Azure DevOps | Jira |
+|---|---|---|
+| Story `S-NNN` | Feature | Epic |
+| Spec `SP-NNN` | User Story | Story |
+| Task `T-NNN` | Task | Sub-task |
+
+`work-items.csv` carries every field for spreadsheets. The import files were validated as well-formed CSV; they have not been imported into a live Azure DevOps or Jira instance by the maintainers.
 
 ## The foundation
 
@@ -63,11 +82,25 @@ The next cycle opens with only the open findings. On reaching `cycle.max_qa_cycl
 
 ## Approval and autonomy
 
-By default the team waits at `pitch`, `architecture`, `foundation`, each `story` plan and `production`. You can grant a bounded run — "run S-003 to S-007 without stopping" — which is recorded in `state.md`, covers only that range and expires with it. Dependencies outside the approved list, anything that costs money, destructive actions, and the first commit and push always ask.
+By default the team waits at `pitch`, `architecture`, `specs`, `foundation`, each `spec` and `production`. You can grant a bounded run — "run SP-003 to SP-007 without stopping" — which is recorded in `state.md`, covers only that range and expires with it. Dependencies outside the approved list, anything that costs money, destructive actions, and the first commit and push always ask.
 
 ## Security
 
 The `security` agent runs at four moments — design, foundation, every cycle, release — using the skill set under `security.skill` (`security-review`, Claude Code's built-in, by default) plus its own checklist. A missing skill never means a skipped audit. Findings at or above `security.block_on` reject the cycle.
+
+## Integrity of the evidence
+
+A report written on a developer's machine is a claim, and local files can always be edited. The team therefore layers three things:
+
+1. **Sealing.** When a gate passes, `scripts/ledger.sh seal` records the SHA-256 of each report in `.develop/ledger.log`, every line chained to the previous one. Sealed reports are never edited; a correction is a new cycle.
+2. **Independent re-run.** The pipeline built in the foundation runs the `verify` commands itself and `ledger.sh verify`. A local "approved" does not publish anything the pipeline rejects.
+3. **Protected history.** Protect the delivery branch, forbid force-push, require the pipeline checks, and optionally require signed commits and review for changes under `.develop/`.
+
+The ledger alone is tamper-evident, not tamper-proof: someone who can rewrite history can rebuild the chain. Layers 2 and 3 are what turn it into a guarantee, and they live in the pipeline and the repository settings, outside the developer's machine.
+
+## Budget
+
+`budget` in the configuration sets a token limit for the project and per spec. After each delegation the orchestrator records the agent's usage with `scripts/board.sh cost`; the script warns at the configured percentage and returns a distinct exit code at the limit, where the team stops and asks. Totals count agent runs, not the orchestrating conversation, so they are a lower bound.
 
 ## Hooks
 
@@ -79,15 +112,14 @@ Three small shell hooks, with no dependencies, active only in projects that have
 
 ## Parallelism
 
-Stories run one at a time, and tasks in sequence, by default. Independent tasks may run in parallel; with `cycle.worktrees: true` each runs in its own git worktree. Pull requests are opt-in (`git.pull_requests`).
+Specs run one at a time, in plan order, and tasks in sequence, by default. Specs of the same wave may run in parallel when you ask for it; with `cycle.worktrees: true` each runs in its own git worktree. Pull requests are opt-in (`git.pull_requests`).
 
 ## The board
 
-The orchestrating command rewrites `.develop/board/state.js` at every hand-off; `.develop/board/index.html` reloads it every few seconds. The schema is in the `protocol` skill.
+`scripts/board.sh` generates `.develop/board/state.js` from the records — stories, specs, tasks, changes, reports, findings, activity and cost — so nobody writes board data by hand. `.develop/board/index.html` reloads it every few seconds.
 
 ## Open items
 
-- Lessons carried between cycles and projects.
 - Approvals made from the board.
 - A golden-path scenario test of the whole workflow.
 - Support for harnesses other than Claude Code.

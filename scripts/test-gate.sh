@@ -27,4 +27,19 @@ printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null && fail "guard al
 printf '%s' "$commit" | DEVELOP_HOOKS=off sh "$here/guard-commit.sh" 2>/dev/null || fail "guard ignored DEVELOP_HOOKS=off"
 printf '{"tool_input":{"command":"ls"}}' | sh "$here/guard-commit.sh" 2>/dev/null || fail "guard blocked an unrelated command"
 
-echo "OK  gate and guard behave as expected"
+printf 'budget:\n  tokens_total: 1000\n  warn_at: 80\n' > .develop/config.yml
+sh "$here/board.sh" cost dev-backend 500 SP-001 >/dev/null || fail "cost under the limit was refused"
+rc=0; sh "$here/board.sh" cost dev-backend 600 SP-001 >/dev/null || rc=$?
+[ "$rc" -eq 3 ] || fail "cost over the limit did not exit 3"
+grep -q '"tokens":1100' .develop/board/state.js || fail "board state does not carry the cost"
+grep -q 'window.DEVELOP_STATE' .develop/board/state.js || fail "board state was not written"
+
+sh "$here/ledger.sh" seal 01 >/dev/null
+sh "$here/ledger.sh" verify >/dev/null || fail "ledger refused untouched records"
+printf '# report\n\nVERDICT: APPROVED\n\nedited later\n' > .develop/cycles/01/qa.md
+sh "$here/ledger.sh" verify >/dev/null && fail "ledger missed an edited report"
+sh "$here/ledger.sh" seal 01 >/dev/null
+sed -i.bak '1s/|[0-9a-f]*|/|0000|/' .develop/ledger.log
+sh "$here/ledger.sh" verify >/dev/null && fail "ledger missed a rewritten line"
+
+echo "OK  gate, guard, board and ledger behave as expected"

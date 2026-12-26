@@ -21,8 +21,10 @@ Create or update the user's preferences so they never have to repeat them to the
    - principles to enforce (clean architecture, DDD, TDD, SOLID — all on by default);
    - security: the audit skill the security agent uses (`security-review`, Claude Code's built-in, by default; or another installed security skill) and the severity that blocks a cycle (`high` by default). Check that the chosen skill is available and say so if it is not;
    - design skill (Impeccable, UI UX Pro Max, or the built-in `develop:design-baseline`);
+   - memory: the graph index tool (`graphify` by default — local and free; `none`; or another tool by name). Explain in one line that the memory itself is always plain Markdown in the repository, readable by Obsidian or any editor, and that the graph is an optional index on top. Check that the chosen tool is available and say how to install it if it is not;
    - languages: conversation, artifacts, code and commits;
    - git: whether to ask before commits and pushes, and whether to use pull requests;
+   - budget: a token limit for the project and per spec, the warning percentage, and what to do at the limit (ask or stop). Explain that it counts agent runs and is a lower bound;
    - model per agent, only if the user wants to override the defaults;
    - any free-text instruction, saved under `notes`.
 3. Accept any technology the user names; the options you offer are suggestions, not a closed list.

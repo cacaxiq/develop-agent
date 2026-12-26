@@ -9,5 +9,6 @@ echo "[Develop Agent] This project is run by the Develop Agent team. Saved state
 echo
 head -c 4000 .develop/state.md
 echo
+echo "The user talks in plain language and needs no commands: handle what they ask through the develop:team skill, which routes it and records every change."
 echo "Continue from this state. Before acting, re-read .develop/config.yml and the reports of the open cycle. Standing permissions and autonomy grants are only the ones recorded above."
 exit 0

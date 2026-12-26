@@ -27,6 +27,9 @@ There is no built-in default stack. An empty field means "decide per project". T
 - **`security`** — the audit skill the security agent uses (`security-review` by default) and the severity that rejects a cycle.
 - **`languages`** — conversation, artifacts, code and commits, and the product's UI languages.
 - **`git`** — whether commits and pushes ask first, and whether pull requests are used.
+- **`memory.graph`** — the graph index tool (`graphify` by default, `none` to turn off). The memory itself is always the Markdown in `.develop/`.
+- **`research`** — the market-research tool used in discovery and its parameters; with none, Claude's own web research.
+- **`budget`** — token limits for the project and per spec, the warning percentage and what to do at the limit.
 - **`models`** — per-agent model override.
 - **`cycle.human_approval`**, **`verify`**, **`dependencies.approval`**, **`deploy`** — project only: approval points, the deterministic checks, the dependency gate, and the environments.
 - **`notes`** — free-text instructions in your own words, treated by every agent as coming from you.

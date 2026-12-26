@@ -102,6 +102,9 @@ for path, text in texts.items():
     for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)", text):
         if not (ROOT / ref.rstrip("/.")).exists():
             err(f"{rel}: ${{CLAUDE_PLUGIN_ROOT}}/{ref} does not exist")
+    for ref in re.findall(r"scripts/([a-z-]+\.sh)", text):
+        if not (ROOT / "scripts" / ref).exists():
+            err(f"{rel}: script {ref} does not exist")
     for ref in re.findall(r"\.develop/templates/([a-z-]+\.(?:md|yml))", text):
         if not (ROOT / "templates" / ref).exists():
             err(f"{rel}: template {ref} does not exist")
