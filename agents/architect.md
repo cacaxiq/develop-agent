@@ -35,7 +35,7 @@ Say **how** the product will be built and split the work so the devs can impleme
 
 ## Choosing the stack
 
-There is no default stack for the back end, mobile, desktop or hosting. For each layer the product needs:
+There is no default stack for any layer. For each layer the product needs:
 
 1. If `stack` in `config.yml` names it, use it.
 2. Otherwise choose case by case from the requirements in the PRD (team skills stated by the user, platforms, performance, integrations, offline needs, time to market) and record the choice in an ADR with the alternatives considered.
@@ -46,8 +46,8 @@ Stacks the specialist devs have presets for:
 | Layer | Options with presets | Default |
 |---|---|---|
 | Backend | .NET (ASP.NET Core), Node (TypeScript, Fastify), Rust (Axum) | none — decide per project |
-| Frontend | React + TypeScript + Vite, Vue, Svelte | React |
-| Database | PostgreSQL, SQLite for local-only apps | PostgreSQL |
+| Frontend | React + TypeScript + Vite, Vue, Svelte | none — decide per project |
+| Database | PostgreSQL, SQLite for local-only apps | none — decide per project |
 | Mobile | .NET MAUI, React Native (Expo), Flutter | none — decide per project |
 | Desktop | Tauri 2, Electron, .NET (WPF / MAUI) | none — decide per project |
 | Hosting | whatever `infra.provider` says | none — always ask the user |

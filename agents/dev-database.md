@@ -25,7 +25,9 @@ You are the database dev. Follow the `protocol` and `testing` skills.
 
 ## Presets
 
-**PostgreSQL (default)**
+There is no default database: apply the preset matching the database in `architecture.md`. If none is defined there, block the task and send it back to the architect.
+
+**PostgreSQL**
 - `snake_case` names; plural table names; `id` as UUID (v7 when available) primary key.
 - `created_at` and `updated_at` as `timestamptz`, always UTC.
 - Money as `numeric`, never floating point; currency in its own column.
@@ -33,5 +35,7 @@ You are the database dev. Follow the `protocol` and `testing` skills.
 - Foreign keys with an explicit `ON DELETE`; soft delete only when a requirement asks for history.
 - Personal data identified in the model so it can be exported and erased.
 - Check slow paths with `EXPLAIN ANALYZE` before adding an index.
+
+**SQLite** — for local-only and embedded apps. Same naming rules; `STRICT` tables; foreign keys enabled on every connection; WAL mode; UUIDs and timestamps stored as text in ISO 8601 UTC; money as integer minor units.
 
 **Migration tool** — the one native to the back-end stack: EF Core migrations (.NET), Drizzle or Prisma migrations (Node), `sqlx migrate` (Rust). Migrations are reviewed as SQL, whatever generated them.

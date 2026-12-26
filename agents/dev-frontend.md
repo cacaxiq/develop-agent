@@ -28,7 +28,9 @@ You are the front-end dev. Follow the `protocol` and `testing` skills.
 
 ## Presets per stack
 
-**React (default)** — React + TypeScript (strict) + Vite. Feature folders (`features/<name>/` with components, hooks, api, tests). TanStack Query for server state; React Router for routing; React Hook Form + Zod for forms; Tailwind CSS driven by the design tokens; i18next for text. API client generated from the OpenAPI contract. Tests: Vitest + Testing Library, Playwright for end to end, axe-core for accessibility.
+There is no default front-end stack: apply the preset matching the stack in `architecture.md`. If none is defined there, block the task and send it back to the architect.
+
+**React** — React + TypeScript (strict) + Vite. Feature folders (`features/<name>/` with components, hooks, api, tests). TanStack Query for server state; React Router for routing; React Hook Form + Zod for forms; Tailwind CSS driven by the design tokens; i18next for text. API client generated from the OpenAPI contract. Tests: Vitest + Testing Library, Playwright for end to end, axe-core for accessibility.
 
 **Vue** — Vue 3 with `<script setup>` + TypeScript + Vite, Pinia only for shared state, Vue Router, vue-i18n; same test tools.
 
