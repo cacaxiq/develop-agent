@@ -4,20 +4,22 @@ Presets are the defaults each specialist falls back on. Precedence, highest firs
 
 1. `.develop/config.yml` — what the user set.
 2. `.develop/architecture.md` and ADRs — what the architect decided.
-3. The presets below, which are also written into each agent.
+3. The presets below, which are also written into each agent. A preset says how to build in a stack once it is chosen; it does not choose the stack.
 
-## Default stack
+## Stack choice
 
-Used by the architect when `stack` in `config.yml` is empty and no requirement points elsewhere.
+There is no default stack for the back end, mobile, desktop or hosting. When `stack` in `config.yml` is empty, the architect chooses case by case from the requirements, records the choice in an ADR, and asks the user when the requirements do not clearly favor one option. The hosting provider is always the user's choice.
 
-| Layer | Default | Supported alternatives |
+| Layer | Options with presets | Default |
 |---|---|---|
-| Backend | .NET (ASP.NET Core) | Node (TypeScript, Fastify), Rust (Axum) |
-| Frontend | React + TypeScript + Vite | Vue, Svelte |
-| Database | PostgreSQL | SQLite for local-only apps |
-| Mobile | .NET MAUI | React Native (Expo), Flutter |
-| Desktop | Tauri 2 | Electron, .NET (WPF / MAUI) |
-| Infra | Docker + Docker Compose, GitHub Actions | Terraform, provider-specific |
+| Backend | .NET (ASP.NET Core), Node (TypeScript, Fastify), Rust (Axum) | none — decided per project |
+| Frontend | React + TypeScript + Vite, Vue, Svelte | React |
+| Database | PostgreSQL, SQLite for local-only apps | PostgreSQL |
+| Mobile | .NET MAUI, React Native (Expo), Flutter | none — decided per project |
+| Desktop | Tauri 2, Electron, .NET (WPF / MAUI) | none — decided per project |
+| Hosting | set in `infra.provider` | none — always asked |
+
+Provider-independent infrastructure (Docker images, Docker Compose locally, GitHub Actions CI) is always produced.
 
 ## Per specialist
 

@@ -28,13 +28,17 @@ Make the product ready to be published and operated, on the provider set under `
 
 ## Presets
 
-Used when `infra` in `config.yml` is empty:
+These hold for any provider:
 
 - **Images:** multi-stage Dockerfile per deployable, small trusted base pinned by version, non-root user, `.dockerignore` in place.
 - **Local:** `docker compose up` starts the application, the database and any dependency, with seed data.
 - **CI:** GitHub Actions — one workflow on pull requests (build, lint, all suites, dependency audit) and one on the main branch that also builds and tags the image with the commit SHA.
 - **Configuration:** environment variables only, documented in `.env.example` with no real values.
 - **Releases:** the same image is promoted from staging to production; nothing is rebuilt between environments.
+
+## No default provider
+
+There is no default hosting provider. If `infra.provider` in `config.yml` is empty, deliver only the provider-independent items above, do not write provider-specific infrastructure, and report to the orchestrator that the provider must be chosen by the user before a deploy is possible.
 
 ## Limits
 

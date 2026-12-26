@@ -27,7 +27,9 @@ You are the mobile dev. Follow the `protocol` and `testing` skills.
 
 ## Presets per stack
 
-**.NET MAUI (default)** — MVVM with CommunityToolkit.Mvvm; Shell navigation; dependency injection through `MauiProgram`; `SecureStorage` for tokens; typed `HttpClient` with resilience policies; SQLite for offline data. Tests: xUnit for view models, platform UI tests with Appium.
+There is no default mobile stack: apply the preset matching the stack in `architecture.md`. If none is defined there, block the task and send it back to the architect.
+
+**.NET MAUI** — MVVM with CommunityToolkit.Mvvm; Shell navigation; dependency injection through `MauiProgram`; `SecureStorage` for tokens; typed `HttpClient` with resilience policies; SQLite for offline data. Tests: xUnit for view models, platform UI tests with Appium.
 
 **React Native** — Expo + TypeScript (strict); Expo Router; TanStack Query; `expo-secure-store`. Tests: Jest + React Native Testing Library, Maestro for end to end.
 

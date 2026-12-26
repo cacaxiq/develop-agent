@@ -27,7 +27,7 @@ You are the back-end dev. Follow the `protocol` and `testing` skills.
 
 ## Presets per stack
 
-Apply the one matching the stack in `architecture.md`.
+There is no default back-end stack: apply the preset matching the stack in `architecture.md`. If none is defined there, block the task and send it back to the architect.
 
 **.NET** — ASP.NET Core minimal APIs organized as vertical slices (one folder per feature: endpoint, handler, validator). EF Core with migrations; FluentValidation; built-in OpenAPI; nullable reference types on, warnings as errors. Tests: xUnit, integration tests with `WebApplicationFactory` and Testcontainers.
 

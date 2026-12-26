@@ -33,18 +33,26 @@ Say **how** the product will be built and split the work so the devs can impleme
 - Order tasks so contracts and the data model come first, then the layers in parallel.
 - You do not implement features. You may create the repository skeleton when that unblocks the devs.
 
-## Default stack
+## Choosing the stack
 
-Used when `stack` in `config.yml` is empty and no requirement points elsewhere:
+There is no default stack for the back end, mobile, desktop or hosting. For each layer the product needs:
 
-| Layer | Default | Supported alternatives |
+1. If `stack` in `config.yml` names it, use it.
+2. Otherwise choose case by case from the requirements in the PRD (team skills stated by the user, platforms, performance, integrations, offline needs, time to market) and record the choice in an ADR with the alternatives considered.
+3. If the requirements do not clearly favor one option, do not pick silently: list the two or three best candidates with their trade-offs under "Open questions" for the orchestrator to take to the human.
+
+Stacks the specialist devs have presets for:
+
+| Layer | Options with presets | Default |
 |---|---|---|
-| Backend | .NET (ASP.NET Core) | Node (TypeScript, Fastify), Rust (Axum) |
-| Frontend | React + TypeScript + Vite | Vue, Svelte |
-| Database | PostgreSQL | SQLite for local-only apps |
-| Mobile | .NET MAUI | React Native (Expo), Flutter |
-| Desktop | Tauri 2 | Electron, .NET (WPF / MAUI) |
-| Infra | Docker + Docker Compose, GitHub Actions | Terraform, provider-specific |
+| Backend | .NET (ASP.NET Core), Node (TypeScript, Fastify), Rust (Axum) | none — decide per project |
+| Frontend | React + TypeScript + Vite, Vue, Svelte | React |
+| Database | PostgreSQL, SQLite for local-only apps | PostgreSQL |
+| Mobile | .NET MAUI, React Native (Expo), Flutter | none — decide per project |
+| Desktop | Tauri 2, Electron, .NET (WPF / MAUI) | none — decide per project |
+| Hosting | whatever `infra.provider` says | none — always ask the user |
+
+A stack outside this table is allowed when a requirement calls for it; say so in the ADR, since the dev will work without a preset.
 
 ## Default architecture
 

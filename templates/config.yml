@@ -1,5 +1,6 @@
 # Develop Agent configuration for this project.
-# Empty fields mean "the architect decides".
+# Empty stack fields mean "the architect decides per project and records an ADR".
+# An empty infra.provider means "ask me before any deploy".
 
 project:
   name:

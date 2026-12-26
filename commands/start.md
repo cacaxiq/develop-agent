@@ -14,7 +14,7 @@ Follow the `protocol` skill. You do **not** implement anything: you delegate to 
 - If the idea is empty, ask for it and stop.
 - If `.develop/` already exists, read `state.md` and **resume** from the recorded phase instead of starting over.
 - Otherwise create `.develop/` and copy the templates from `${CLAUDE_PLUGIN_ROOT}/templates/` to `.develop/templates/`; create `config.yml` and `state.md` from them. If the project is not a git repository, run `git init`.
-- Show the user the `config.yml` fields that matter most (stack, infra, deploy) and say that empty fields are left to the architect. Do not block waiting; continue.
+- Show the user the `config.yml` fields that matter most (stack, infra, deploy) and say that an empty stack is decided by the architect per project and that the hosting provider will be asked before any deploy. Do not block waiting; continue.
 
 ## 1. Pitch — `po` agent
 
@@ -23,7 +23,7 @@ If `pitch` is in `cycle.human_approval`, wait for approval; adjustments go back 
 
 ## 2. Architecture — `architect` agent
 
-Delegate to `architect`. When it returns, present the stack, the components and the task list per owner.
+Delegate to `architect`. When it returns, present the stack with the reason for each choice, the components and the task list per owner. If the architect left stack options under "Open questions", ask the user to choose and send the answer back to `architect` before going on.
 If `architecture` is in `cycle.human_approval`, wait for approval; adjustments go back to `architect`.
 
 ## 3. Cycles
@@ -42,7 +42,7 @@ Commit at the end of each cycle, including the `.develop/` artifacts.
 
 ## 4. Infra and deploy
 
-With the MVP accepted, delegate the preparation of the environments to `infra` and then the publication to the first environment in `config.yml` to `deploy`. Production always waits for the user's confirmation. If `deploy` is not configured, stop here and say what needs to be filled in.
+With the MVP accepted, delegate the preparation of the environments to `infra` and then the publication to the first environment in `config.yml` to `deploy`. Production always waits for the user's confirmation. If `infra.provider` or `deploy` is not configured, ask the user which provider and how to publish; do not choose one yourself.
 
 ## 5. Wrap up
 

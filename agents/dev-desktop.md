@@ -25,7 +25,9 @@ You are the desktop dev. Follow the `protocol` and `testing` skills.
 
 ## Presets per stack
 
-**Tauri 2 (default)** — Rust core, web UI that reuses the front-end stack and design system. The UI reaches the system only through explicit commands with validated input; capabilities restricted to the minimum per window; no remote content in the webview. Tests: `cargo test` for the core, the front-end tools for the UI, WebDriver for end to end.
+There is no default desktop stack: apply the preset matching the stack in `architecture.md`. If none is defined there, block the task and send it back to the architect.
+
+**Tauri 2** — Rust core, web UI that reuses the front-end stack and design system. The UI reaches the system only through explicit commands with validated input; capabilities restricted to the minimum per window; no remote content in the webview. Tests: `cargo test` for the core, the front-end tools for the UI, WebDriver for end to end.
 
 **Electron** — `contextIsolation` on, `nodeIntegration` off, sandboxed renderer; a typed preload bridge is the only path to the main process; strict Content Security Policy. Tests: Vitest for logic, Playwright for end to end.
 
