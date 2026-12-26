@@ -19,8 +19,11 @@ Create or update the user's preferences so they never have to repeat them to the
    - hosting provider and CI;
    - test tools;
    - principles to enforce (clean architecture, DDD, TDD, SOLID — all on by default);
-   - design skill (Impeccable, UI UX Pro Max, or the built-in `design-baseline`);
-   - language of the artifacts;
+   - security: the audit skill the security agent uses (`security-review`, Claude Code's built-in, by default; or another installed security skill) and the severity that blocks a cycle (`high` by default). Check that the chosen skill is available and say so if it is not;
+   - design skill (Impeccable, UI UX Pro Max, or the built-in `develop:design-baseline`);
+   - languages: conversation, artifacts, code and commits;
+   - git: whether to ask before commits and pushes, and whether to use pull requests;
+   - model per agent, only if the user wants to override the defaults;
    - any free-text instruction, saved under `notes`.
 3. Accept any technology the user names; the options you offer are suggestions, not a closed list.
 4. Write the file, keeping fields the user did not touch. Never write secrets into it.

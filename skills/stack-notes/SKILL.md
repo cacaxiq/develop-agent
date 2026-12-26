@@ -5,9 +5,9 @@ description: Optional idiom notes for common stacks (.NET, Node/TypeScript, Rust
 
 # Stack notes
 
-The team is stack-agnostic. The `engineering` skill is the standard; these notes only show how it is usually expressed in some common stacks. They are examples, not a list of supported stacks and not a recommendation.
+The team is stack-agnostic. The `develop:engineering` skill is the standard; these notes only show how it is usually expressed in some common stacks. They are examples, not a list of supported stacks and not a recommendation.
 
-- Stack not listed here? Follow the official conventions and the standard tooling of that ecosystem, and apply the `engineering` principles.
+- Stack not listed here? Follow the official conventions and the standard tooling of that ecosystem, and apply the `develop:engineering` principles.
 - `architecture.md` and `config.yml` always win over these notes.
 
 ## Back end

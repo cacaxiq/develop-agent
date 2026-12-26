@@ -1,0 +1,49 @@
+# Contributing
+
+Thanks for helping improve Develop Agent.
+
+## Ground rules
+
+- **Language-agnostic.** Agents and skills state principles and process. Stack-specific material belongs only in `skills/stack-notes`, as an example.
+- **No runtime dependencies.** Markdown, JSON and POSIX shell. Nothing that needs `npm install`.
+- **English** for everything in the repository.
+- **Small context.** Agents preload their skills; every line is paid for on every run. Prefer one precise sentence to three.
+- **Explain why.** A rule with its reason is followed better than a rule in capitals.
+
+## Layout
+
+| Path | Contains | Notes |
+|---|---|---|
+| `agents/<name>.md` | one agent | frontmatter: `name` (equal to the file name), `description`, `tools`, `model`, `skills` |
+| `commands/<name>.md` | one `/develop:<name>` command | frontmatter: `description`, optional `argument-hint` |
+| `skills/<name>/SKILL.md` | one skill | frontmatter: `name` (equal to the folder), `description` saying what it does and when to use it |
+| `templates/` | artifacts copied into a project's `.develop/templates/` | |
+| `hooks/hooks.json`, `scripts/` | hooks and the cycle gate | shell only; must be a no-op outside projects with `.develop/` |
+| `board/index.html` | the visual board | one self-contained file, no external requests |
+
+Refer to agents and skills by their namespaced names (`develop:po`, `develop:protocol`). Do not declare `agents` or `hooks` in `plugin.json`; they are discovered automatically.
+
+## Before opening a pull request
+
+```bash
+python3 scripts/validate.py
+```
+
+```bash
+sh scripts/test-gate.sh
+```
+
+```bash
+claude plugin validate .
+```
+
+Then:
+
+- add a line under `## [Unreleased]` in `CHANGELOG.md`;
+- if you added an agent, add it to the README table and to the board's node list;
+- if you added a command, add it to the README table;
+- try the change in a real session with `claude --plugin-dir .`.
+
+## Releasing
+
+Bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, move the Unreleased entries under the new version in `CHANGELOG.md`, and tag the commit.

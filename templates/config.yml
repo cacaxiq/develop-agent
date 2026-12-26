@@ -3,19 +3,30 @@
 # Precedence: this file > your ~/.develop/preferences.yml > the architect's decision.
 # An empty field falls back to your preferences; if it is empty there too,
 # the architect decides per project and records an ADR.
-# An empty infra.provider means "ask me before any deploy".
 
 project:
   name:
-  language:                # language of the artifacts and of the product UI
+
+languages:
+  conversation:            # language the agents talk to you in; empty: the language you write in
+  artifacts:               # language of the .develop/ documents
+  code: en                 # identifiers, comments and commit messages
+  product: []              # UI languages; more than one means no hard-coded UI text
 
 cycle:
   max_qa_cycles: 5         # on reaching it, stop and ask for a human decision
-  human_approval:          # phases that wait for your "ok" before moving on
+  human_approval:          # points that wait for your "ok"
     - pitch
     - architecture
-    - deploy
-  worktrees: false         # true: each parallel task in its own git worktree
+    - foundation           # pipeline and environments, before the first feature commit
+    - story                # the plan of each story, before it is implemented
+    - production
+  worktrees: false         # true: independent tasks in parallel, each in its own git worktree
+
+git:
+  commit: ask_first        # ask_first: ask once, then remember | always | never
+  push: ask_first
+  pull_requests: false     # true: one pull request per story instead of direct commits
 
 stack:
   backend:
@@ -30,6 +41,9 @@ tools:
   ci:
   package_manager:
 
+dependencies:
+  approval: ask            # ask: anything outside the architect's approved list needs your ok | free
+
 principles:                # empty: inherit from your preferences (all on by default)
   clean_architecture:
   ddd:
@@ -43,18 +57,36 @@ tests:
   accessibility: true      # WCAG 2.2 AA
   min_coverage: 80
 
+verify:                    # commands run on every cycle before review; filled in by the architect
+  build:
+  lint:
+  typecheck:
+  test:
+  secret_scan:
+  dependency_audit:
+
+security:
+  skill:                   # empty: inherit from your preferences (default security-review)
+  block_on: high           # findings at or above this severity reject the cycle
+
 infra:
-  provider:
+  provider:                # empty: you are asked before the foundation is built
   iac:
 
 deploy:
+  continuous: true         # every commit on the delivery branch is published to the first environment
+  branch:                  # delivery branch; empty: decided in the foundation phase
   environments:
     - name: staging
-      command:             # command or description of how to publish
+      url:
+      how:                 # how it is published (pipeline, webhook, command)
       confirm: false
     - name: production
-      command:
+      url:
+      how:
       confirm: true        # always asks for confirmation before publishing
+
+models:                    # optional per-agent override, e.g. architect: opus
 
 notes: |
   # Free-text instructions for the team, specific to this project.

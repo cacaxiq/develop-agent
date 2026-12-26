@@ -1,11 +1,26 @@
 {
   "name": "develop-agent",
-  "owner": { "name": "cacaxiq" },
+  "owner": {
+    "name": "cacaxiq"
+  },
   "plugins": [
     {
       "name": "develop",
       "source": "./",
-      "description": "A full team of agents that takes an idea to a finished product through cycles of implementation, review and QA."
+      "description": "A full team of agents (PO, architect, specialist devs, reviewer, security, QA, infra and deploy) that takes an idea to a published product in cycles.",
+      "version": "0.2.0",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "agents",
+        "workflow",
+        "multi-agent",
+        "qa",
+        "security"
+      ]
     }
-  ]
+  ],
+  "metadata": {
+    "description": "Develop Agent \u2014 a full team of agents that takes an idea to a published product."
+  }
 }

@@ -35,7 +35,7 @@ These principles hold in every language and framework. The stack is a detail cho
 - Red → green → refactor: write a failing test that states the behavior, make it pass with the simplest code, then clean up with the tests green.
 - Start from the acceptance criterion: the business test comes first and drives the unit tests beneath it.
 - Tests are the first client of the design. Code that is hard to test is telling you the design is wrong.
-- Details in the `testing` skill.
+- Details in the `develop:testing` skill.
 
 ## Clean code
 

@@ -24,7 +24,11 @@ There is no built-in default stack. An empty field means "decide per project". T
 - **`infra`** — hosting provider and infrastructure-as-code tool.
 - **`principles`** — clean architecture, DDD, TDD, SOLID. All on by default; the architect and the reviewer enforce the ones that are on.
 - **`design.skill`** — Impeccable, UI UX Pro Max, or empty for the built-in [`design-baseline`](../skills/design-baseline/SKILL.md).
-- **`language`** — language of the generated artifacts.
+- **`security`** — the audit skill the security agent uses (`security-review` by default) and the severity that rejects a cycle.
+- **`languages`** — conversation, artifacts, code and commits, and the product's UI languages.
+- **`git`** — whether commits and pushes ask first, and whether pull requests are used.
+- **`models`** — per-agent model override.
+- **`cycle.human_approval`**, **`verify`**, **`dependencies.approval`**, **`deploy`** — project only: approval points, the deterministic checks, the dependency gate, and the environments.
 - **`notes`** — free-text instructions in your own words, treated by every agent as coming from you.
 
 Templates: [preferences.yml](../templates/preferences.yml), [config.yml](../templates/config.yml).

@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Validates the plugin repository. Standard library only.
+
+Checks manifests, frontmatter, cross-references between commands, agents,
+skills and templates, the board's agent list, and hook scripts.
+Exit code 0 when everything holds, 1 otherwise.
+"""
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+errors = []
+
+
+def err(msg):
+    errors.append(msg)
+
+
+def frontmatter(path):
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---\n"):
+        err(f"{path.relative_to(ROOT)}: missing frontmatter")
+        return {}, text
+    head, _, body = text[4:].partition("\n---\n")
+    fields = {}
+    for line in head.splitlines():
+        if ":" in line and not line.startswith(" "):
+            key, _, value = line.partition(":")
+            fields[key.strip()] = value.strip()
+    return fields, body
+
+
+# Manifests
+plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+for key in ("name", "version", "description", "license"):
+    if not plugin.get(key):
+        err(f"plugin.json: missing {key}")
+for key in ("agents", "hooks"):
+    if key in plugin:
+        err(f"plugin.json: do not declare '{key}'; it is auto-discovered")
+entry = market["plugins"][0]
+if entry.get("name") != plugin.get("name"):
+    err("marketplace.json: plugin name differs from plugin.json")
+if entry.get("version") != plugin.get("version"):
+    err("marketplace.json: version differs from plugin.json")
+ns = plugin["name"]
+changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+if f"## [{plugin['version']}]" not in changelog:
+    err(f"CHANGELOG.md: no entry for version {plugin['version']}")
+
+# Agents
+agents = {}
+for path in sorted((ROOT / "agents").glob("*.md")):
+    fields, body = frontmatter(path)
+    name = fields.get("name")
+    if name != path.stem:
+        err(f"{path.name}: name '{name}' differs from the file name")
+    for key in ("description", "tools", "model"):
+        if not fields.get(key):
+            err(f"agents/{path.name}: missing {key}")
+    if fields.get("model") not in ("opus", "sonnet", "haiku", "inherit", None):
+        err(f"agents/{path.name}: unexpected model '{fields.get('model')}'")
+    agents[path.stem] = (fields, body)
+
+# Skills
+skills = set()
+for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    fields, _ = frontmatter(path)
+    if fields.get("name") != path.parent.name:
+        err(f"skills/{path.parent.name}: name differs from the folder name")
+    if len(fields.get("description", "")) < 40:
+        err(f"skills/{path.parent.name}: description too short to trigger reliably")
+    skills.add(path.parent.name)
+
+for name, (fields, _) in agents.items():
+    for ref in filter(None, (s.strip() for s in fields.get("skills", "").split(","))):
+        if not ref.startswith(ns + ":") or ref.split(":", 1)[1] not in skills:
+            err(f"agents/{name}.md: skill '{ref}' is not a '{ns}:<skill>' of this plugin")
+
+# Commands and cross-references
+texts = {}
+for folder in ("agents", "commands", "skills"):
+    for path in (ROOT / folder).rglob("*.md"):
+        texts[path] = path.read_text(encoding="utf-8")
+for path in sorted((ROOT / "commands").glob("*.md")):
+    fields, _ = frontmatter(path)
+    if not fields.get("description"):
+        err(f"commands/{path.name}: missing description")
+commands = {p.stem for p in (ROOT / "commands").glob("*.md")}
+
+for path, text in texts.items():
+    rel = path.relative_to(ROOT)
+    for ref in re.findall(rf"`{ns}:([a-z0-9-]+)`", text):
+        if ref not in agents and ref not in skills:
+            err(f"{rel}: `{ns}:{ref}` is neither an agent nor a skill")
+    for ref in re.findall(rf"/{ns}:([a-z0-9-]+)", text):
+        if ref not in commands:
+            err(f"{rel}: /{ns}:{ref} is not a command")
+    for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)", text):
+        if not (ROOT / ref.rstrip("/.")).exists():
+            err(f"{rel}: ${{CLAUDE_PLUGIN_ROOT}}/{ref} does not exist")
+    for ref in re.findall(r"\.develop/templates/([a-z-]+\.(?:md|yml))", text):
+        if not (ROOT / "templates" / ref).exists():
+            err(f"{rel}: template {ref} does not exist")
+
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+for name in commands:
+    if f"/{ns}:{name}" not in readme:
+        err(f"README.md: command /{ns}:{name} is not documented")
+for name in agents:
+    if f"`{name}`" not in readme:
+        err(f"README.md: agent {name} is not documented")
+
+# Board shows every agent
+board = (ROOT / "board/index.html").read_text(encoding="utf-8")
+board_ids = set(re.findall(r"\{ id: '([a-z-]+)', label:", board))
+if board_ids != set(agents):
+    err(f"board/index.html: agents differ from agents/: {sorted(board_ids ^ set(agents))}")
+
+# Hooks
+hooks = json.loads((ROOT / "hooks/hooks.json").read_text())
+if list(hooks) != ["hooks"]:
+    err("hooks/hooks.json: the event map must be wrapped in a top-level 'hooks' key")
+for event, groups in hooks.get("hooks", {}).items():
+    for group in groups:
+        for hook in group["hooks"]:
+            for ref in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)", hook["command"]):
+                if not (ROOT / ref).exists():
+                    err(f"hooks.json ({event}): script {ref} does not exist")
+
+if errors:
+    print("\n".join(f"FAIL  {e}" for e in errors))
+    sys.exit(1)
+print(f"OK  {len(agents)} agents, {len(commands)} commands, {len(skills)} skills, {len(hooks['hooks'])} hook events")

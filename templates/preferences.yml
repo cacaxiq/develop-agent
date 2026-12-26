@@ -28,10 +28,25 @@ principles:                # the architect and the reviewer enforce the ones set
   tdd: true
   solid: true
 
+security:
+  skill: security-review   # skill the security agent uses to audit; Claude Code's built-in by default
+  block_on: high           # critical | high | medium | low
+
 design:
   skill:                   # e.g. impeccable, ui-ux-pro-max; empty uses the built-in design-baseline
 
-language: en               # language of the artifacts
+languages:
+  conversation:            # e.g. pt-BR; empty: the language you write in
+  artifacts: en            # language of the .develop/ documents
+  code: en                 # identifiers, comments and commit messages
+
+git:
+  commit: ask_first        # ask_first | always | never
+  push: ask_first
+  pull_requests: false
+
+models:                    # optional per-agent override: opus | sonnet | haiku
+  # architect: opus
 
 notes: |
   # Free-text instructions for the team, in your own words. Examples:

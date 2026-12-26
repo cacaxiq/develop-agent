@@ -106,8 +106,8 @@
 <main id="view-team" role="tabpanel" aria-labelledby="tab-team">
   <section class="card">
     <h2>The team</h2>
-    <svg id="graph" viewBox="0 0 1060 390" role="img" aria-labelledby="graph-desc">
-      <desc id="graph-desc">Flow of work between the agents: PO, architect, specialist devs, reviewer, QA, infra and deploy, with the feedback paths from QA.</desc>
+    <svg id="graph" viewBox="0 0 1232 390" role="img" aria-labelledby="graph-desc">
+      <desc id="graph-desc">Flow of work between the agents: PO, architect, infra, specialist devs, reviewer, security, QA and deploy, with the paths work is sent back through.</desc>
     </svg>
     <div class="legend">
       <span><span class="dot" style="background:var(--working)"></span>working</span>
@@ -115,7 +115,7 @@
       <span><span class="dot" style="background:var(--blocked)"></span>blocked</span>
       <span><span class="dot" style="background:var(--idle)"></span>idle</span>
       <span>— hand-off</span>
-      <span style="color:var(--feedback)">- - sent back by QA</span>
+      <span style="color:var(--feedback)">- - sent back</span>
     </div>
   </section>
   <div class="grid">
@@ -160,7 +160,12 @@
       </fieldset>
       <fieldset><legend>Other</legend>
         <label>Design skill <input type="text" name="design.skill" list="l-design"></label>
-        <label>Language of the artifacts <input type="text" name="language" value="en"></label>
+        <label>Security audit skill <input type="text" name="security.skill" value="security-review"></label>
+      </fieldset>
+      <fieldset><legend>Languages</legend>
+        <label>Conversation <input type="text" name="languages.conversation" placeholder="the language you write in"></label>
+        <label>Documents <input type="text" name="languages.artifacts" value="en"></label>
+        <label>Code and commits <input type="text" name="languages.code" value="en"></label>
       </fieldset>
       <label>Notes for the team
         <textarea name="notes" rows="4" placeholder="Always use vertical slices in the back end."></textarea>
@@ -192,33 +197,35 @@
   var W = 116, H = 52;
   // Fixed layout of the team. x,y is the top-left corner of each node.
   var NODES = [
-    { id: 'po', label: 'PO', x: 20, y: 110 },
-    { id: 'architect', label: 'Architect', x: 176, y: 110 },
-    { id: 'dev-ux', label: 'UX', x: 352, y: 66 },
-    { id: 'dev-frontend', label: 'Front end', x: 480, y: 66 },
-    { id: 'dev-backend', label: 'Back end', x: 608, y: 66 },
-    { id: 'dev-database', label: 'Database', x: 352, y: 154 },
-    { id: 'dev-mobile', label: 'Mobile', x: 480, y: 154 },
-    { id: 'dev-desktop', label: 'Desktop', x: 608, y: 154 },
-    { id: 'reviewer', label: 'Reviewer', x: 768, y: 110 },
-    { id: 'qa', label: 'QA', x: 908, y: 110 },
-    { id: 'infra', label: 'Infra', x: 908, y: 318 },
-    { id: 'deploy', label: 'Deploy', x: 768, y: 318 }
+    { id: 'po', label: 'PO', x: 16, y: 110 },
+    { id: 'architect', label: 'Architect', x: 148, y: 110 },
+    { id: 'infra', label: 'Infra', x: 280, y: 110 },
+    { id: 'dev-ux', label: 'UX', x: 428, y: 66 },
+    { id: 'dev-frontend', label: 'Front end', x: 556, y: 66 },
+    { id: 'dev-backend', label: 'Back end', x: 684, y: 66 },
+    { id: 'dev-database', label: 'Database', x: 428, y: 154 },
+    { id: 'dev-mobile', label: 'Mobile', x: 556, y: 154 },
+    { id: 'dev-desktop', label: 'Desktop', x: 684, y: 154 },
+    { id: 'reviewer', label: 'Reviewer', x: 832, y: 110 },
+    { id: 'security', label: 'Security', x: 964, y: 110 },
+    { id: 'qa', label: 'QA', x: 1096, y: 110 },
+    { id: 'deploy', label: 'Deploy', x: 1096, y: 318 }
   ];
-  var DEVS = { x: 336, y: 36, w: 404, h: 186 };
-  // Forward hand-offs and the feedback paths QA can send work back through.
+  var DEVS = { x: 412, y: 36, w: 404, h: 186 };
+  // Forward hand-offs and the paths work is sent back through.
   var FORWARD = [
-    { id: 'po>architect', d: 'M136,136 H176' },
-    { id: 'architect>devs', d: 'M292,136 H336' },
-    { id: 'devs>reviewer', d: 'M740,136 H768' },
-    { id: 'reviewer>qa', d: 'M884,136 H908' },
-    { id: 'qa>infra', d: 'M1000,162 V318' },
-    { id: 'infra>deploy', d: 'M908,344 H884' }
+    { id: 'po>architect', d: 'M132,136 H148', to: ['architect'] },
+    { id: 'architect>infra', d: 'M264,136 H280', to: ['infra'] },
+    { id: 'infra>devs', d: 'M396,136 H412', to: 'devs' },
+    { id: 'devs>reviewer', d: 'M816,136 H832', to: ['reviewer'] },
+    { id: 'reviewer>security', d: 'M948,136 H964', to: ['security'] },
+    { id: 'security>qa', d: 'M1080,136 H1096', to: ['qa'] },
+    { id: 'qa>deploy', d: 'M1188,162 V318', to: ['deploy'] }
   ];
   var FEEDBACK = [
-    { id: 'devs', d: 'M940,162 C940,290 538,300 538,222' },
-    { id: 'architect', d: 'M930,162 C930,330 234,340 234,162' },
-    { id: 'po', d: 'M920,162 C920,370 78,380 78,162' }
+    { id: 'devs', d: 'M1128,162 C1128,290 614,300 614,222' },
+    { id: 'architect', d: 'M1118,162 C1118,330 206,340 206,162' },
+    { id: 'po', d: 'M1108,162 C1108,370 74,380 74,162' }
   ];
 
   function el(name, attrs, text) {
@@ -246,9 +253,9 @@
   FEEDBACK.forEach(function (e) {
     edges['fb:' + e.id] = svg.appendChild(el('path', { class: 'edge fb', d: e.d, 'marker-end': 'url(#arrow-fb)' }));
   });
-  [[739, 266, 'defect / test / usability'], [582, 296, 'design flaw'], [499, 326, 'unclear requirement'],
-   [1008, 244, 'approved']].forEach(function (l) {
-    svg.appendChild(el('text', { class: 'lbl halo', x: l[0], y: l[1], 'text-anchor': l[0] > 1000 ? 'start' : 'middle' }, l[2]));
+  [[871, 273, 'defect / test / usability'], [662, 296, 'design flaw'], [591, 326, 'unclear requirement'],
+   [1180, 244, 'published'], [280, 100, 'foundation']].forEach(function (l) {
+    svg.appendChild(el('text', { class: 'lbl halo', x: l[0], y: l[1], 'text-anchor': l[0] > 1000 ? 'end' : (l[1] < 250 ? 'start' : 'middle') }, l[2]));
   });
   var nodes = {};
   NODES.forEach(function (n) {
@@ -294,12 +301,9 @@
 
     var on = function (id) { return (agents[id] || {}).status === 'working'; };
     var anyDev = NODES.some(function (n) { return isDev(n.id) && on(n.id); });
-    edges['po>architect'].classList.toggle('on', on('architect'));
-    edges['architect>devs'].classList.toggle('on', anyDev);
-    edges['devs>reviewer'].classList.toggle('on', on('reviewer'));
-    edges['reviewer>qa'].classList.toggle('on', on('qa'));
-    edges['qa>infra'].classList.toggle('on', on('infra'));
-    edges['infra>deploy'].classList.toggle('on', on('deploy'));
+    FORWARD.forEach(function (e) {
+      edges[e.id].classList.toggle('on', e.to === 'devs' ? anyDev : e.to.some(on));
+    });
     var fb = { devs: false, architect: false, po: false };
     (s.findings || []).forEach(function (f) {
       if (isDev(f.to)) fb.devs = true; else if (f.to in fb) fb[f.to] = true;

@@ -1,10 +1,10 @@
 # Develop Agent
 
-A full team of AI agents for software development. Starting from an idea, the agents work in cycles — pitch, architecture, implementation, review, QA, infrastructure and deploy — until the product is done.
+A full team of AI agents for software development. Starting from an idea, the agents work in cycles — discovery, architecture, a delivery foundation, then implementation, review, security and QA with every accepted story published — until the product is done.
 
 Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts versioned as files, an explicit workflow, and agents with well-defined roles.
 
-> Status: **v0.1 — initial skeleton**. Roles, workflow, configuration and the visual board are defined; none of it has been battle-tested yet.
+> Status: **v0.2 — early**. The plugin validates and its gate script, hooks and board are tested; the full workflow has not yet been run end to end on a real product.
 
 ![The board: agents, hand-offs, tasks and activity](docs/board.png)
 
@@ -12,6 +12,9 @@ Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts vers
 
 - **Language-agnostic.** The team is opinionated about principles — simplicity, scalability, clean architecture, DDD, TDD, clean code — not about languages. There is no built-in default stack.
 - **Set your tools once.** A personal preferences file tells the team what you always work with, so you never repeat it to the architect.
+- **Deployable from day one.** The pipeline and the first environment are closed before any feature is written, so every accepted story is live.
+- **Security in the flow.** A security agent audits the design, the pipeline, every cycle and every release.
+- **Proven, not claimed.** QA uses the running product, and a gate script reads the verdicts before anything is published.
 - **Visual.** A board shows the agents working, who handed what to whom and what QA sent back — readable by people who are not developers.
 
 ## Requirements
@@ -20,9 +23,12 @@ Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts vers
 |---|---|---|
 | [Claude Code](https://claude.com/claude-code) | yes | runs the plugin (agents, commands and skills) |
 | Git | yes | versioning, branches and worktrees |
-| Node.js | **no** | the plugin is Markdown/JSON only; there is no `npm install` |
+| A POSIX shell (`sh`) | yes | the cycle gate and the hooks; on Windows, Git Bash provides it |
+| Node.js | **no** | the plugin is Markdown, JSON and shell; there is no `npm install` |
 
 The tools of the stack chosen by the architect (for example the .NET SDK, Node, Rust, Playwright) are dependencies of **your project**, not of the plugin. The architect lists them in `.develop/architecture.md`.
+
+The security agent uses Claude Code's built-in `security-review` skill by default; another security skill can be set in the configuration, and without one it falls back to its own checklist.
 
 Optional design skills: **Impeccable** and **UI UX Pro Max**. `dev-frontend` and `dev-ux` use them when installed. When they are not, the agents follow the built-in [`design-baseline`](skills/design-baseline/SKILL.md) skill, so the result never depends on a third-party skill.
 
@@ -45,46 +51,51 @@ To update: `/plugin marketplace update develop-agent`.
 
 | Command | What it does |
 |---|---|
-| `/develop:setup` | saves your stack, tools and principles once, for every project |
-| `/develop:start <idea>` | full workflow, from idea to finished product |
+| `/develop:setup` | saves your stack, tools, security and git preferences once, for every project |
+| `/develop:start <idea>` | full workflow, from idea to published product |
+| `/develop:pitch <idea>` | PO only: discovery, pitch, PRD and backlog |
+| `/develop:architecture` | architect only: design, technology mapping and task plan |
+| `/develop:cycle [story]` | one cycle: implement → verify → review → security → QA → publish |
+| `/develop:security [scope]` | security audit of the design, foundation, cycle or release |
+| `/develop:qa` | runs QA on the current state, in the running product |
+| `/develop:deploy [environment]` | publishes to an environment, or closes the delivery foundation |
 | `/develop:board` | opens the visual board of the team |
-| `/develop:pitch <idea>` | PO only: pitch, PRD and backlog |
-| `/develop:architecture` | architect only: stack, architecture and task plan |
-| `/develop:cycle [story]` | one cycle of implementation → review → QA |
-| `/develop:qa` | runs QA on the current state |
-| `/develop:deploy [environment]` | infrastructure and deploy, as configured |
 | `/develop:status` | shows the current phase and what is left |
+| `/develop:doctor` | checks that the plugin and the project are set up correctly |
 
 ## The team
 
 | Agent | Role |
 |---|---|
-| `po` | business pitch, PRD, backlog with acceptance criteria |
-| `architect` | simple, scalable, language-agnostic architecture (clean architecture, DDD, TDD), contracts, ADRs and a task plan per specialist |
+| `po` | discovery, critical pitch with go/no-go, PRD, backlog with acceptance criteria |
+| `architect` | simple, scalable, language-agnostic architecture (clean architecture, DDD, TDD), contracts, ADRs, approved dependencies and a task plan |
+| `infra` | walking skeleton, reproducible build, pipeline and environments — before any feature |
 | `dev-backend` | APIs, business rules, integrations |
 | `dev-frontend` | web interfaces |
 | `dev-database` | data modeling, migrations, query performance |
 | `dev-mobile` | iOS/Android apps |
 | `dev-desktop` | desktop apps |
 | `dev-ux` | usability, flows, design system, accessibility |
-| `reviewer` | code review before QA |
-| `qa` | business, UI and accessibility tests; approves or sends back |
-| `infra` | infrastructure as code, CI/CD, observability |
-| `deploy` | publishes to the configured environments |
+| `reviewer` | code review: correctness, architecture, scope, tests |
+| `security` | audits design, pipeline, every cycle and every release |
+| `qa` | proves every criterion in the running product; approves or sends back |
+| `deploy` | proves the delivery path, confirms each publication, releases to production |
+
+Each agent has a default model (a stronger one for `po`, `architect`, `reviewer` and `security`), which you can override under `models` in your configuration.
 
 ## The workflow
 
 ```
-idea → PO → Architect → ┌─ Devs (in parallel) → Reviewer → QA ─┐ → Infra → Deploy
-                        └────────── rejected: go back ─────────┘
+idea → PO → Architect → Infra + Deploy ─► ┌ Devs → Verify → Reviewer → Security → QA ┐ ─► published
+            (design audit)  (foundation)  └──────────── sent back: next cycle ────────┘     per story
 ```
 
-1. **PO** turns the idea into a pitch, a PRD and a backlog.
-2. **Architect** designs the domain, boundaries and contracts, maps them to your stack and breaks the backlog into tasks per specialist.
-3. **Devs** implement test-first.
-4. **Reviewer** reviews the code.
-5. **QA** validates every acceptance criterion. If it rejects, or a requirement is ambiguous, the work goes back to the dev, the architect or the PO, and the cycle repeats.
-6. **Infra** and **Deploy** publish according to the configuration.
+1. **PO** restates the idea, asks what is open, then writes the pitch, the PRD and the backlog.
+2. **Architect** designs the domain, boundaries and contracts and maps them to your stack; **Security** audits the design.
+3. **Infra** and **Deploy** close the path from a commit to a running environment, before any feature exists.
+4. For each story: **Devs** implement test-first, the checks run, **Reviewer** and **Security** audit, and **QA** proves it in the running product. Anything rejected goes back to the dev, the architect or the PO and the cycle repeats.
+5. An accepted story is committed and published automatically; **Deploy** confirms it and **QA** smoke-tests the environment.
+6. Production is released with your confirmation.
 
 Details in [docs/workflow.md](docs/workflow.md).
 
@@ -101,16 +112,19 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 ├── prd.md              # PO
 ├── backlog.md          # PO — stories and acceptance criteria
 ├── architecture.md     # architect
+├── discovery.md        # PO — what was understood and the open questions
 ├── adr/                # architecture decision records
+├── infra.md            # environments, variables, how a commit is published
+├── security/           # design and foundation audits
 ├── ux/                 # flows and design system
 ├── tasks/              # one file per task, with owner and status
-├── cycles/NN/          # review and QA reports of each cycle
+├── cycles/NN/          # verify, review, security, QA and deploy reports of each cycle
 └── state.md            # current phase and next steps
 ```
 
 ## Configuration
 
-Run `/develop:setup` once to save what you always work with in `~/.develop/preferences.yml`: stack, tools, hosting, principles and free-text notes. Each project can override it in `.develop/config.yml`, which also holds the required test types, human approval gates, the QA cycle limit and how deploys are done.
+Run `/develop:setup` once to save what you always work with in `~/.develop/preferences.yml`: stack, tools, hosting, principles and free-text notes. Each project can override it in `.develop/config.yml`, which also holds the required test types, approval points, git permissions, the `verify` commands, the security threshold and the environments.
 
 Precedence: project `config.yml` > your `preferences.yml` > the architect's decision (recorded in an ADR, and asked when unclear). Details in [docs/configuration.md](docs/configuration.md).
 
@@ -125,10 +139,16 @@ Precedence: project `config.yml` > your `preferences.yml` > the architect's deci
 agents/           the team's agents
 commands/         the /develop:* commands
 skills/           protocol, engineering principles, testing, design baseline, stack notes
+hooks/            session restore, compaction guidance, secret guard
+scripts/          cycle gate, hook scripts, repository validation
 board/            the visual board
 templates/        templates for the .develop/ artifacts
 docs/             workflow and configuration documentation
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

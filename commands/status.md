@@ -8,10 +8,10 @@ If `.develop/` does not exist, say the project has not been started and that `/d
 
 Otherwise read `.develop/state.md`, `backlog.md`, the tasks in `tasks/` and the last cycle in `cycles/`, and present briefly:
 
-- current phase and cycle number;
+- current phase and cycle number, whether the foundation is closed and what is published where;
 - stories: accepted, in progress, pending;
 - tasks by status and by owner;
-- latest reviewer and QA verdicts, with the open findings and their destinations;
+- latest verify, reviewer, security and QA verdicts, with the open findings and their destinations;
 - blockers and decisions waiting for the user;
 - the recommended next command.
 
