@@ -61,7 +61,7 @@ for path in sorted((ROOT / "agents").glob("*.md")):
     for key in ("description", "tools", "model"):
         if not fields.get(key):
             err(f"agents/{path.name}: missing {key}")
-    if fields.get("model") not in ("opus", "sonnet", "haiku", "inherit", None):
+    if fields.get("model") not in ("opus", "sonnet", "haiku", "inherit", None):  # tiers: strong, standard, light
         err(f"agents/{path.name}: unexpected model '{fields.get('model')}'")
     agents[path.stem] = (fields, body)
 

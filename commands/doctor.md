@@ -21,7 +21,7 @@ Read only: change nothing. Check each item and print a table with ok / warning /
 - `state.md` agrees with the files: phase, foundation closed or not, open cycle and its reports.
 - `.develop/board/index.html` and `state.js` exist.
 - Traceability: every story marked accepted has a closed change record in `changes/` and a line in `history.md`; every closed change record names its commits and reports.
-- Integrity: `sh "${CLAUDE_PLUGIN_ROOT}/scripts/ledger.sh" verify` passes.
+- Audit: `sh "${CLAUDE_PLUGIN_ROOT}/scripts/audit.sh"` passes; whether a pipeline runs it; whether an organization policy applies.
 - No obvious secret in versioned files under `.develop/`.
 
 End with the single most useful next command.

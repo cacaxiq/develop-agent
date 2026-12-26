@@ -98,6 +98,24 @@ A report written on a developer's machine is a claim, and local files can always
 
 The ledger alone is tamper-evident, not tamper-proof: someone who can rewrite history can rebuild the chain. Layers 2 and 3 are what turn it into a guarantee, and they live in the pipeline and the repository settings, outside the developer's machine.
 
+## Organizations
+
+- **Policy.** `.develop/policy.yml`, or the file named by `DEVELOP_POLICY`, sits above every project and developer: allowed stacks, required approvals and principles, the minimum security threshold, a maximum budget. Keep it where a developer cannot change it alone.
+- **Approvals.** Each approval is appended to `.develop/approvals.log` with who decided and when.
+- **Audit.** `scripts/audit.sh` uses no AI. It verifies the ledger, checks that every accepted spec has a closed change record with commits and a passing gate, that required approvals are recorded, that the project respects the policy and that spending is inside the budget. `templates/ci/` has pipeline definitions for GitHub Actions and Azure Pipelines that run it; make it a required check on the delivery branch.
+- **Report.** `scripts/report.sh` writes status, cycles, cost and dates per spec.
+- **Trackers.** `scripts/export.sh` writes CSV; the sync flow creates and updates items through a connector or CLI when one is available.
+
+What runs on the developer's machine produces the records; what runs on the server checks them. The local reports are a working copy — the pipeline's verdict is the one that counts.
+
+## Existing projects
+
+The adopt flow reads a repository before anything is changed: the architect writes the as-is architecture and inferred decisions, the PO the stories the product already fulfils, both marked as inferred; existing capabilities become baseline specs; the verify commands and a security audit establish a baseline of what passes and fails. New work is then planned on top, like any other change.
+
+## Scope changes
+
+When an approved spec changes, `scripts/impact.sh` lists every spec that depends on it, directly or not. The spec gets a new `version` and an appended revision, the affected specs are re-planned, accepted ones are re-verified, and the user approves the impact before anything is rebuilt.
+
 ## Budget
 
 `budget` in the configuration sets a token limit for the project and per spec. After each delegation the orchestrator records the agent's usage with `scripts/board.sh cost`; the script warns at the configured percentage and returns a distinct exit code at the limit, where the team stops and asks. Totals count agent runs, not the orchestrating conversation, so they are a lower bound.
@@ -122,4 +140,5 @@ Specs run one at a time, in plan order, and tasks in sequence, by default. Specs
 
 - Approvals made from the board.
 - A golden-path scenario test of the whole workflow.
-- Support for harnesses other than Claude Code.
+- The full workflow run and reported on harnesses other than Claude Code.
+- Two-way tracker sync tested against live Jira and Azure DevOps instances.

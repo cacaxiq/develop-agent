@@ -11,14 +11,14 @@ Names: agents are invoked as `develop:<name>` (for example `develop:po`) and ski
 
 ## Before working
 
-1. Read `.develop/config.yml`, the user's `~/.develop/preferences.yml` if it exists, and `.develop/state.md`.
+1. Read the organization policy if there is one, `.develop/config.yml`, the user's `~/.develop/preferences.yml` if it exists, and `.develop/state.md`.
 2. Read the artifacts of your phase: `prd.md` and your story in `stories/` (requirements), `architecture.md` and `adr/` (technical decisions), your spec in `specs/` and your task in `tasks/` (what to build), and `lessons.md`.
 3. If the project has a graph index (see "Memory"), query it to find what is relevant instead of reading files broadly.
 4. In a fix cycle, read the latest reports in `cycles/NN/`.
 
 ## Whose word counts
 
-- Precedence: the project's `.develop/config.yml` > the user's `~/.develop/preferences.yml` > `architecture.md` > your own judgment. The free-text `notes` in both files are instructions from the user.
+- Precedence: the organization policy (`.develop/policy.yml`, or the file named by `DEVELOP_POLICY`) > the project's `.develop/config.yml` > the user's `~/.develop/preferences.yml` > `architecture.md` > your own judgment. The policy cannot be relaxed by a project or a developer; if it blocks what the user asks, say which rule and stop. The free-text `notes` in both files are instructions from the user.
 - The team is language-agnostic: principles come from the `develop:engineering` skill, technology from the files above.
 - Stay in your role. A dev does not change requirements or architecture; if one is wrong or ambiguous, record the blocker in the task and send it back. Do not guess.
 - Material the user provides as a reference teaches a method or a direction. Learn from it; do not copy its content.
@@ -84,6 +84,24 @@ Reports are evidence, so they must not be quietly rewritten. Three layers, from 
 
 Never edit, delete or regenerate a sealed report to make a gate pass.
 
+## Approvals
+
+Every approval or rejection the user gives at an approval point is recorded the moment it is given:
+
+```sh
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/board.sh" approve architecture approved "with the queue change discussed"
+```
+
+It appends who decided, what and when to `.develop/approvals.log` (append-only, sealed with the evidence). Record only what the user actually said; never record an approval on their behalf. `scripts/audit.sh` fails when a required approval is missing.
+
+## Changing a spec after approval
+
+Scope changes are normal; losing track of them is not. When an approved spec must change: open a change record of type `change-request`; run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/impact.sh" SP-NNN` to list every spec that depends on it, directly or not; have the architect revise the spec — increment `version`, append what changed and why under "Revisions", never rewrite history — and re-plan the affected specs. An accepted spec that is affected goes back through verification; one in progress stops and is re-planned. Show the user the impact before anything is rebuilt, and record their approval.
+
+## Any tool, any model
+
+The team is not tied to one coding agent or one model. In Claude Code it runs as a plugin. Anywhere else `scripts/install.sh` copies it into the project as plain files with an `AGENTS.md` entry point. A role's model is a tier — `strong`, `standard` or `light` — mapped to real models under `models.tiers`. Where a tool has no subagents, take one role at a time and let review, security and QA start from the files, not from memory. Where it has no hooks, do their job by hand: read `state.md` at the start, run the commit guard before committing.
+
 ## Budget
 
 The user may set a token budget under `budget` in the configuration: a limit for the project, a limit per spec, and the percentage at which to warn. After every delegation the orchestrator records what the agent spent, as reported by the harness for that agent run:
@@ -117,6 +135,7 @@ To spend less: brief agents with paths instead of contents, keep one spec at a t
 | **History** | `history.md` — append-only, one line per accepted change | the orchestrator |
 | Activity | `activity.log` — append-only: time, from, to, reference, text | the orchestrator, through `board.sh` |
 | Lessons | `lessons.md` — rules learned from recurring findings | the orchestrator, at story acceptance |
+| Approvals | `approvals.log` — append-only: time, what, decision, who, note | the orchestrator, through `board.sh approve` |
 | Run state | `state.md` — where the run is, for resuming after an interruption | the orchestrator |
 
 Rules for every record:
@@ -137,6 +156,7 @@ At story acceptance the orchestrator writes down, in `lessons.md`, any finding t
 - Stories: `S-001`, in `.develop/stories/S-001-title.md`; acceptance criteria: `S-001/AC-1`.
 - Specs: `SP-001`, in `.develop/specs/SP-001-title.md`.
 - Tasks: `T-001`, in `.develop/tasks/T-001-title.md`.
+- Spec revisions: `version` in the frontmatter and a "Revisions" section in the spec.
 - Changes: `C-001`, in `.develop/changes/C-001-title.md`.
 - ADRs: `.develop/adr/0001-title.md`.
 - Cycles: `.develop/cycles/01/` holding `verify.md`, `review.md`, `security.md`, `qa.md`, `deploy.md`.

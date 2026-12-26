@@ -4,12 +4,13 @@ A full team of AI agents for software development. Starting from an idea, the ag
 
 Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts versioned as files, an explicit workflow, and agents with well-defined roles.
 
-> Status: **v0.3 — early**. The plugin validates and its scripts, hooks and board are tested; the full workflow has not yet been run end to end on a real product.
+> Status: **v0.4 — early**. The plugin validates and its scripts, hooks and board are tested; the full workflow has not yet been run end to end on a real product.
 
 ![The mine: each agent is a miner, each accepted spec a gem](docs/board.png)
 
 ## What makes it different
 
+- **Any tool, any model.** A Claude Code plugin, and a plain-files install for any agent that reads `AGENTS.md` — Copilot, OpenCode, Codex and others — with any model behind it, including DeepSeek and local ones.
 - **Just talk.** No commands to remember: say what you want — an idea, "continue", "the login is broken", "publish it" — and the team routes it. Every change still gets a record.
 - **Specs before code.** After the architecture, the work is cut into minimal, ordered specifications with explicit dependencies and parallel waves; agents execute them one by one. They export to Azure DevOps, Jira or a spreadsheet.
 - **Traceable.** Requests, decisions, changes, evidence and history are plain Markdown in the repository, linked to each other, sealed in a hash-chained ledger and checked in CI.
@@ -18,6 +19,8 @@ Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts vers
 - **Deployable from day one.** The pipeline and the first environment are closed before any feature is written, so every accepted story is live.
 - **Security in the flow.** A security agent audits the design, the pipeline, every cycle and every release.
 - **Proven, not claimed.** QA uses the running product, and a gate script reads the verdicts before anything is published.
+- **Built for organizations.** A policy file above every project and developer, a record of who approved what, and an audit with no AI in it that the pipeline runs as a required check.
+- **Existing projects too.** The team can adopt a repository: read it, record what exists, and plan new work on top.
 - **On a budget.** Set a token limit for the project and per spec; the team records what each agent spends and stops at the limit.
 - **Visual.** The mine: each agent is a miner that digs while it works, tires as it spends tokens and finds a gem when a spec is accepted. Click anything for its full trace — readable by people who are not developers.
 
@@ -38,7 +41,7 @@ Optional design skills: **Impeccable** and **UI UX Pro Max**. `dev-frontend` and
 
 ## Installation
 
-Inside Claude Code:
+### Claude Code
 
 ```
 /plugin marketplace add cacaxiq/develop-agent
@@ -46,6 +49,20 @@ Inside Claude Code:
 ```
 
 To update: `/plugin marketplace update develop-agent`.
+
+### Any other coding agent
+
+Clone this repository and install the team into your project:
+
+```bash
+git clone https://github.com/cacaxiq/develop-agent
+```
+
+```bash
+sh develop-agent/scripts/install.sh agents-md /path/to/your/project
+```
+
+Targets: `agents-md` (universal), `copilot`, `opencode`, `all`. Details and model tiers in [docs/harnesses.md](docs/harnesses.md).
 
 ## Usage
 
@@ -68,6 +85,10 @@ The team takes it from there and asks when it needs you. Later, "continue", "add
 | `/develop:security [scope]` | security audit of the design, foundation, cycle or release |
 | `/develop:qa` | runs QA on the current state, in the running product |
 | `/develop:deploy [environment]` | publishes to an environment, or closes the delivery foundation |
+| `/develop:adopt` | brings an existing repository under the team |
+| `/develop:audit` | evidence, traceability, approvals, policy and budget — the check the pipeline runs |
+| `/develop:report` | management report: status, cycles and cost per spec |
+| `/develop:sync [target]` | synchronizes with Jira or Azure DevOps through a connector or CLI |
 | `/develop:board` | opens the visual board of the team |
 | `/develop:status` | shows the current phase and what is left |
 | `/develop:doctor` | checks that the plugin and the project are set up correctly |
@@ -131,7 +152,11 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 ├── lessons.md          # rules learned from recurring findings
 ├── activity.log        # append-only hand-offs and decisions
 ├── cost.log            # tokens spent per agent and spec
+├── approvals.log       # who approved what, and when
 ├── ledger.log          # hash chain sealing the evidence
+├── policy.yml          # organization rules, if any
+├── report.md           # management report
+├── team/               # the team itself, when installed for tools other than Claude Code
 ├── export/             # CSV for Azure DevOps, Jira, spreadsheets
 ├── infra.md            # environments, variables, how a commit is published
 ├── security/           # design and foundation audits
@@ -145,7 +170,7 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 
 Run `/develop:setup` once to save what you always work with in `~/.develop/preferences.yml`: stack, tools, hosting, principles and free-text notes. Each project can override it in `.develop/config.yml`, which also holds the required test types, approval points, git permissions, the `verify` commands, the security threshold and the environments.
 
-Precedence: project `config.yml` > your `preferences.yml` > the architect's decision (recorded in an ADR, and asked when unclear). Details in [docs/configuration.md](docs/configuration.md).
+Precedence: organization `policy.yml` > project `config.yml` > your `preferences.yml` > the architect's decision (recorded in an ADR, and asked when unclear). Details in [docs/configuration.md](docs/configuration.md).
 
 ## Memory and traceability
 
@@ -165,10 +190,10 @@ agents/           the team's agents
 commands/         the /develop:* commands
 skills/           team (conversation router), protocol, engineering principles, testing, design baseline, stack notes
 hooks/            session restore, compaction guidance, secret guard
-scripts/          cycle gate, board data, export, ledger, hook scripts, repository validation
+scripts/          install, cycle gate, audit, board data, export, impact, report, ledger, hook scripts
 board/            the visual board
 templates/        templates for the .develop/ artifacts
-docs/             workflow and configuration documentation
+docs/             workflow, configuration and harness documentation
 ```
 
 ## Contributing

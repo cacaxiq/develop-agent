@@ -1,0 +1,22 @@
+# Organization policy for Develop Agent. It sits above every project and every developer:
+# policy > .develop/config.yml > ~/.develop/preferences.yml > the architect.
+#
+# Keep it where developers cannot change it alone: this file under review rules
+# (CODEOWNERS, protected branch), or a managed path given by DEVELOP_POLICY in CI.
+# scripts/audit.sh enforces what is listed here.
+
+stack_allowed:             # empty list: any technology
+  backend: []              # e.g. [dotnet, node]
+  frontend: []
+  database: []
+  mobile: []
+  desktop: []
+
+required_approvals: [pitch, architecture, specs, foundation, production]
+required_principles: [clean_architecture, tdd]
+
+security_block_on: high    # projects must block at this severity or a stricter one
+budget_max_tokens_total:   # projects must set a budget at or below this; empty: no rule
+
+notes: |
+  # Free-text rules every agent must follow in this organization.

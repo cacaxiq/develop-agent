@@ -6,6 +6,7 @@
 #   board.sh event <from> <to> <reference> <text>
 #   board.sh finding <from> <to> <type> <reference> <summary>
 #   board.sh resolve <finding number>
+#   board.sh approve <what> <approved|rejected> [note]   records who decided, in approvals.log
 #   board.sh cost <agent> <tokens> [reference]   records usage; exit 3 when a budget limit is reached
 #   board.sh refresh
 #
@@ -65,6 +66,14 @@ case "$cmd" in
     [ $# -ge 1 ] || { echo "usage: board.sh resolve <finding number>" >&2; exit 1; }
     awk -F'|' -v n="$1" 'BEGIN{OFS="|"} $1==n{$2="closed"} {print}' "$B/findings.txt" > "$B/findings.tmp" && mv "$B/findings.tmp" "$B/findings.txt"
     printf '%s|%s|%s|%s|%s\n' "$(now)" "team" "" "" "Finding $1 resolved" >> "$D/activity.log"
+    ;;
+  approve)
+    [ $# -ge 2 ] || { echo "usage: board.sh approve <what> <approved|rejected> [note]" >&2; exit 1; }
+    what=$1; dec=$2; shift 2
+    case "$dec" in approved|rejected) ;; *) echo "decision must be approved or rejected" >&2; exit 1 ;; esac
+    who=$(git config user.name 2>/dev/null); [ -n "$who" ] || who=${USER:-unknown}
+    printf '%s|%s|%s|%s|%s\n' "$(now)" "$what" "$dec" "$(clean "$who")" "$(clean "$@")" >> "$D/approvals.log"
+    printf '%s|%s|%s|%s|%s\n' "$(now)" "user" "team" "$what" "$what $dec by $(clean "$who")" >> "$D/activity.log"
     ;;
   cost)
     [ $# -ge 2 ] || { echo "usage: board.sh cost <agent> <tokens> [reference]" >&2; exit 1; }

@@ -25,7 +25,7 @@ Create or update the user's preferences so they never have to repeat them to the
    - languages: conversation, artifacts, code and commits;
    - git: whether to ask before commits and pushes, and whether to use pull requests;
    - budget: a token limit for the project and per spec, the warning percentage, and what to do at the limit (ask or stop). Explain that it counts agent runs and is a lower bound;
-   - model per agent, only if the user wants to override the defaults;
+   - models: which real model each tier (`strong`, `standard`, `light`) maps to, when the user is not on Claude Code or wants different ones;
    - any free-text instruction, saved under `notes`.
 3. Accept any technology the user names; the options you offer are suggestions, not a closed list.
 4. Write the file, keeping fields the user did not touch. Never write secrets into it.

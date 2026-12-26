@@ -9,13 +9,15 @@ $ARGUMENTS
 
 Follow the `develop:protocol` skill. You do **not** implement anything: you delegate to each agent (`develop:<name>`), read the verdict line of what it wrote in `.develop/` and decide the next step. Talk to the user in their language. Keep `.develop/state.md` current at every phase change and the board current at every hand-off with `sh "${CLAUDE_PLUGIN_ROOT}/scripts/board.sh"` (see "Board" in the protocol).
 
-When an agent has a `models` override in the user configuration, pass that model when you delegate. After every delegation record the agent's token usage with `board.sh cost` and obey the budget (see "Budget" in the protocol).
+Record every approval or rejection with `board.sh approve` at the moment the user gives it. When an agent has a `models` override in the user configuration, pass that model when you delegate. After every delegation record the agent's token usage with `board.sh cost` and obey the budget (see "Budget" in the protocol).
 
 ## 0. Prepare
 
 - If the idea is empty, ask for it and stop.
 - If `.develop/` already exists, read `state.md` and **resume** from the recorded phase instead of starting over.
 - Otherwise create `.develop/`, copy `${CLAUDE_PLUGIN_ROOT}/templates/` to `.develop/templates/` and `${CLAUDE_PLUGIN_ROOT}/board/index.html` to `.develop/board/index.html`, and create `config.yml`, `state.md`, `history.md` and `lessons.md` from the templates.
+- Read the organization policy if there is one (`.develop/policy.yml` or `DEVELOP_POLICY`) and tell the user in one line which rules it imposes.
+- If the folder already has code, switch to `${CLAUDE_PLUGIN_ROOT}/commands/adopt.md` first.
 - Read `~/.develop/preferences.yml`. If it does not exist, say once that `/develop:setup` saves stack, tool and security preferences for every project, and continue.
 - If the folder is not a git repository, ask before running `git init`.
 - Tell the user, in a few lines: what is preset, what the architect will decide, and the full path of `.develop/board/index.html`.
@@ -24,7 +26,7 @@ When an agent has a `models` override in the user configuration, pass that model
 
 1. Delegate the idea to `develop:po` for the **understanding** round. Show the user the restated idea and ask the open questions as multiple-choice questions. Wait for the answers.
 2. Market research: if `research.tool` is not set, tell the user which research skills and connectors are available in this session and ask which one they use, offering "none". If they have none, explain that a basic research will be done with Claude's own web search, inside the scope of the project, and that they can set its parameters — depth, regions, focus. Save the answer in `config.yml`.
-3. Delegate again for the **pitch and requirements** round with the answers and the research choice. Present the pitch summary, the critical view with its go / no-go recommendation, the MVP scope and the out-of-MVP list.
+3. Delegate again for the **pitch and requirements** round with the answers and the research choice. Present the pitch summary, strengths and weaknesses, the go / no-go recommendation, the suggested features for the user to accept or decline, the roadmap, the MVP scope and the out-of-MVP list.
 4. Approval `pitch`: wait. Adjustments go back to `develop:po`. From here on the scope is fixed; changing it is the user's call.
 
 ## 2. Architecture — `architect`, then `security`

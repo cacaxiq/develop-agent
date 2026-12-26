@@ -1,0 +1,24 @@
+# Copy to .github/workflows/develop-audit.yml and make it a required check on the delivery branch.
+# It re-runs the project's own checks on the server and audits the evidence, with no AI involved.
+name: Develop audit
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 1. The project's own verify commands (same as `verify` in .develop/config.yml). Fill in:
+      # - run: <build>
+      # - run: <lint>
+      # - run: <tests>
+      # - run: <secret scan> && <dependency audit>
+      # 2. Evidence, traceability, approvals, policy and budget:
+      - name: Develop audit
+        run: sh .develop/team/scripts/audit.sh
+        # env:
+        #   DEVELOP_POLICY: path/to/organization/policy.yml

@@ -1,0 +1,80 @@
+#!/bin/sh
+# Audits a project without any AI: evidence integrity, traceability, approvals,
+# organization policy and budget. Meant to run in CI as a required check.
+# Exit 0 when everything holds, 1 otherwise.
+#
+# Policy file: $DEVELOP_POLICY if set, else .develop/policy.yml.
+
+D=.develop
+here=$(cd "$(dirname "$0")" && pwd)
+[ -d "$D" ] || { echo "No .develop/ here."; exit 1; }
+P=${DEVELOP_POLICY:-$D/policy.yml}
+fail=0
+ok() { echo "PASS  $1"; }
+bad() { echo "FAIL  $1"; fail=1; }
+
+top() { [ -f "$1" ] && awk -v k="$2" '$0 ~ "^" k ":" { sub("^" k ": *", ""); sub(/ *#.*/, ""); gsub(/[\[\]" _]/, ""); print; exit }' "$1"; }
+sub2() { [ -f "$1" ] && awk -v s="$2" -v k="$3" '$0 ~ "^" s ":" { p = 1; next } p && /^[^ #]/ { p = 0 } p && $0 ~ "^ +" k ":" { sub("^ +" k ": *", ""); sub(/ *#.*/, ""); gsub(/[\[\]" _]/, ""); print; exit }' "$1"; }
+fmv() { awk -v k="$2" 'NR == 1 && $0 == "---" { f = 1; next } f && $0 == "---" { exit } f && $0 ~ "^" k ":" { sub("^" k ": *", ""); sub(/ *#.*/, ""); print; exit }' "$1"; }
+
+# 1. evidence integrity
+if sh "$here/ledger.sh" verify >/tmp/develop-ledger.$$ 2>&1; then ok "ledger: $(tail -1 /tmp/develop-ledger.$$)"; else bad "ledger: $(grep -E 'BROKEN|CHANGED|MISSING' /tmp/develop-ledger.$$ | head -3 | tr '\n' ';')"; fi
+rm -f /tmp/develop-ledger.$$
+
+# 2. traceability: every accepted spec has an accepted change record whose last cycle passed its gate
+started=0
+for f in "$D"/specs/SP-*.md; do
+  [ -f "$f" ] || continue
+  id=$(fmv "$f" id); st=$(fmv "$f" status); ty=$(fmv "$f" type)
+  case "$st" in *progress*|*accepted*) [ "$ty" = existing ] || started=1 ;; esac
+  case "$st" in *accepted*) ;; *) continue ;; esac
+  [ "$ty" = existing ] && continue
+  c=$(grep -l "^spec: $id\$" "$D"/changes/*.md 2>/dev/null | head -1)
+  if [ -z "$c" ]; then bad "$id is accepted but has no change record"; continue; fi
+  case "$(fmv "$c" status)" in *accepted*) ;; *) bad "$id is accepted but ${c#$D/} is not closed"; continue ;; esac
+  [ -n "$(fmv "$c" commits | tr -d '[] ')" ] || bad "$id: ${c#$D/} names no commit"
+  last=$(fmv "$c" cycles | tr -d '[] ' | awk -F, '{ print $NF }')
+  if [ -z "$last" ]; then bad "$id: ${c#$D/} names no cycle"
+  elif sh "$here/check-cycle.sh" "$last" >/dev/null 2>&1; then ok "$id traced: ${c#$D/}, cycle $last gate passed"
+  else bad "$id: cycle $last does not pass the gate"; fi
+done
+
+# 3. approvals recorded
+req=$(top "$P" required_approvals); [ -n "$req" ] || req="pitch,architecture,specs,foundation"
+if [ "$started" -eq 1 ]; then
+  for a in $(echo "$req" | tr ',' ' '); do
+    [ "$a" = production ] && continue
+    if grep -q "|$a|approved|" "$D/approvals.log" 2>/dev/null; then ok "approval recorded: $a"; else bad "no recorded approval for: $a"; fi
+  done
+fi
+
+# 4. organization policy
+if [ -f "$P" ]; then
+  for layer in backend frontend database mobile desktop; do
+    allow=$(sub2 "$P" stack_allowed "$layer"); have=$(sub2 "$D/config.yml" stack "$layer")
+    [ -n "$allow" ] && [ -n "$have" ] || continue
+    case ",$allow," in *",$have,"*) ok "policy: $layer stack '$have' is allowed" ;; *) bad "policy: $layer stack '$have' is not in the allowed list ($allow)" ;; esac
+  done
+  rank() { case "$1" in low) echo 1 ;; medium) echo 2 ;; high) echo 3 ;; critical) echo 4 ;; *) echo 3 ;; esac; }
+  pb=$(top "$P" security_block_on); cb=$(sub2 "$D/config.yml" security block_on)
+  if [ -n "$pb" ]; then
+    if [ "$(rank "${cb:-high}")" -le "$(rank "$pb")" ]; then ok "policy: security blocks at '${cb:-high}' (required: $pb or stricter)"; else bad "policy: security must block at '$pb' or stricter, project blocks at '$cb'"; fi
+  fi
+  pm=$(top "$P" budget_max_tokens_total); cm=$(sub2 "$D/config.yml" budget tokens_total)
+  if [ -n "$pm" ]; then
+    if [ -z "$cm" ]; then bad "policy: a token budget is required (max $pm), none is set"
+    elif [ "$cm" -le "$pm" ]; then ok "policy: budget $cm within the organization maximum $pm"; else bad "policy: budget $cm exceeds the organization maximum $pm"; fi
+  fi
+else
+  echo "NOTE  no policy file ($P); organization rules not checked"
+fi
+
+# 5. budget
+lim=$(sub2 "$D/config.yml" budget tokens_total)
+if [ -n "$lim" ] && [ -f "$D/cost.log" ]; then
+  spent=$(awk -F'|' '{ s += $4 } END { print s + 0 }' "$D/cost.log")
+  if [ "$spent" -le "$lim" ]; then ok "budget: $spent of $lim tokens"; else bad "budget: $spent tokens spent, limit $lim"; fi
+fi
+
+[ "$fail" -eq 0 ] && echo "AUDIT PASSED" || echo "AUDIT FAILED"
+exit "$fail"

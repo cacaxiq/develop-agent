@@ -7,10 +7,12 @@ The team is language-agnostic. What it is opinionated about are principles — s
 | File | Scope | Created by |
 |---|---|---|
 | `~/.develop/preferences.yml` | every project of yours | `/develop:setup`, the board's Preferences tab, or by hand |
+| `.develop/policy.yml` or `DEVELOP_POLICY` | the organization — cannot be relaxed below | the organization, from `templates/policy.yml` |
 | `.develop/config.yml` | one project | `/develop:start`, `/develop:setup project`, or by hand |
 
 Precedence, highest first:
 
+0. The organization policy.
 1. `.develop/config.yml` — the project.
 2. `~/.develop/preferences.yml` — you.
 3. The architect's decision, recorded in an ADR. When the requirements do not clearly favor one option, the architect asks instead of picking.
@@ -30,7 +32,7 @@ There is no built-in default stack. An empty field means "decide per project". T
 - **`memory.graph`** — the graph index tool (`graphify` by default, `none` to turn off). The memory itself is always the Markdown in `.develop/`.
 - **`research`** — the market-research tool used in discovery and its parameters; with none, Claude's own web research.
 - **`budget`** — token limits for the project and per spec, the warning percentage and what to do at the limit.
-- **`models`** — per-agent model override.
+- **`models`** — which real model each tier (`strong`, `standard`, `light`) maps to, and per-role overrides. See [harnesses.md](harnesses.md).
 - **`cycle.human_approval`**, **`verify`**, **`dependencies.approval`**, **`deploy`** — project only: approval points, the deterministic checks, the dependency gate, and the environments.
 - **`notes`** — free-text instructions in your own words, treated by every agent as coming from you.
 

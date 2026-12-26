@@ -16,6 +16,7 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | The user says something like | Lane | What to do |
 |---|---|---|
 | a new product idea, and there is no `.develop/` | **Product** | follow `${CLAUDE_PLUGIN_ROOT}/commands/start.md` from step 0 |
+| there is code but no `.develop/`, or "we already have a system", "take over this repo" | **Adopt** | follow `${CLAUDE_PLUGIN_ROOT}/commands/adopt.md` |
 | "continue", "go on", "next" | **Resume** | follow `start.md` from the phase in `state.md` |
 | a new capability or a change in behavior | **Feature** | section 2 |
 | something is broken or wrong | **Fix** | section 2 |
@@ -24,7 +25,11 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | "why did we…", "when did we change…" | **History** | answer from `.develop/history.md`, `changes/` and `adr/`, citing the record ids |
 | "publish", "release", "put it in production" | **Publish** | follow `${CLAUDE_PLUGIN_ROOT}/commands/deploy.md` |
 | "check the security", "audit this" | **Security** | follow `${CLAUDE_PLUGIN_ROOT}/commands/security.md` |
-| "ok", "approved", "go ahead", or an objection | **Approval** | record it in `state.md` against the pending approval and move on, or send the objection back to the agent that owns it |
+| "ok", "approved", "go ahead", or an objection | **Approval** | record it with `board.sh approve` and in `state.md` against the pending approval and move on, or send the objection back to the agent that owns it |
+| "change SP-004", "the client changed their mind about…" | **Scope change** | follow "Changing a spec after approval" in the protocol: change record, impact, revision, re-plan, approval |
+| "sync with Jira / Azure DevOps" | **Sync** | follow `${CLAUDE_PLUGIN_ROOT}/commands/sync.md` |
+| "give me a report", "how much did each feature cost" | **Report** | follow `${CLAUDE_PLUGIN_ROOT}/commands/report.md` |
+| "is everything in order", "audit the project" | **Audit** | follow `${CLAUDE_PLUGIN_ROOT}/commands/audit.md` |
 | "export this to Jira / Azure DevOps / Excel" | **Export** | follow `${CLAUDE_PLUGIN_ROOT}/commands/export.md` |
 | "run specs X to Y without stopping", "do the next three" | **Autonomy** | record the bounded grant in `state.md` |
 | "how much has this cost", "set a limit of…" | **Budget** | answer from `.develop/cost.log` per spec and per agent, or save the limit under `budget` in `.develop/config.yml` |

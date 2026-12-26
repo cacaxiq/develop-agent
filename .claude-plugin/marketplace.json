@@ -8,7 +8,7 @@
       "name": "develop",
       "source": "./",
       "description": "A full team of agents (PO, architect, specialist devs, reviewer, security, QA, infra and deploy) that takes an idea to a published product in cycles.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "license": "MIT",
       "category": "development",
       "keywords": [

@@ -1,0 +1,17 @@
+# Add to the repository and require it in the branch policy of the delivery branch.
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+pool:
+  vmImage: ubuntu-latest
+steps:
+  - checkout: self
+  # 1. The project's own verify commands (same as `verify` in .develop/config.yml). Fill in:
+  # - script: <build>
+  # - script: <tests>
+  # 2. Evidence, traceability, approvals, policy and budget:
+  - script: sh .develop/team/scripts/audit.sh
+    displayName: Develop audit

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-26
+
+### Added
+- Tool-neutral install: `scripts/install.sh` copies the team into a project as plain files with an `AGENTS.md` entry point, plus adapters for GitHub Copilot and OpenCode. Roles ask for a model tier that maps to any provider's models.
+- Organization policy (`policy.yml`), approvals log, and `scripts/audit.sh`: an audit with no AI for CI, with GitHub Actions and Azure Pipelines templates.
+- `/develop:adopt`: brings an existing repository under the team.
+- Scope changes: spec versions and revisions, `scripts/impact.sh` for transitive dependents.
+- `scripts/report.sh` and `/develop:report`; `/develop:sync` for Jira and Azure DevOps; `/develop:audit`.
+- PO delivers strengths and weaknesses, feature suggestions and a roadmap.
+
 ## [0.3.0] - 2026-12-26
 
 ### Added

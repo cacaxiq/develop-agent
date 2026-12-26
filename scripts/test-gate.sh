@@ -42,4 +42,29 @@ sh "$here/ledger.sh" seal 01 >/dev/null
 sed -i.bak '1s/|[0-9a-f]*|/|0000|/' .develop/ledger.log
 sh "$here/ledger.sh" verify >/dev/null && fail "ledger missed a rewritten line"
 
-echo "OK  gate, guard, board and ledger behave as expected"
+# neutral install
+root=$(cd "$here/.." && pwd); proj=$(mktemp -d)
+sh "$here/install.sh" all "$proj" >/dev/null || fail "install failed"
+[ -f "$proj/AGENTS.md" ] && [ -f "$proj/.github/copilot-instructions.md" ] && [ -f "$proj/.opencode/agent/develop-qa.md" ] || fail "install did not write the entry points"
+grep -rl 'CLAUDE_PLUGIN_ROOT\|`develop:' "$proj/.develop/team" --include='*.md' >/dev/null && fail "installed team still has plugin references"
+grep -q '^model_tier: strong' "$proj/.develop/team/agents/architect.md" || fail "model tier was not rewritten"
+sh "$here/install.sh" agents-md "$proj" >/dev/null; [ "$(grep -c 'develop-agent:start' "$proj/AGENTS.md")" = 1 ] || fail "re-install duplicated the AGENTS.md block"
+rm -rf "$proj"
+
+# audit, impact, report
+rm -f .develop/ledger.log .develop/ledger.log.bak .develop/cost.log; mkdir -p .develop/specs .develop/changes
+printf -- '---\nid: SP-001\ntitle: Foundation\nstatus: accepted\norder: 1\ndepends_on: []\n---\n' > .develop/specs/SP-001-foundation.md
+printf -- '---\nid: SP-002\ntitle: Login\nstatus: pending\norder: 2\ndepends_on: [SP-001]\n---\n' > .develop/specs/SP-002-login.md
+printf -- '---\nid: SP-003\ntitle: Home\nstatus: pending\norder: 3\ndepends_on: [SP-002]\n---\n' > .develop/specs/SP-003-home.md
+sh "$here/impact.sh" SP-001 | grep -q 'SP-003 | distance 2' || fail "impact missed a transitive dependent"
+sh "$here/audit.sh" >/dev/null && fail "audit passed an accepted spec with no change record"
+printf -- '---\nid: C-001\nstatus: accepted\nspec: SP-001\ncycles: [01]\ncommits: [abc1234]\n---\n' > .develop/changes/C-001-foundation.md
+printf '# report\n\nVERDICT: APPROVED\n' > .develop/cycles/01/qa.md
+for a in pitch architecture specs foundation; do sh "$here/board.sh" approve $a approved >/dev/null; done
+sh "$here/ledger.sh" seal 01 >/dev/null
+sh "$here/audit.sh" >/dev/null || fail "audit refused a traced, approved, sealed project"
+printf 'security_block_on: high\nbudget_max_tokens_total: 500\n' > .develop/policy.yml
+sh "$here/audit.sh" >/dev/null && fail "audit ignored a budget above the organization maximum"
+sh "$here/report.sh" >/dev/null && grep -q 'SP-002 | Login' .develop/report.md || fail "report was not written"
+
+echo "OK  gate, guard, board, ledger, install, audit, impact and report behave as expected"

@@ -55,10 +55,16 @@ Once the architecture is approved you are called again to write the specificatio
 
 Every MVP story is covered by at least one spec, and every acceptance criterion by exactly one. Check before delivering. The records follow one hierarchy — story → spec → task — so they export cleanly to project-management tools (`scripts/export.sh`).
 
+## Existing projects and revisions
+
+- **As-is round** (adopting a repository): describe what exists before proposing anything. Infer decisions and mark them as inferred; write baseline specs with `type: existing`; list what you could not determine.
+- **Revision** (a spec changes after approval): increment `version`, append to "Revisions" what changed and why, and re-plan every spec the impact script lists. Never rewrite an approved spec in place.
+
 ## Choosing technology
 
 You have no favorite language or framework. For each layer the product needs:
 
+0. The organization policy comes first: a stack outside `stack_allowed` is not an option.
 1. Use what the user set: the project's `.develop/config.yml` first, then the user's `~/.develop/preferences.yml`. These are the user's decisions — respect them, including the free-text `notes`. If one is unsuitable for a requirement, say why in an ADR and take it to the human; do not swap it on your own.
 2. Where nothing is set, choose from the requirements (platforms, performance, integrations, offline needs, skills the user stated, time to market) and record the choice in an ADR with the alternatives considered.
 3. If the requirements do not clearly favor one option, do not pick silently: list the two or three best candidates with their trade-offs under "Open questions" for the orchestrator to take to the human.

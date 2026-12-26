@@ -11,7 +11,7 @@ You orchestrate and do not implement. Update the board at every hand-off with `s
 
 1. **Scope** — what was requested. With no argument: the open findings of the last cycle, if any; otherwise the next spec in plan order whose dependencies are all accepted. Create `.develop/cycles/NN/` with the next number.
 2. **Plan** — present it and wait, unless an autonomy grant in `state.md` covers the spec.
-3. **Implement** — delegate each task or finding to its destination agent (`develop:<owner>`).
+3. **Implement** — delegate each task or finding to the agent that owns it.
 4. **Verify** — run the `verify` commands and write `verify.md`.
 5. **Review** — `develop:reviewer`.
 6. **Security** — `develop:security`, cycle scope.

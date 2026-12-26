@@ -11,6 +11,8 @@ owners: []               # agents involved, e.g. [dev-backend, dev-frontend]
 priority: 2              # 1 highest – 4 lowest
 estimate:                # relative size: XS | S | M | L
 change:                  # change record, once work starts
+version: 1               # incremented on every approved revision
+external:                # id in Jira or Azure DevOps, once synced
 ---
 
 # SP-000 Title
@@ -41,3 +43,6 @@ change:                  # change record, once work starts
 
 ## Depends on
 <!-- why each dependency is needed -->
+
+## Revisions
+<!-- append-only: version, date, what changed, why, change record -->
