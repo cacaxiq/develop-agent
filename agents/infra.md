@@ -26,15 +26,15 @@ Make the product ready to be published and operated, on the provider set under `
 - A health check on every service; centralized logs; alerts for errors and downtime.
 - Database backups with a tested restore.
 
-## Presets
+## Tool-independent standards
 
-These hold for any provider:
+Use the tools the user set (`tools.ci`, `infra.iac`, `infra.provider`) or the architect chose. Where nothing is set, pick the most common option for the chosen stack and say so in `.develop/infra.md`. Whatever the tools:
 
-- **Images:** multi-stage Dockerfile per deployable, small trusted base pinned by version, non-root user, `.dockerignore` in place.
-- **Local:** `docker compose up` starts the application, the database and any dependency, with seed data.
-- **CI:** GitHub Actions — one workflow on pull requests (build, lint, all suites, dependency audit) and one on the main branch that also builds and tags the image with the commit SHA.
-- **Configuration:** environment variables only, documented in `.env.example` with no real values.
-- **Releases:** the same image is promoted from staging to production; nothing is rebuilt between environments.
+- **Build:** reproducible, from a small trusted base pinned by version, running as a non-root user.
+- **Local:** one command starts the application, its data store and every dependency, with seed data.
+- **CI:** one pipeline on every proposed change (build, lint, all suites, dependency audit) and one on the main branch that also produces a versioned artifact tagged with the commit.
+- **Configuration:** environment variables only, documented in an example file with no real values.
+- **Releases:** the same artifact is promoted from staging to production; nothing is rebuilt between environments.
 
 ## No default provider
 

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Develop Agent — Board</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #16191d; --muted: #5d6673; --border: #dde1e7;
+    --primary: #2f5fd0; --on-primary: #ffffff; --working: #2f5fd0; --done: #1f8a4c;
+    --blocked: #c0392b; --idle: #9aa3af; --feedback: #b7791f; --focus: #2f5fd0;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --surface: #1a1e24; --text: #e8ebef; --muted: #9aa3af; --border: #2c323b;
+      --primary: #7da2ff; --on-primary: #0d1117; --working: #7da2ff; --done: #4cc38a;
+      --blocked: #ff7b6b; --idle: #5d6673; --feedback: #e0a84a; --focus: #7da2ff;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+    padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  h2 { font-size: 14px; margin: 0 0 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .04em; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-items: center; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg); white-space: nowrap; }
+  .pill b { font-weight: 600; }
+  nav { display: flex; gap: 4px; }
+  nav button { font: inherit; font-size: 14px; padding: 8px 14px; min-height: 44px; border: 0;
+    background: none; color: var(--muted); border-radius: 8px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--bg); color: var(--text); font-weight: 600; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px; }
+  main { padding: 24px; max-width: 1280px; margin: 0 auto; display: grid; gap: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+  .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  svg { width: 100%; height: auto; display: block; }
+  .edge { stroke: var(--border); stroke-width: 2; fill: none; }
+  .edge.fb { stroke-dasharray: 5 5; }
+  .edge.fb.on { stroke: var(--feedback); stroke-width: 2.5; }
+  .edge.fwd.on { stroke: var(--working); }
+  .group { fill: none; stroke: var(--border); stroke-dasharray: 3 4; rx: 14; }
+  .node rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; rx: 10; }
+  .node text { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .node .st { fill: var(--muted); font-size: 11px; font-weight: 400; }
+  .node circle { fill: var(--idle); }
+  .node.working rect { stroke: var(--working); stroke-width: 2.5; }
+  .node.working circle { fill: var(--working); }
+  .node.done circle { fill: var(--done); }
+  .node.blocked rect { stroke: var(--blocked); stroke-width: 2.5; }
+  .node.blocked circle { fill: var(--blocked); }
+  .node.working circle { animation: pulse 1.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes pulse { 50% { transform: scale(1.6); opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .node.working circle { animation: none; } }
+  .lbl { fill: var(--muted); font-size: 11px; }
+  .lbl.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li { font-size: 14px; display: flex; gap: 8px; align-items: baseline; }
+  li .id { font-variant-numeric: tabular-nums; color: var(--muted); flex: none; min-width: 48px; }
+  li .tag { margin-left: auto; flex: none; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); }
+  .empty { color: var(--muted); font-size: 14px; }
+  .log { max-height: 320px; overflow: auto; }
+  .log time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; min-width: 48px; }
+  .who { font-weight: 600; }
+  form { display: grid; gap: 24px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  legend { font-size: 14px; font-weight: 600; margin-bottom: 12px; padding: 0; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+  input[type=text], textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); color: var(--text); width: 100%; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  .hint { font-size: 13px; color: var(--muted); }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    font-size: 13px; overflow: auto; margin: 0; }
+  .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 18px; border-radius: 8px; border: 0;
+    background: var(--primary); color: var(--on-primary); cursor: pointer; justify-self: start; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Develop Agent</h1>
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" id="tab-team" aria-controls="view-team" aria-selected="true">Team</button>
+    <button role="tab" id="tab-prefs" aria-controls="view-prefs" aria-selected="false">Preferences</button>
+  </nav>
+  <div class="meta" aria-live="polite">
+    <span class="pill">Phase <b id="phase">—</b></span>
+    <span class="pill">Cycle <b id="cycle">—</b></span>
+    <span class="pill">Updated <b id="updated">—</b></span>
+  </div>
+</header>
+
+<main id="view-team" role="tabpanel" aria-labelledby="tab-team">
+  <section class="card">
+    <h2>The team</h2>
+    <svg id="graph" viewBox="0 0 1060 390" role="img" aria-labelledby="graph-desc">
+      <desc id="graph-desc">Flow of work between the agents: PO, architect, specialist devs, reviewer, QA, infra and deploy, with the feedback paths from QA.</desc>
+    </svg>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--working)"></span>working</span>
+      <span><span class="dot" style="background:var(--done)"></span>done</span>
+      <span><span class="dot" style="background:var(--blocked)"></span>blocked</span>
+      <span><span class="dot" style="background:var(--idle)"></span>idle</span>
+      <span>— hand-off</span>
+      <span style="color:var(--feedback)">- - sent back by QA</span>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card"><h2>Working now</h2><ul id="now"></ul></section>
+    <section class="card"><h2>Stories</h2><ul id="stories"></ul></section>
+    <section class="card"><h2>Open findings</h2><ul id="findings"></ul></section>
+  </div>
+  <div class="grid">
+    <section class="card"><h2>Tasks</h2><ul id="tasks"></ul></section>
+    <section class="card"><h2>Activity</h2><ul id="events" class="log"></ul></section>
+  </div>
+</main>
+
+<main id="view-prefs" role="tabpanel" aria-labelledby="tab-prefs" hidden>
+  <section class="card">
+    <h2>Your preferences</h2>
+    <p class="hint">Set what you always work with. Leave a field empty and the architect decides per project.
+      Download the file and save it as <code>~/.develop/preferences.yml</code>. Any technology is accepted; the suggestions are only examples.</p>
+    <form id="prefs">
+      <fieldset><legend>Stack</legend>
+        <label>Back end <input type="text" name="stack.backend" list="l-backend"></label>
+        <label>Front end <input type="text" name="stack.frontend" list="l-frontend"></label>
+        <label>Database <input type="text" name="stack.database" list="l-database"></label>
+        <label>Mobile <input type="text" name="stack.mobile" list="l-mobile"></label>
+        <label>Desktop <input type="text" name="stack.desktop" list="l-desktop"></label>
+      </fieldset>
+      <fieldset><legend>Tools</legend>
+        <label>Unit tests <input type="text" name="tools.unit_tests" list="l-unit"></label>
+        <label>UI tests <input type="text" name="tools.ui_tests" list="l-ui"></label>
+        <label>CI <input type="text" name="tools.ci" list="l-ci"></label>
+        <label>Package manager <input type="text" name="tools.package_manager" list="l-pm"></label>
+      </fieldset>
+      <fieldset><legend>Infrastructure</legend>
+        <label>Hosting provider <input type="text" name="infra.provider" list="l-provider"></label>
+        <label>Infrastructure as code <input type="text" name="infra.iac" list="l-iac"></label>
+      </fieldset>
+      <fieldset><legend>Principles to enforce</legend>
+        <label class="check"><input type="checkbox" name="principles.clean_architecture" checked> Clean architecture</label>
+        <label class="check"><input type="checkbox" name="principles.ddd" checked> Domain-driven design</label>
+        <label class="check"><input type="checkbox" name="principles.tdd" checked> Test-driven development</label>
+        <label class="check"><input type="checkbox" name="principles.solid" checked> SOLID</label>
+      </fieldset>
+      <fieldset><legend>Other</legend>
+        <label>Design skill <input type="text" name="design.skill" list="l-design"></label>
+        <label>Language of the artifacts <input type="text" name="language" value="en"></label>
+      </fieldset>
+      <label>Notes for the team
+        <textarea name="notes" rows="4" placeholder="Always use vertical slices in the back end."></textarea>
+      </label>
+      <div>
+        <h2>preferences.yml</h2>
+        <pre id="yaml" aria-live="polite"></pre>
+      </div>
+      <button class="btn" type="button" id="download">Download preferences.yml</button>
+    </form>
+    <datalist id="l-backend"><option value="dotnet"><option value="node"><option value="rust"><option value="go"><option value="java"><option value="python"></datalist>
+    <datalist id="l-frontend"><option value="react"><option value="vue"><option value="svelte"><option value="angular"></datalist>
+    <datalist id="l-database"><option value="postgres"><option value="mysql"><option value="sqlite"><option value="mongodb"></datalist>
+    <datalist id="l-mobile"><option value="maui"><option value="react-native"><option value="flutter"><option value="swift"><option value="kotlin"></datalist>
+    <datalist id="l-desktop"><option value="tauri"><option value="electron"><option value="maui"><option value="wpf"></datalist>
+    <datalist id="l-unit"><option value="xunit"><option value="vitest"><option value="jest"><option value="pytest"></datalist>
+    <datalist id="l-ui"><option value="playwright"><option value="cypress"></datalist>
+    <datalist id="l-ci"><option value="github-actions"><option value="gitlab-ci"></datalist>
+    <datalist id="l-pm"><option value="pnpm"><option value="npm"><option value="yarn"></datalist>
+    <datalist id="l-provider"><option value="coolify"><option value="aws"><option value="cloudflare"><option value="vps"></datalist>
+    <datalist id="l-iac"><option value="docker-compose"><option value="terraform"></datalist>
+    <datalist id="l-design"><option value="impeccable"><option value="ui-ux-pro-max"></datalist>
+  </section>
+</main>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var W = 116, H = 52;
+  // Fixed layout of the team. x,y is the top-left corner of each node.
+  var NODES = [
+    { id: 'po', label: 'PO', x: 20, y: 110 },
+    { id: 'architect', label: 'Architect', x: 176, y: 110 },
+    { id: 'dev-ux', label: 'UX', x: 352, y: 66 },
+    { id: 'dev-frontend', label: 'Front end', x: 480, y: 66 },
+    { id: 'dev-backend', label: 'Back end', x: 608, y: 66 },
+    { id: 'dev-database', label: 'Database', x: 352, y: 154 },
+    { id: 'dev-mobile', label: 'Mobile', x: 480, y: 154 },
+    { id: 'dev-desktop', label: 'Desktop', x: 608, y: 154 },
+    { id: 'reviewer', label: 'Reviewer', x: 768, y: 110 },
+    { id: 'qa', label: 'QA', x: 908, y: 110 },
+    { id: 'infra', label: 'Infra', x: 908, y: 318 },
+    { id: 'deploy', label: 'Deploy', x: 768, y: 318 }
+  ];
+  var DEVS = { x: 336, y: 36, w: 404, h: 186 };
+  // Forward hand-offs and the feedback paths QA can send work back through.
+  var FORWARD = [
+    { id: 'po>architect', d: 'M136,136 H176' },
+    { id: 'architect>devs', d: 'M292,136 H336' },
+    { id: 'devs>reviewer', d: 'M740,136 H768' },
+    { id: 'reviewer>qa', d: 'M884,136 H908' },
+    { id: 'qa>infra', d: 'M1000,162 V318' },
+    { id: 'infra>deploy', d: 'M908,344 H884' }
+  ];
+  var FEEDBACK = [
+    { id: 'devs', d: 'M940,162 C940,290 538,300 538,222' },
+    { id: 'architect', d: 'M930,162 C930,330 234,340 234,162' },
+    { id: 'po', d: 'M920,162 C920,370 78,380 78,162' }
+  ];
+
+  function el(name, attrs, text) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  var svg = document.getElementById('graph');
+  var defs = el('defs', {});
+  ['fwd', 'fb'].forEach(function (k) {
+    var m = el('marker', { id: 'arrow-' + k, viewBox: '0 0 10 10', refX: 9, refY: 5,
+      markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+    m.appendChild(el('path', { d: 'M0,0 L10,5 L0,10 z', fill: 'context-stroke' }));
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  svg.appendChild(el('rect', { class: 'group', x: DEVS.x, y: DEVS.y, width: DEVS.w, height: DEVS.h }));
+  svg.appendChild(el('text', { class: 'lbl', x: DEVS.x + 12, y: DEVS.y + 20 }, 'Specialist devs (in parallel)'));
+  var edges = {};
+  FORWARD.forEach(function (e) {
+    edges[e.id] = svg.appendChild(el('path', { class: 'edge fwd', d: e.d, 'marker-end': 'url(#arrow-fwd)' }));
+  });
+  FEEDBACK.forEach(function (e) {
+    edges['fb:' + e.id] = svg.appendChild(el('path', { class: 'edge fb', d: e.d, 'marker-end': 'url(#arrow-fb)' }));
+  });
+  [[739, 266, 'defect / test / usability'], [582, 296, 'design flaw'], [499, 326, 'unclear requirement'],
+   [1008, 244, 'approved']].forEach(function (l) {
+    svg.appendChild(el('text', { class: 'lbl halo', x: l[0], y: l[1], 'text-anchor': l[0] > 1000 ? 'start' : 'middle' }, l[2]));
+  });
+  var nodes = {};
+  NODES.forEach(function (n) {
+    var g = el('g', { class: 'node', transform: 'translate(' + n.x + ',' + n.y + ')' });
+    g.appendChild(el('title', {}, n.label));
+    g.appendChild(el('rect', { width: W, height: H }));
+    g.appendChild(el('circle', { cx: 16, cy: 20, r: 5 }));
+    g.appendChild(el('text', { x: 28, y: 24 }, n.label));
+    g.appendChild(el('text', { class: 'st', x: 12, y: 42 }, 'idle'));
+    svg.appendChild(g);
+    nodes[n.id] = g;
+  });
+
+  function list(id, items, render, empty) {
+    var ul = document.getElementById(id);
+    ul.textContent = '';
+    if (!items || !items.length) {
+      var li = document.createElement('li'); li.className = 'empty'; li.textContent = empty; ul.appendChild(li); return;
+    }
+    items.forEach(function (it) { var li = document.createElement('li'); render(li, it); ul.appendChild(li); });
+  }
+  function span(cls, text) { var s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; return s; }
+  function label(id) { for (var i = 0; i < NODES.length; i++) if (NODES[i].id === id) return NODES[i].label; return id; }
+  function isDev(id) { return /^dev-/.test(id); }
+
+  function render(s) {
+    s = s || {};
+    document.getElementById('title').textContent = s.project ? s.project + ' — Develop Agent' : 'Develop Agent';
+    document.getElementById('phase').textContent = s.phase || 'not started';
+    document.getElementById('cycle').textContent = s.cycle != null ? s.cycle : '—';
+    var u = s.updatedAt ? new Date(s.updatedAt) : null;
+    document.getElementById('updated').textContent = u && !isNaN(u) ? u.toLocaleTimeString() : '—';
+
+    var agents = s.agents || {}, working = [];
+    NODES.forEach(function (n) {
+      var a = agents[n.id] || {}, st = a.status || 'idle', g = nodes[n.id];
+      g.setAttribute('class', 'node ' + st);
+      var doing = a.doing || '';
+      g.querySelector('.st').textContent = st === 'working' && doing ? doing.slice(0, 16) + (doing.length > 16 ? '…' : '') : st;
+      g.querySelector('title').textContent = n.label + ': ' + st + (doing ? ' — ' + doing : '');
+      if (st === 'working' || st === 'blocked') working.push({ id: n.id, st: st, doing: doing });
+    });
+
+    var on = function (id) { return (agents[id] || {}).status === 'working'; };
+    var anyDev = NODES.some(function (n) { return isDev(n.id) && on(n.id); });
+    edges['po>architect'].classList.toggle('on', on('architect'));
+    edges['architect>devs'].classList.toggle('on', anyDev);
+    edges['devs>reviewer'].classList.toggle('on', on('reviewer'));
+    edges['reviewer>qa'].classList.toggle('on', on('qa'));
+    edges['qa>infra'].classList.toggle('on', on('infra'));
+    edges['infra>deploy'].classList.toggle('on', on('deploy'));
+    var fb = { devs: false, architect: false, po: false };
+    (s.findings || []).forEach(function (f) {
+      if (isDev(f.to)) fb.devs = true; else if (f.to in fb) fb[f.to] = true;
+    });
+    for (var k in fb) edges['fb:' + k].classList.toggle('on', fb[k]);
+
+    list('now', working, function (li, a) {
+      li.appendChild(span('who', label(a.id)));
+      li.appendChild(span('', a.doing || a.st));
+      if (a.st === 'blocked') li.appendChild(span('tag', 'blocked'));
+    }, 'No agent is working right now.');
+    list('stories', s.stories, function (li, x) {
+      li.appendChild(span('id', x.id)); li.appendChild(span('', x.title)); li.appendChild(span('tag', x.status));
+    }, 'No stories yet.');
+    list('findings', s.findings, function (li, f) {
+      li.appendChild(span('who', label(f.from) + ' → ' + label(f.to)));
+      li.appendChild(span('', f.summary)); li.appendChild(span('tag', f.type));
+    }, 'No open findings.');
+    list('tasks', s.tasks, function (li, t) {
+      li.appendChild(span('id', t.id)); li.appendChild(span('', t.title + ' · ' + label(t.owner)));
+      li.appendChild(span('tag', t.status));
+    }, 'No tasks yet.');
+    list('events', (s.events || []).slice().reverse(), function (li, e) {
+      var t = document.createElement('time'); t.textContent = e.time || ''; li.appendChild(t);
+      li.appendChild(span('who', label(e.from) + (e.to ? ' → ' + label(e.to) : '')));
+      li.appendChild(span('', e.text));
+    }, 'Nothing has happened yet.');
+  }
+
+  // state.js sits next to this page and sets window.DEVELOP_STATE. Reloading it as a
+  // script works from file://, where fetch() does not.
+  var last = '';
+  function load() {
+    var old = document.getElementById('state-js'); if (old) old.remove();
+    var sc = document.createElement('script');
+    sc.id = 'state-js'; sc.src = 'state.js?t=' + Date.now();
+    sc.onload = function () {
+      var json = JSON.stringify(window.DEVELOP_STATE || {});
+      if (json !== last) { last = json; render(window.DEVELOP_STATE); }
+    };
+    sc.onerror = function () { if (last !== 'none') { last = 'none'; render({}); } };
+    document.head.appendChild(sc);
+  }
+  render({}); load(); setInterval(load, 3000);
+
+  // Tabs
+  var tabs = [['tab-team', 'view-team'], ['tab-prefs', 'view-prefs']];
+  tabs.forEach(function (t) {
+    document.getElementById(t[0]).addEventListener('click', function () {
+      tabs.forEach(function (o) {
+        document.getElementById(o[0]).setAttribute('aria-selected', String(o === t));
+        document.getElementById(o[1]).hidden = o !== t;
+      });
+    });
+  });
+
+  // Preferences form → YAML
+  var form = document.getElementById('prefs');
+  function q(v) { return /^[A-Za-z0-9._\/-]*$/.test(v) ? v : JSON.stringify(v); }
+  function yaml() {
+    var out = [], groups = {}, order = [];
+    Array.prototype.forEach.call(form.elements, function (f) {
+      if (!f.name || f.name === 'notes') return;
+      var p = f.name.split('.'), v = f.type === 'checkbox' ? String(f.checked) : q(f.value.trim());
+      if (p.length === 1) { order.push(p[0]); groups[p[0]] = v; return; }
+      if (!groups[p[0]]) { groups[p[0]] = []; order.push(p[0]); }
+      groups[p[0]].push('  ' + p[1] + ':' + (v ? ' ' + v : ''));
+    });
+    order.forEach(function (g) {
+      if (typeof groups[g] === 'string') out.push(g + ':' + (groups[g] ? ' ' + groups[g] : ''));
+      else out.push(g + ':', groups[g].join('\n'));
+      out.push('');
+    });
+    var notes = form.elements.notes.value.replace(/\s+$/, '');
+    out.push(notes ? 'notes: |\n' + notes.split('\n').map(function (l) { return '  ' + l; }).join('\n') : 'notes:');
+    return '# Develop Agent preferences — save as ~/.develop/preferences.yml\n\n' + out.join('\n') + '\n';
+  }
+  function show() { document.getElementById('yaml').textContent = yaml(); }
+  form.addEventListener('input', show); show();
+  document.getElementById('download').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([yaml()], { type: 'text/yaml' }));
+    a.download = 'preferences.yml'; a.click(); URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>

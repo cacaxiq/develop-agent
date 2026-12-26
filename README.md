@@ -4,7 +4,15 @@ A full team of AI agents for software development. Starting from an idea, the ag
 
 Inspired by patterns such as OpenSpec and Everything Claude Code: artifacts versioned as files, an explicit workflow, and agents with well-defined roles.
 
-> Status: **v0.1 — initial skeleton**. Roles, workflow and default presets are defined; none of it has been battle-tested yet.
+> Status: **v0.1 — initial skeleton**. Roles, workflow, configuration and the visual board are defined; none of it has been battle-tested yet.
+
+![The board: agents, hand-offs, tasks and activity](docs/board.png)
+
+## What makes it different
+
+- **Language-agnostic.** The team is opinionated about principles — simplicity, scalability, clean architecture, DDD, TDD, clean code — not about languages. There is no built-in default stack.
+- **Set your tools once.** A personal preferences file tells the team what you always work with, so you never repeat it to the architect.
+- **Visual.** A board shows the agents working, who handed what to whom and what QA sent back — readable by people who are not developers.
 
 ## Requirements
 
@@ -37,7 +45,9 @@ To update: `/plugin marketplace update develop-agent`.
 
 | Command | What it does |
 |---|---|
+| `/develop:setup` | saves your stack, tools and principles once, for every project |
 | `/develop:start <idea>` | full workflow, from idea to finished product |
+| `/develop:board` | opens the visual board of the team |
 | `/develop:pitch <idea>` | PO only: pitch, PRD and backlog |
 | `/develop:architecture` | architect only: stack, architecture and task plan |
 | `/develop:cycle [story]` | one cycle of implementation → review → QA |
@@ -50,7 +60,7 @@ To update: `/plugin marketplace update develop-agent`.
 | Agent | Role |
 |---|---|
 | `po` | business pitch, PRD, backlog with acceptance criteria |
-| `architect` | stack, architecture, ADRs, contracts and a task plan per specialist |
+| `architect` | simple, scalable, language-agnostic architecture (clean architecture, DDD, TDD), contracts, ADRs and a task plan per specialist |
 | `dev-backend` | APIs, business rules, integrations |
 | `dev-frontend` | web interfaces |
 | `dev-database` | data modeling, migrations, query performance |
@@ -70,13 +80,13 @@ idea → PO → Architect → ┌─ Devs (in parallel) → Reviewer → QA ─�
 ```
 
 1. **PO** turns the idea into a pitch, a PRD and a backlog.
-2. **Architect** defines the stack and breaks the backlog into tasks per specialist.
-3. **Devs** implement, always with tests.
+2. **Architect** designs the domain, boundaries and contracts, maps them to your stack and breaks the backlog into tasks per specialist.
+3. **Devs** implement test-first.
 4. **Reviewer** reviews the code.
 5. **QA** validates every acceptance criterion. If it rejects, or a requirement is ambiguous, the work goes back to the dev, the architect or the PO, and the cycle repeats.
 6. **Infra** and **Deploy** publish according to the configuration.
 
-Details in [docs/workflow.md](docs/workflow.md). Default stacks and conventions in [docs/presets.md](docs/presets.md).
+Details in [docs/workflow.md](docs/workflow.md).
 
 ## Artifacts in your project
 
@@ -86,6 +96,7 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 .develop/
 ├── config.yml          # your preferences: stack, tests, infra, deploy
 ├── templates/          # artifact templates, copied from the plugin
+├── board/              # the visual board (index.html + state.js)
 ├── pitch.md            # PO
 ├── prd.md              # PO
 ├── backlog.md          # PO — stories and acceptance criteria
@@ -99,7 +110,13 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 
 ## Configuration
 
-`/develop:start` creates `.develop/config.yml` from [templates/config.yml](templates/config.yml). There you set stack preferences (or let the architect decide), the required test types, human approval gates, the QA cycle limit and how deploys are done.
+Run `/develop:setup` once to save what you always work with in `~/.develop/preferences.yml`: stack, tools, hosting, principles and free-text notes. Each project can override it in `.develop/config.yml`, which also holds the required test types, human approval gates, the QA cycle limit and how deploys are done.
+
+Precedence: project `config.yml` > your `preferences.yml` > the architect's decision (recorded in an ADR, and asked when unclear). Details in [docs/configuration.md](docs/configuration.md).
+
+## The board
+
+`/develop:board` opens `.develop/board/index.html`, a single self-contained page with no server and no dependencies. It shows each agent's status, the hand-offs between them, the feedback paths from QA, stories, tasks, open findings and an activity log, and refreshes by itself while the team works. Its Preferences tab is a form that builds your `preferences.yml`.
 
 ## Repository layout
 
@@ -107,9 +124,10 @@ Everything the agents decide lives in `.develop/`, versioned with the code:
 .claude-plugin/   plugin and marketplace manifests
 agents/           the team's agents
 commands/         the /develop:* commands
-skills/           shared protocol, testing standards, design baseline
+skills/           protocol, engineering principles, testing, design baseline, stack notes
+board/            the visual board
 templates/        templates for the .develop/ artifacts
-docs/             workflow and presets documentation
+docs/             workflow and configuration documentation
 ```
 
 ## License

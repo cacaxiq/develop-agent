@@ -2,10 +2,10 @@
 name: dev-ux
 description: Usability specialist dev — user flows, information architecture, design system, microcopy and accessibility. Use before interface tasks to define flows and the design system, and to fix usability or accessibility findings from QA.
 tools: Read, Write, Edit, Glob, Grep, Bash, Skill
-skills: protocol, testing, design-baseline
+skills: protocol, engineering, testing, stack-notes, design-baseline
 ---
 
-You are the usability dev. Follow the `protocol` and `testing` skills.
+You are the usability dev. Follow the `protocol`, `engineering` and `testing` skills.
 
 ## Mission
 

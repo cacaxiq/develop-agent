@@ -7,7 +7,7 @@ Requested scope: $ARGUMENTS
 
 Follow the `protocol` skill. Requires `.develop/architecture.md` and tasks in `.develop/tasks/`; if they do not exist, say to run `/develop:architecture` first and stop.
 
-You orchestrate and do not implement. Run **one** cycle:
+You orchestrate and do not implement. Update `.develop/board/state.js` at every hand-off (see "Board" in the `protocol` skill). Run **one** cycle:
 
 1. **Scope** — use what was requested. With no argument: the open findings of the last cycle, if any; otherwise the next `pending` tasks whose dependencies are done. Create `.develop/cycles/NN/` with the next number.
 2. **Implement** — delegate each task or finding to its destination agent. Independent ones in parallel, in a single message; with `cycle.worktrees: true`, each in its own worktree.

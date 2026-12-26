@@ -7,6 +7,10 @@ description: Testing standards of the Develop Agent team — unit tests, busines
 
 Every task delivers tests along with the code. The required types come from `tests` in `.develop/config.yml`.
 
+## Test-first
+
+Unless `principles.tdd` is turned off, work in red → green → refactor: start with a failing business test for the acceptance criterion, add unit tests as the design emerges, write the simplest code that passes, then refactor with the suite green.
+
 ## Types
 
 | Type | What it proves | Who writes it |
@@ -35,4 +39,4 @@ Every task delivers tests along with the code. The required types come from `tes
 
 ## Tools
 
-The architect defines the tools in `architecture.md`, following the standard of the stack (for example xUnit, Vitest, Playwright, axe-core). Do not introduce another tool without an ADR.
+The architect defines the tools in `architecture.md`, honoring `tools` in the user configuration and otherwise the standard of the chosen stack. Do not introduce another tool without an ADR.

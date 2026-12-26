@@ -1,10 +1,13 @@
 # Develop Agent configuration for this project.
-# Empty stack fields mean "the architect decides per project and records an ADR".
+#
+# Precedence: this file > your ~/.develop/preferences.yml > the architect's decision.
+# An empty field falls back to your preferences; if it is empty there too,
+# the architect decides per project and records an ADR.
 # An empty infra.provider means "ask me before any deploy".
 
 project:
   name:
-  language: en             # language of the artifacts and of the product UI
+  language:                # language of the artifacts and of the product UI
 
 cycle:
   max_qa_cycles: 5         # on reaching it, stop and ask for a human decision
@@ -14,12 +17,24 @@ cycle:
     - deploy
   worktrees: false         # true: each parallel task in its own git worktree
 
-stack:                     # preferences; the architect respects whatever is filled in
-  backend:                 # e.g. dotnet, node, rust
-  frontend:                # e.g. react, vue, svelte
-  database:                # e.g. postgres
-  mobile:                  # e.g. maui, react-native, flutter
-  desktop:                 # e.g. tauri, electron, maui
+stack:
+  backend:
+  frontend:
+  database:
+  mobile:
+  desktop:
+
+tools:
+  unit_tests:
+  ui_tests:
+  ci:
+  package_manager:
+
+principles:                # empty: inherit from your preferences (all on by default)
+  clean_architecture:
+  ddd:
+  tdd:
+  solid:
 
 tests:
   unit: true
@@ -29,8 +44,8 @@ tests:
   min_coverage: 80
 
 infra:
-  provider:                # e.g. coolify, aws, cloudflare, vps
-  iac:                     # e.g. docker-compose, terraform
+  provider:
+  iac:
 
 deploy:
   environments:
@@ -40,3 +55,6 @@ deploy:
     - name: production
       command:
       confirm: true        # always asks for confirmation before publishing
+
+notes: |
+  # Free-text instructions for the team, specific to this project.

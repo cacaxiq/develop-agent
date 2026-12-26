@@ -1,0 +1,39 @@
+# Your personal Develop Agent preferences, valid for every project.
+# Location: ~/.develop/preferences.yml
+#
+# Precedence: the project's .develop/config.yml > this file > the architect's decision.
+# Leave a field empty to let the architect decide per project.
+# Create or edit it with /develop:setup, by hand, or with the form in the board.
+
+stack:
+  backend:                 # e.g. dotnet, node, rust, go, java, python
+  frontend:                # e.g. react, vue, svelte, angular
+  database:                # e.g. postgres, mysql, sqlite, mongodb
+  mobile:                  # e.g. maui, react-native, flutter, swift, kotlin
+  desktop:                 # e.g. tauri, electron, maui, wpf
+
+tools:
+  unit_tests:              # e.g. xunit, vitest, pytest
+  ui_tests:                # e.g. playwright, cypress
+  ci:                      # e.g. github-actions, gitlab-ci
+  package_manager:         # e.g. pnpm, npm, yarn
+
+infra:
+  provider:                # e.g. coolify, aws, cloudflare, vps
+  iac:                     # e.g. docker-compose, terraform
+
+principles:                # the architect and the reviewer enforce the ones set to true
+  clean_architecture: true
+  ddd: true
+  tdd: true
+  solid: true
+
+design:
+  skill:                   # e.g. impeccable, ui-ux-pro-max; empty uses the built-in design-baseline
+
+language: en               # language of the artifacts
+
+notes: |
+  # Free-text instructions for the team, in your own words. Examples:
+  # - Always use vertical slices in the back end.
+  # - Never add a dependency without asking me.

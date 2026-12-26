@@ -1,0 +1,40 @@
+# Configuration
+
+The team is language-agnostic. What it is opinionated about are principles — simplicity, scalability, clean architecture, DDD, TDD, clean code — described in the [`engineering`](../skills/engineering/SKILL.md) skill. Technology is yours to choose, once, and the team follows it.
+
+## Where preferences live
+
+| File | Scope | Created by |
+|---|---|---|
+| `~/.develop/preferences.yml` | every project of yours | `/develop:setup`, the board's Preferences tab, or by hand |
+| `.develop/config.yml` | one project | `/develop:start`, `/develop:setup project`, or by hand |
+
+Precedence, highest first:
+
+1. `.develop/config.yml` — the project.
+2. `~/.develop/preferences.yml` — you.
+3. The architect's decision, recorded in an ADR. When the requirements do not clearly favor one option, the architect asks instead of picking.
+
+There is no built-in default stack. An empty field means "decide per project". The hosting provider is never chosen for you.
+
+## What you can set
+
+- **`stack`** — back end, front end, database, mobile, desktop. Any technology is accepted.
+- **`tools`** — unit and UI test tools, CI, package manager.
+- **`infra`** — hosting provider and infrastructure-as-code tool.
+- **`principles`** — clean architecture, DDD, TDD, SOLID. All on by default; the architect and the reviewer enforce the ones that are on.
+- **`design.skill`** — Impeccable, UI UX Pro Max, or empty for the built-in [`design-baseline`](../skills/design-baseline/SKILL.md).
+- **`language`** — language of the generated artifacts.
+- **`notes`** — free-text instructions in your own words, treated by every agent as coming from you.
+
+Templates: [preferences.yml](../templates/preferences.yml), [config.yml](../templates/config.yml).
+
+## Three ways to set it
+
+1. **`/develop:setup`** — a guided set of questions inside Claude Code.
+2. **The board** — `/develop:board`, Preferences tab: a form that builds the file for you to download.
+3. **By hand** — edit the YAML.
+
+## Stack notes
+
+The [`stack-notes`](../skills/stack-notes/SKILL.md) skill holds optional idiom notes for some common stacks. They are examples of how the principles look in a given stack, not a list of supported stacks. A stack that is not listed works the same way: the devs follow that ecosystem's official conventions.

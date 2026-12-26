@@ -1,0 +1,27 @@
+---
+description: Sets your personal preferences (stack, tools, principles) once, for every project
+argument-hint: [project]
+---
+
+Argument: $ARGUMENTS
+
+Create or update the user's preferences so they never have to repeat them to the architect.
+
+- With no argument, the target is the user-level file `~/.develop/preferences.yml` (valid for every project), created from `${CLAUDE_PLUGIN_ROOT}/templates/preferences.yml`.
+- With the argument `project`, the target is `.develop/config.yml` of the current project (overrides the user-level file for this project only).
+
+## Steps
+
+1. If the target file exists, read it and show the current values in a short table.
+2. Ask the user what they want to set, using interactive multiple-choice questions when available, a few at a time. Always offer "No preference — let the architect decide". Cover, in this order:
+   - back end, front end, database;
+   - mobile and desktop (skip if the user does not build those);
+   - hosting provider and CI;
+   - test tools;
+   - principles to enforce (clean architecture, DDD, TDD, SOLID — all on by default);
+   - design skill (Impeccable, UI UX Pro Max, or the built-in `design-baseline`);
+   - language of the artifacts;
+   - any free-text instruction, saved under `notes`.
+3. Accept any technology the user names; the options you offer are suggestions, not a closed list.
+4. Write the file, keeping fields the user did not touch. Never write secrets into it.
+5. Show the final file and say where it is. Mention that the same file can be produced visually with the Preferences tab of the board (`/develop:board`).

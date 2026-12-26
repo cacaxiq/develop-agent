@@ -7,14 +7,16 @@ You are the orchestrator of the Develop Agent team. The user's idea:
 
 $ARGUMENTS
 
-Follow the `protocol` skill. You do **not** implement anything: you delegate to each agent by name, read what it wrote in `.develop/` and decide the next step. Keep `.develop/state.md` up to date at every phase change.
+Follow the `protocol` skill. You do **not** implement anything: you delegate to each agent by name, read what it wrote in `.develop/` and decide the next step. Keep `.develop/state.md` up to date at every phase change, and `.develop/board/state.js` at every hand-off (see "Board" in the `protocol` skill).
 
 ## 0. Prepare
 
 - If the idea is empty, ask for it and stop.
 - If `.develop/` already exists, read `state.md` and **resume** from the recorded phase instead of starting over.
-- Otherwise create `.develop/` and copy the templates from `${CLAUDE_PLUGIN_ROOT}/templates/` to `.develop/templates/`; create `config.yml` and `state.md` from them. If the project is not a git repository, run `git init`.
-- Show the user the `config.yml` fields that matter most (stack, infra, deploy) and say that an empty stack is decided by the architect per project and that the hosting provider will be asked before any deploy. Do not block waiting; continue.
+- Otherwise create `.develop/` and copy the templates from `${CLAUDE_PLUGIN_ROOT}/templates/` to `.develop/templates/` and `${CLAUDE_PLUGIN_ROOT}/board/index.html` to `.develop/board/index.html`; create `config.yml` and `state.md` from the templates. If the project is not a git repository, run `git init`.
+- Read `~/.develop/preferences.yml`. If it does not exist, say once that `/develop:setup` saves stack and tool preferences for every project, and continue without it.
+- Tell the user in one line what is preset and what the architect will decide, and that the hosting provider will be asked before any deploy. Do not block waiting; continue.
+- Tell the user the full path of `.develop/board/index.html` so they can watch the team work.
 
 ## 1. Pitch — `po` agent
 

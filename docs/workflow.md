@@ -2,6 +2,7 @@
 
 ## Principles
 
+- **Principles over languages.** The team enforces the `engineering` skill in any stack; technology comes from the user's configuration.
 - **Files are the memory.** Every agent starts with no context; everything it needs is in `.develop/`. No decision lives only in the conversation.
 - **The command orchestrates, the agents execute.** Subagents do not call other subagents. The command (`/develop:start`, `/develop:cycle`) decides the next step by reading `state.md` and the verdicts.
 - **Done means tested.** A task without tests does not go to QA.
@@ -38,6 +39,10 @@ The command opens the next cycle with only the open findings. On reaching `cycle
 ## Parallelism and worktrees
 
 Tasks with no dependency between them run in parallel (for example `dev-backend` and `dev-frontend` against a contract already defined by the architect). With `cycle.worktrees: true`, each parallel task runs in its own git worktree and is integrated before review.
+
+## The board
+
+The orchestrating command rewrites `.develop/board/state.js` at every hand-off; `.develop/board/index.html` reloads it every few seconds. The schema is in the `protocol` skill.
 
 ## Open items
 
