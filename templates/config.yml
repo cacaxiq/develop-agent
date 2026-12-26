@@ -1,0 +1,41 @@
+# Develop Agent configuration for this project.
+# Empty fields mean "the architect decides".
+
+project:
+  name:
+  language: en             # language of the artifacts and of the product UI
+
+cycle:
+  max_qa_cycles: 5         # on reaching it, stop and ask for a human decision
+  human_approval:          # phases that wait for your "ok" before moving on
+    - pitch
+    - architecture
+    - deploy
+  worktrees: false         # true: each parallel task in its own git worktree
+
+stack:                     # preferences; the architect respects whatever is filled in
+  backend:                 # e.g. dotnet, node, rust
+  frontend:                # e.g. react, vue, svelte
+  database:                # e.g. postgres
+  mobile:                  # e.g. maui, react-native, flutter
+  desktop:                 # e.g. tauri, electron, maui
+
+tests:
+  unit: true
+  business: true           # tests of the acceptance criteria
+  ui: true                 # end-to-end through the interface
+  accessibility: true      # WCAG 2.2 AA
+  min_coverage: 80
+
+infra:
+  provider:                # e.g. coolify, aws, cloudflare, vps
+  iac:                     # e.g. docker-compose, terraform
+
+deploy:
+  environments:
+    - name: staging
+      command:             # command or description of how to publish
+      confirm: false
+    - name: production
+      command:
+      confirm: true        # always asks for confirmation before publishing

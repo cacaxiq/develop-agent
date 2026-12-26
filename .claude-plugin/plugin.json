@@ -1,0 +1,10 @@
+{
+  "name": "develop",
+  "version": "0.1.0",
+  "description": "A full team of agents (PO, architect, specialist devs, reviewer, QA, infra and deploy) that works in cycles, from an idea to a finished product.",
+  "author": { "name": "cacaxiq" },
+  "homepage": "https://github.com/cacaxiq/develop-agent",
+  "repository": "https://github.com/cacaxiq/develop-agent",
+  "license": "MIT",
+  "keywords": ["agents", "workflow", "spec-driven", "multi-agent", "qa"]
+}
