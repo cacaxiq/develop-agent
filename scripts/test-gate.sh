@@ -22,6 +22,15 @@ git init -q .
 commit='{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}'
 echo ok > a.txt && git add a.txt
 printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null || fail "guard blocked a clean commit"
+# A key is refused; a file name such as task-... or ask-... is not one. Joined here so that this file holds no key.
+tail=$(printf '%s' "again-and-order-in-the-list-of-movements")
+printf 'see [[T-061-undo-ask-%s]]\n' "$tail" > note.md; git add note.md
+printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null || fail "guard took a file name for a key"
+for before in "" "key=" "\""; do
+  printf '%ssk-%s\n' "$before" "$tail" > note.md; git add note.md
+  printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null && fail "guard allowed a key after [$before]"
+done
+git rm -qf --cached note.md
 echo 'TOKEN=x' > .env && git add -f .env
 printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null && fail "guard allowed a .env file"
 printf '%s' "$commit" | DEVELOP_HOOKS=off sh "$here/guard-commit.sh" 2>/dev/null || fail "guard ignored DEVELOP_HOOKS=off"

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+- The commit guard no longer takes a file name such as `undo-ask-again-…` for an access key. Real keys are still refused, and both cases are tested.
+
 ## [0.9.0] - 2026-12-27
 
 ### Changed

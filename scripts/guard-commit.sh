@@ -19,7 +19,7 @@ bad_files=$(printf '%s\n' "$files" | grep -E '(^|/)\.env($|\.)|\.pem$|\.p12$|\.p
 
 bad_lines=$( { git diff --cached -U0 2>/dev/null; printf '%s' "$input" | grep -Eq 'commit[^"|;&]* -[a-zA-Z]*a' && git diff -U0 2>/dev/null; } \
   | grep -E '^\+[^+]' \
-  | grep -En -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{24,}' \
+  | grep -En -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|xox[baprs]-[A-Za-z0-9-]{10,}|(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{24,}' \
   | cut -c1-12 | head -5)
 
 if [ -n "$bad_files" ] || [ -n "$bad_lines" ]; then
