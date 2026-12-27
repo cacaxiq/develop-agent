@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;color:white;background:#091322;font:24px Arial}main{position:relative;width:1280px;height:720px;overflow:hidden}video{position:absolute;top:75px;width:1280px;height:570px}header,footer{position:absolute;left:36px;right:36px;height:75px;display:flex;align-items:center;justify-content:space-between}footer{bottom:0}b{color:#ff9944}small{color:#95c7df;font:18px monospace}span{position:absolute;left:0;opacity:0;font-weight:bold}i{height:5px;background:#48e9ee;position:absolute;bottom:0;width:100%;transform-origin:left}
+</style><script src="gsap.min.js"></script>
+<main data-composition-id="mine" data-width="1280" data-height="720" data-start="0" data-duration="24">
+<header><strong><b>◆</b> Develop Agent</strong><small>THE MINE &nbsp; / &nbsp; AI AGENTS AT WORK</small></header>
+<video id="scene" muted playsinline data-start="0" data-duration="24" data-track-index="0" src="mine.mp4"></video>
+<footer><span>One request becomes a plan.</span><span>Each specialist picks up a tool.</span><span>Security sends a payment issue back.</span><span>The team fixes it and checks again.</span><span>Every approved spec adds a gem.</span><span>Five gems. One product ready to ship.</span></footer><i></i>
+</main><script>
+const tl=gsap.timeline({paused:true})
+tl.fromTo('i',{scaleX:0},{scaleX:1,duration:24,ease:'none'},0)
+const cuts=[0,4,11.8,13.4,16,22,24]
+document.querySelectorAll('span').forEach((el,i)=>tl.fromTo(el,{x:22,opacity:0},{x:0,opacity:1,duration:.22},cuts[i]).to(el,{opacity:0,duration:.12},cuts[i+1]-.12))
+window.__timelines={mine:tl}
+</script></html>

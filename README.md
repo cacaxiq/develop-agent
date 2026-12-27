@@ -6,6 +6,8 @@ You describe what you want in plain language. A product owner, an architect, spe
 
 ![The mine: each agent is a miner, each accepted spec a gem](docs/board.png)
 
+[Watch the 24-second tour](docs/mine.mp4) · [Run the offline demo](board/src/README.md)
+
 > **Status: v0.4 — early.** The plugin validates, and its scripts, hooks, board and installer are covered by automated tests. The first full run on a real product is in progress; expect rough edges and please report them.
 
 ---
