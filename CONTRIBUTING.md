@@ -22,6 +22,7 @@ Thanks for helping improve Develop Agent.
 | `templates/` | artifacts copied into a project's `.develop/templates/` | |
 | `hooks/hooks.json`, `scripts/` | hooks and the cycle gate | shell only; must be a no-op outside projects with `.develop/` |
 | `board/index.html` | the visual board | one self-contained file, no external requests |
+| `board/sample/state.js` | invented data for working on the board | copy it beside `index.html` and open the page |
 
 Refer to agents and skills by their namespaced names (`develop:po`, `develop:protocol`). Do not declare `agents` or `hooks` in `plugin.json`; they are discovered automatically.
 
