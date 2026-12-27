@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Develop Agent — The Mine</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #16191d; --muted: #5d6673; --border: #dde1e7;
+    --primary: #2f5fd0; --on-primary: #ffffff; --working: #b7791f; --done: #1f8a4c;
+    --blocked: #c0392b; --idle: #7c8694; --focus: #2f5fd0;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --surface: #1a1e24; --text: #e8ebef; --muted: #9aa3af; --border: #2c323b;
+      --primary: #7da2ff; --on-primary: #0d1117; --working: #f0b95a; --done: #4cc38a;
+      --blocked: #ff7b6b; --idle: #7c8694; --focus: #7da2ff; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px;
+    padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  h2 { font-size: 14px; margin: 0 0 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .04em; }
+  h3 { font-size: 14px; margin: 20px 0 8px; font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-items: center; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg); white-space: nowrap; }
+  .pill b { font-weight: 600; }
+  nav { display: flex; gap: 4px; }
+  nav button { font: inherit; font-size: 14px; padding: 8px 14px; min-height: 44px; border: 0;
+    background: none; color: var(--muted); border-radius: 8px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--bg); color: var(--text); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  main { padding: 24px; max-width: 1320px; margin: 0 auto; display: grid; gap: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+  .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  li { font-size: 14px; }
+  .row { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; font: inherit;
+    font-size: 14px; color: inherit; background: none; border: 0; border-radius: 8px; padding: 6px 8px; min-height: 36px; }
+  button.row { cursor: pointer; }
+  button.row:hover { background: var(--bg); }
+  .row .id { font-variant-numeric: tabular-nums; color: var(--muted); flex: none; min-width: 48px; }
+  .row .grow { flex: 1; min-width: 0; }
+  .tag { margin-left: auto; flex: none; font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .tag.ok { color: var(--done); border-color: var(--done); }
+  .tag.warn { color: var(--working); border-color: var(--working); }
+  .tag.bad { color: var(--blocked); border-color: var(--blocked); }
+  .empty { color: var(--muted); font-size: 14px; padding: 6px 8px; }
+  .log { max-height: 320px; overflow: auto; }
+  .row time { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; min-width: 48px; }
+  .who { font-weight: 600; flex: none; }
+
+  /* The mine */
+  .mine { padding: 0; overflow: hidden; }
+  .mine svg { width: 100%; height: auto; display: block; }
+  .mine-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; font-size: 13px; color: var(--muted); }
+  .miner { cursor: pointer; }
+  .miner .chip { fill: #1b1611; stroke: #5a4a36; stroke-width: 1; }
+  .miner .name { fill: #f4ead9; font-size: 12px; font-weight: 700; }
+  .miner .st { fill: #cdbfa7; font-size: 10.5px; }
+  .miner .lamp { fill: #6b6256; }
+  .miner .glow { opacity: 0; }
+  .miner .bubble, .miner .held { display: none; }
+  .miner .pick { transform-origin: 0 0; transform: rotate(62deg); transition: transform .4s ease-out; }
+  .miner .sparks { opacity: 0; }
+  .miner.working .lamp { fill: #ffd76a; }
+  .miner.working .glow { opacity: .55; }
+  .miner.working .chip { stroke: #f0b95a; stroke-width: 2; }
+  .miner.working .st { fill: #ffd76a; }
+  .miner.working .pick { animation: swing .7s ease-in-out infinite alternate; }
+  .miner .pick { transform: rotate(20deg); }
+  .miner.working.soft .pick { animation: sway 1.4s ease-in-out infinite alternate; }
+  .miner.working.soft .sparks { animation: none; }
+  @keyframes sway { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+  .miner.working .sparks { animation: spark .7s ease-out infinite alternate; }
+  .miner.working .body { animation: bob .7s ease-in-out infinite alternate; }
+  .miner.done .held { display: block; }
+  .miner.done .chip { stroke: #4cc38a; }
+  .miner.done .st { fill: #8fe0b7; }
+  .miner.blocked .bubble { display: block; animation: nudge 1.2s ease-in-out infinite; }
+  .miner.blocked .chip { stroke: #ff7b6b; stroke-width: 2; }
+  .miner.blocked .st { fill: #ffb1a6; }
+  .miner.idle .figure { opacity: .62; }
+  .miner .energy, .miner .sweat, .miner .zzz { display: none; }
+  .miner.cost .energy { display: block; }
+  .miner .energy .track { fill: #3a2c1f; }
+  .miner .energy .level { fill: #8fe0b7; }
+  .miner.tired .energy .level { fill: #f0b95a; }
+  .miner.exhausted .energy .level { fill: #ff7b6b; }
+  .miner.tired .sweat, .miner.exhausted .sweat { display: block; animation: drip 1.1s ease-in infinite; }
+  .miner.tired.working .pick { animation-duration: 1.3s; }
+  .miner.tired.working .body { animation-duration: 1.3s; }
+  .miner.exhausted .zzz { display: block; animation: nudge 1.8s ease-in-out infinite; }
+  .miner.exhausted.working .pick { animation: none; transform: rotate(74deg); }
+  .miner.exhausted .figure { transform: translateY(2px) rotate(4deg); }
+  @keyframes drip { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
+  .pill.warn { border-color: var(--working); color: var(--working); }
+  .pill.bad { border-color: var(--blocked); color: var(--blocked); }
+  .miner:hover .chip, .miner:focus-visible .chip { fill: #2b231a; }
+  .miner:focus-visible { outline: none; }
+  .miner:focus-visible .chip { stroke: #ffffff; stroke-width: 2; }
+  @keyframes swing { from { transform: rotate(-38deg); } to { transform: rotate(48deg); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(1.5px); } }
+  @keyframes spark { 0%, 60% { opacity: 0; transform: translate(0,0); } 100% { opacity: 1; transform: translate(4px,-5px); } }
+  @keyframes nudge { 50% { transform: translateY(-3px); } }
+  #great .halo { opacity: 0; }
+  #great.ready .halo { opacity: 1; animation: tw 2.6s ease-in-out infinite; }
+  .toolicon { flex: none; width: 38px; height: 38px; display: grid; place-items: center; background: #1b1611; border-radius: 8px; }
+  .gem { cursor: pointer; }
+  .gem.new { animation: pop .9s cubic-bezier(.2,1.6,.4,1) both; transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+  .found { animation: rise 1.6s ease-out forwards; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+  @keyframes rise { 0% { transform: translateY(0) scale(.3); opacity: 0; } 25% { transform: translateY(-14px) scale(1.25); opacity: 1; }
+    100% { transform: translateY(-64px) scale(.9); opacity: 0; } }
+  #cart { transition: transform 1.2s ease-in-out; }
+  .twinkle { animation: tw 2.6s ease-in-out infinite; }
+  @keyframes tw { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) {
+    .miner .pick, .miner .sparks, .miner .body, .miner .bubble, .miner .sweat, .miner .zzz, .gem.new, .found, .twinkle, #great .halo { animation: none !important; }
+    #cart { transition: none; }
+    .miner.working .pick { transform: rotate(-20deg); }
+  }
+
+  /* Detail drawer */
+  #scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); }
+  #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100%); background: var(--surface);
+    border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0,0,0,.18); padding: 20px 24px 32px; overflow: auto; }
+  #drawer .top { display: flex; gap: 12px; align-items: flex-start; }
+  #drawer h2 { font-size: 20px; text-transform: none; letter-spacing: 0; color: var(--text); margin: 0; flex: 1; }
+  #drawer .kind { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  #close { font: inherit; min-width: 44px; min-height: 44px; border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); border-radius: 8px; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chips .tag { margin: 0; }
+  .text { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .step { border: 1px solid var(--border); border-radius: 8px; padding: 8px 6px; text-align: center; font-size: 12px; }
+  .step b { display: block; font-size: 12px; }
+  .step.ok { border-color: var(--done); color: var(--done); }
+  .step.bad { border-color: var(--blocked); color: var(--blocked); }
+  .step small { color: inherit; }
+  a { color: var(--primary); }
+  .file { font-size: 13px; }
+
+  form { display: grid; gap: 24px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  legend { font-size: 14px; font-weight: 600; margin-bottom: 12px; padding: 0; }
+  label { display: grid; gap: 4px; font-size: 14px; }
+  label.check { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+  input[type=text], textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--bg); color: var(--text); width: 100%; }
+  input[type=checkbox] { width: 18px; height: 18px; }
+  .hint { font-size: 13px; color: var(--muted); }
+  pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+    font-size: 13px; overflow: auto; margin: 0; }
+  .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 18px; border-radius: 8px; border: 0;
+    background: var(--primary); color: var(--on-primary); cursor: pointer; justify-self: start; }
+  .prefs-layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); align-items: start; }
+  @media (max-width: 900px) { .prefs-layout { grid-template-columns: 1fr; } }
+  .yaml-side { position: sticky; top: 16px; display: grid; gap: 12px; }
+  .yaml-side pre { max-height: 70vh; }
+  .prefs-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 20px; }
+  .yaml-side .prefs-bar { margin: 0; }
+  fieldset.group { display: block; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  fieldset.group legend { padding: 0 6px; margin: 0; }
+  .ghint { margin: 0 0 12px; }
+  .fields { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .field { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .field.is-check { align-content: center; }
+  .fhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
+  .field label { font-size: 14px; font-weight: 600; display: block; }
+  .field label.check { display: flex; font-weight: 400; }
+  label.check.small { font-size: 13px; min-height: 24px; color: var(--muted); }
+  label.check.small input { width: 16px; height: 16px; }
+  select { font: inherit; padding: 10px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); width: 100%; }
+  select:disabled { opacity: .5; }
+  .btn.ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); display: inline-flex; align-items: center; cursor: pointer; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  label.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+/*scene-css*/
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Develop Agent</h1>
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" id="tab-team" aria-controls="view-team" aria-selected="true">The mine</button>
+    <button role="tab" id="tab-prefs" aria-controls="view-prefs" aria-selected="false">Preferences</button>
+  </nav>
+  <div class="meta" aria-live="polite">
+    <span class="pill">Phase <b id="phase">—</b></span>
+    <span class="pill">Cycle <b id="cycle">—</b></span>
+    <span class="pill">Spec <b id="story">—</b></span>
+    <span class="pill">Gems <b id="gems">0</b></span>
+    <span class="pill" id="tok-pill">Tokens <b id="tokens">—</b></span>
+    <span class="pill">Updated <b id="updated">—</b></span>
+  </div>
+</header>
+
+<main id="view-team" role="tabpanel" aria-labelledby="tab-team">
+  <section class="card mine">
+    <div id="pit" hidden><div id="stage"><canvas></canvas></div></div><svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
+    <div class="mine-foot">
+      <span>Each miner is an agent. The tool in hand is the skill it is using; a moving tool means it is working; a gem in hand means its part is done; “!” means it is blocked. The bar under each miner is its energy: it drains as the agent spends tokens against the budget, and a tired miner slows down.</span>
+      <span>Every accepted spec becomes a gem in the vault and fills the great gem, which is the finished product. Select a miner, a gem or any row below for the full trace.</span>
+    </div>
+  </section>
+  <div class="grid">
+    <section class="card"><h2>Working now</h2><ul id="now"></ul></section>
+    <section class="card"><h2>Specs — delivery sequence</h2><ul id="stories"></ul></section>
+    <section class="card"><h2>Open findings</h2><ul id="findings"></ul></section>
+  </div>
+  <div class="grid">
+    <section class="card"><h2>Changes</h2><ul id="changes"></ul></section>
+    <section class="card"><h2>Activity</h2><ul id="events" class="log"></ul></section>
+  </div>
+</main>
+
+<main id="view-prefs" role="tabpanel" aria-labelledby="tab-prefs" hidden>
+  <section class="card">
+    <h2>Your preferences</h2>
+    <p class="hint">Choose what you always work with and the team will follow it in every project. Anything left on
+      “Decide per project” is chosen by the architect, with the reason written down. Untick a layer you never build.
+      The file updates as you go: download it and save it as <code>~/.develop/preferences.yml</code>.</p>
+    <div class="prefs-bar">
+      <label class="btn ghost" for="open-yaml">Open an existing preferences.yml</label>
+      <input type="file" id="open-yaml" accept=".yml,.yaml,text/yaml,text/plain" class="visually-hidden">
+      <button class="btn ghost" type="button" id="reset">Reset</button>
+      <span class="hint" id="open-msg" role="status"></span>
+    </div>
+    <div class="prefs-layout">
+      <form id="prefs" novalidate></form>
+      <aside class="yaml-side" aria-label="Generated file">
+        <h2>preferences.yml</h2>
+        <pre id="yaml" tabindex="0"></pre>
+        <div class="prefs-bar">
+          <button class="btn" type="button" id="download">Download preferences.yml</button>
+          <button class="btn ghost" type="button" id="copy">Copy</button>
+          <span class="hint" id="copy-msg" role="status"></span>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
+  <div class="top">
+    <div style="flex:1">
+      <div class="kind" id="d-kind"></div>
+      <h2 id="d-title"></h2>
+    </div>
+    <button id="close" aria-label="Close details">✕</button>
+  </div>
+  <div id="d-body"></div>
+</aside>
+
+<script>
+/*bundle*/
+;(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var FLOOR = 372, GROUND = 96;
+  // Where each agent stands. Surface: planning and shipping. Gallery: building and checking.
+  var AGENTS = [
+    { id: 'po', label: 'PO', x: 120, y: GROUND, shirt: '#5b8def' },
+    { id: 'architect', label: 'Architect', x: 250, y: GROUND, shirt: '#5b8def' },
+    { id: 'infra', label: 'Infra', x: 150, y: FLOOR, shirt: '#b08cf0' },
+    { id: 'dev-ux', label: 'UX', x: 270, y: FLOOR, shirt: '#e0a84a' },
+    { id: 'dev-frontend', label: 'Front end', x: 370, y: FLOOR, shirt: '#e0a84a' },
+    { id: 'dev-backend', label: 'Back end', x: 470, y: FLOOR, shirt: '#e0a84a' },
+    { id: 'dev-database', label: 'Database', x: 570, y: FLOOR, shirt: '#e0a84a' },
+    { id: 'dev-mobile', label: 'Mobile', x: 670, y: FLOOR, shirt: '#e0a84a' },
+    { id: 'dev-desktop', label: 'Desktop', x: 770, y: FLOOR, shirt: '#e0a84a' },
+    { id: 'reviewer', label: 'Reviewer', x: 890, y: FLOOR, shirt: '#4cc38a' },
+    { id: 'security', label: 'Security', x: 990, y: FLOOR, shirt: '#4cc38a' },
+    { id: 'qa', label: 'QA', x: 1090, y: FLOOR, shirt: '#4cc38a' },
+    { id: 'deploy', label: 'Deploy', x: 1090, y: GROUND, shirt: '#b08cf0' }
+  ];
+  // What each role loads when it starts (kept equal to agents/*.md by scripts/validate.py).
+  var ROLE_SKILLS = {
+    po: ['protocol'], architect: ['protocol', 'engineering', 'testing'], infra: ['protocol', 'engineering'],
+    dev: ['protocol', 'engineering', 'testing'], reviewer: ['protocol', 'engineering', 'testing'],
+    security: ['protocol', 'engineering'], qa: ['protocol', 'testing'], deploy: ['protocol']
+  };
+  // Every skill is a tool. A role holds the tool of the skill it is using, or its own when none was recorded.
+  var SKILLS = {
+    'dev-backend': ['pickaxe', 'Back-end standards'], 'dev-frontend': ['brush', 'Web interface standards'],
+    'dev-database': ['shovel', 'Schema and migration standards'], 'dev-ux': ['compass', 'Flows, design system, usability'],
+    'dev-mobile': ['chisel', 'iOS and Android standards'], 'dev-desktop': ['sledge', 'Desktop app standards'],
+    'engineering': ['hammer', 'Architecture and clean-code principles'], 'testing': ['scales', 'What to test and how to prove it'],
+    'design-baseline': ['brush', 'Built-in visual standard'], 'stack-notes': ['chisel', 'Idiom notes for common stacks'],
+    'security-review': ['lantern', 'Vulnerability review'], 'version-control': ['rope', 'Branches, commits, pull requests'],
+    'protocol': ['map', 'Rules every agent follows']
+  };
+  var ROLE_TOOL = { po: 'map', architect: 'compass', infra: 'hammer', reviewer: 'lens', security: 'lantern', qa: 'scales', deploy: 'wrench',
+    'dev-backend': 'pickaxe', 'dev-frontend': 'brush', 'dev-database': 'shovel', 'dev-ux': 'compass', 'dev-mobile': 'chisel', 'dev-desktop': 'sledge' };
+  var SOFT = { map: 1, compass: 1, lens: 1, lantern: 1, scales: 1, brush: 1, rope: 1 };
+  var W = '#8a6a45', M = '#c8ced6', Y = '#ffd76a';
+  function drawTool(g, name) {
+    g.textContent = '';
+    function p(d, stroke, w, fill) { g.appendChild(el('path', { d: d, stroke: stroke || 'none', 'stroke-width': w || 0, fill: fill || 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); }
+    function c(x, y, r, stroke, w, fill) { g.appendChild(el('circle', { cx: x, cy: y, r: r, stroke: stroke || 'none', 'stroke-width': w || 0, fill: fill || 'none' })); }
+    var T = {
+      pickaxe: function () { p('M0,0 L18,-22', W, 3.5); p('M8,-28 Q20,-28 26,-16', M, 4); },
+      hammer: function () { p('M0,0 L16,-20', W, 3.5); p('M9,-26 L23,-14', M, 9); },
+      sledge: function () { p('M0,0 L19,-24', W, 4); p('M11,-32 L28,-17', '#9aa3af', 12); },
+      shovel: function () { p('M0,0 L15,-19', W, 3.5); p('M12,-22 L20,-13 Q32,-22 28,-34 Q16,-34 12,-22 Z', '#eef1f4', 1, M); },
+      chisel: function () { p('M0,0 L9,-11', W, 6); p('M9,-11 L21,-26', M, 4); p('M18,-28 L24,-23', M, 3); },
+      brush: function () { p('M0,0 L14,-17', W, 3.5); p('M12,-20 L18,-14', M, 4); p('M13,-22 L21,-14 Q30,-24 27,-32 Q18,-31 13,-22 Z', 'none', 0, '#ff7eb6'); },
+      wrench: function () { p('M0,0 L15,-18', M, 5); p('M13,-28 Q9,-19 16,-17 Q25,-14 27,-23', M, 4.5); },
+      lens: function () { p('M0,0 L11,-13', W, 4.5); c(18, -22, 9.5, M, 3, 'rgba(143,211,255,.4)'); p('M13,-24 Q15,-28 19,-28', '#ffffff', 1.6); },
+      lantern: function () { p('M0,0 L15,-14', W, 3); p('M15,-14 V-10', M, 2); c(15, 0, 15, 'none', 0, 'url(#lampglow)'); p('M9,-9 H21 L23,8 H7 Z', M, 2, Y); },
+      scales: function () { p('M0,0 L15,-4 V-26', M, 3); p('M4,-22 L26,-26', M, 2.5); p('M-1,-11 H9 L4,-22 Z', M, 1.4, 'rgba(200,206,214,.35)'); p('M21,-15 H31 L26,-26 Z', M, 1.4, 'rgba(200,206,214,.35)'); c(26, -17, 2.5, 'none', 0, '#58d6c9'); },
+      compass: function () { p('M14,-32 L4,-4 M14,-32 L25,-7', M, 3); c(14, -32, 3.2, 'none', 0, Y); p('M8,-15 L20,-17', W, 2.4); },
+      map: function () { p('M0,-2 L2,-22 L11,-19 L20,-24 L29,-20 L26,1 L18,-3 L9,2 Z', W, 1.2, '#f0e2c0'); p('M6,-6 Q12,-15 17,-9 T24,-14', '#c0392b', 1.6); },
+      rope: function () { p('M0,0 L9,-10', '#cdae7c', 4); c(17, -18, 8.5, '#cdae7c', 4.5); }
+    };
+    (T[name] || T.pickaxe)();
+  }
+  function icon(name) {
+    var s = el('svg', { viewBox: '-10 -36 44 46', width: 30, height: 30, 'aria-hidden': 'true' }), g = s.appendChild(el('g', {}));
+    drawTool(g, name); return s;
+  }
+  function usedBy(id) { return arr(S.skills).filter(function (k) { return k.agent === id; }); }
+  function currentSkill(id) { return (usedBy(id).filter(function (k) { return k.last; })[0] || {}).skill; }
+  function toolOf(id) { var k = currentSkill(id); return k ? (SKILLS[k] || ['pickaxe'])[0] : ROLE_TOOL[id] || 'pickaxe'; }
+
+  var GEM_COLORS = ['#58d6c9', '#ff7eb6', '#8fb4ff', '#ffd166', '#b9f27c', '#d7a6ff'];
+  var byId = {}; AGENTS.forEach(function (a) { byId[a.id] = a; });
+
+  function el(name, attrs, text) {
+    var n = document.createElementNS(NS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function h(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function gem(x, y, s, color) {
+    var g = el('g', { transform: 'translate(' + x + ',' + y + ') scale(' + s + ')' });
+    g.appendChild(el('path', { d: 'M0,-10 L9,-3 L0,11 L-9,-3 Z', fill: color, stroke: '#ffffff', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }));
+    g.appendChild(el('path', { d: 'M0,-10 L3,-3 L0,11 L-3,-3 Z', fill: '#ffffff', opacity: .35 }));
+    g.appendChild(el('path', { d: 'M-9,-3 H9', stroke: '#ffffff', 'stroke-width': 1, opacity: .7 }));
+    return g;
+  }
+
+  // ---- scene -------------------------------------------------------------
+  var svg = document.getElementById('scene');
+  var defs = el('defs', {});
+  defs.innerHTML =
+    '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23344f"/><stop offset="1" stop-color="#e8915a"/></linearGradient>' +
+    '<linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a2a"/><stop offset="1" stop-color="#231a13"/></linearGradient>' +
+    '<radialGradient id="lampglow"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient>';
+  svg.appendChild(defs);
+  svg.appendChild(el('rect', { width: 1240, height: GROUND, fill: 'url(#sky)' }));
+  svg.appendChild(el('path', { d: 'M0,96 L0,70 L90,38 L170,66 L300,22 L420,62 L560,34 L700,68 L840,30 L980,60 L1110,36 L1240,64 L1240,96 Z', fill: '#2c2a3a', opacity: .55 }));
+  svg.appendChild(el('circle', { cx: 480, cy: 34, r: 13, fill: '#ffe2a8', opacity: .9 }));
+  svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 470 - GROUND, fill: 'url(#rock)' }));
+  svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 7, fill: '#6f8f4e' }));
+  // rock texture and ore veins
+  [[60,150,7],[210,196,5],[330,140,6],[455,210,8],[500,160,5],[820,205,7],[850,150,6],[960,212,5],[1085,170,7],[1190,300,6],[40,420,6],[300,440,5],[640,446,7],[980,440,5]].forEach(function (o, i) {
+    svg.appendChild(el('path', { d: 'M' + o[0] + ',' + o[1] + ' l' + o[2] + ',' + (-o[2]) + ' l' + o[2] + ',' + o[2] + ' l' + (-o[2]) + ',' + o[2] + ' Z',
+      fill: GEM_COLORS[i % GEM_COLORS.length], opacity: .5, class: 'twinkle', style: 'animation-delay:' + (i * .37) + 's' }));
+  });
+  // gallery, entry shaft and lift shaft
+  svg.appendChild(el('path', { d: 'M96,' + (FLOOR + 6) + ' V262 Q96,246 114,246 H1150 Q1168,246 1168,262 V' + (FLOOR + 6) + ' Z', fill: '#15100b' }));
+  svg.appendChild(el('rect', { x: 36, y: GROUND + 6, width: 60, height: FLOOR - GROUND, fill: '#15100b' }));
+  svg.appendChild(el('rect', { x: 1168, y: GROUND + 6, width: 54, height: FLOOR - GROUND, fill: '#15100b' }));
+  svg.appendChild(el('rect', { x: 36, y: FLOOR + 6, width: 1186, height: 5, fill: '#3a2c1f' }));
+  for (var ly = GROUND + 22; ly < FLOOR; ly += 22) svg.appendChild(el('path', { d: 'M50,' + ly + ' H82', stroke: '#8a6a45', 'stroke-width': 3 }));
+  svg.appendChild(el('path', { d: 'M50,' + (GROUND + 8) + ' V' + (FLOOR + 4) + ' M82,' + (GROUND + 8) + ' V' + (FLOOR + 4), stroke: '#8a6a45', 'stroke-width': 3 }));
+  // timber supports
+  [210, 830, 1150].forEach(function (x) {
+    svg.appendChild(el('path', { d: 'M' + x + ',' + (FLOOR + 6) + ' V252 M' + (x - 14) + ',256 H' + (x + 14), stroke: '#7a5c3a', 'stroke-width': 7, 'stroke-linecap': 'round' }));
+  });
+  // lift
+  svg.appendChild(el('path', { d: 'M1195,' + (GROUND - 34) + ' V' + (FLOOR - 40), stroke: '#b9a17c', 'stroke-width': 2, 'stroke-dasharray': '2 5' }));
+  svg.appendChild(el('path', { d: 'M1176,' + GROUND + ' V' + (GROUND - 40) + ' H1214 V' + GROUND, stroke: '#8a6a45', 'stroke-width': 5, fill: 'none' }));
+  svg.appendChild(el('rect', { x: 1178, y: FLOOR - 40, width: 34, height: 40, fill: '#3a2c1f', stroke: '#b9a17c', 'stroke-width': 2 }));
+  // rails
+  svg.appendChild(el('path', { d: 'M104,' + (FLOOR + 3) + ' H1168', stroke: '#9aa3af', 'stroke-width': 2 }));
+  for (var rx = 112; rx < 1166; rx += 18) svg.appendChild(el('path', { d: 'M' + rx + ',' + (FLOOR + 1) + ' v6', stroke: '#5a4a36', 'stroke-width': 3 }));
+  // camp and vault
+  svg.appendChild(el('path', { d: 'M176,' + GROUND + ' L196,' + (GROUND - 34) + ' L216,' + GROUND + ' Z', fill: '#c9b48f', stroke: '#8a6a45', 'stroke-width': 2 }));
+  svg.appendChild(el('path', { d: 'M196,' + (GROUND - 34) + ' V' + GROUND, stroke: '#8a6a45', 'stroke-width': 2 }));
+  [['Camp · plan', 70, 22], ['Vault · shipped', 600, 22]].forEach(function (t) {
+    svg.appendChild(el('text', { x: t[1], y: t[2], fill: '#f4ead9', 'font-size': 12, 'font-weight': 700, opacity: .9 }, t[0]));
+  });
+  [['Foundation', 150], ['Build', 520], ['Check', 990]].forEach(function (t) {
+    svg.appendChild(el('text', { x: t[1], y: 268, fill: '#cdbfa7', 'font-size': 11, 'text-anchor': 'middle', opacity: .8 }, t[0]));
+  });
+  svg.appendChild(el('rect', { x: 596, y: 34, width: 430, height: 56, rx: 8, fill: '#1b1611', opacity: .55, stroke: '#5a4a36' }));
+  var vault = svg.appendChild(el('g', {}));
+  var vaultEmpty = svg.appendChild(el('text', { x: 612, y: 67, fill: '#cdbfa7', 'font-size': 12 }, 'No gems yet — the first accepted spec lands here.'));
+
+  // cart
+  var cart = svg.appendChild(el('g', { id: 'cart', transform: 'translate(110,0)' }));
+  cart.appendChild(el('path', { d: 'M-17,' + (FLOOR - 16) + ' H17 L13,' + (FLOOR - 3) + ' H-13 Z', fill: '#6b7380', stroke: '#c8ced6', 'stroke-width': 1.5 }));
+  cart.appendChild(el('circle', { cx: -9, cy: FLOOR, r: 4, fill: '#c8ced6' }));
+  cart.appendChild(el('circle', { cx: 9, cy: FLOOR, r: 4, fill: '#c8ced6' }));
+  var cartGem = cart.appendChild(gem(0, FLOOR - 20, .7, '#58d6c9'));
+
+  // miners
+  var miners = {};
+  AGENTS.forEach(function (a) {
+    var g = el('g', { class: 'miner idle', transform: 'translate(' + a.x + ',' + a.y + ')', tabindex: 0, role: 'button' });
+    g.appendChild(el('rect', { x: -46, y: -70, width: 92, height: 130, fill: 'transparent' }));   // the whole miner is clickable
+    g.appendChild(el('circle', { class: 'glow', cx: 12, cy: -52, r: 30, fill: 'url(#lampglow)' }));
+    var f = g.appendChild(el('g', { class: 'figure' }));
+    var b = f.appendChild(el('g', { class: 'body' }));
+    b.appendChild(el('rect', { x: -7, y: -17, width: 6, height: 17, rx: 2, fill: '#2f3a4d' }));
+    b.appendChild(el('rect', { x: 1, y: -17, width: 6, height: 17, rx: 2, fill: '#2f3a4d' }));
+    b.appendChild(el('rect', { x: -11, y: -42, width: 22, height: 27, rx: 6, fill: a.shirt }));
+    b.appendChild(el('circle', { cx: 0, cy: -50, r: 9, fill: '#eac39b' }));
+    b.appendChild(el('path', { d: 'M-10.5,-51 A10.5,10.5 0 0 1 10.5,-51 Z', fill: '#f2c14e' }));
+    b.appendChild(el('rect', { x: -12, y: -52.5, width: 25, height: 3, rx: 1.5, fill: '#d9a82f' }));
+    b.appendChild(el('circle', { class: 'lamp', cx: 9, cy: -56, r: 3 }));
+    var arm = b.appendChild(el('g', { transform: 'translate(9,-36)' }));
+    var p = arm.appendChild(el('g', { class: 'pick' }));
+    drawTool(p, ROLE_TOOL[a.id]);
+    var sp = g.appendChild(el('g', { class: 'sparks' }));
+    [[34, -30], [39, -36], [31, -39]].forEach(function (s) { sp.appendChild(el('circle', { cx: s[0], cy: s[1], r: 1.6, fill: '#ffd76a' })); });
+    var held = g.appendChild(el('g', { class: 'held' })); held.appendChild(gem(-17, -30, .62, '#58d6c9'));
+    var bub = g.appendChild(el('g', { class: 'bubble' }));
+    bub.appendChild(el('circle', { cx: 0, cy: -76, r: 9, fill: '#ff7b6b' }));
+    bub.appendChild(el('text', { x: 0, y: -71.5, 'text-anchor': 'middle', fill: '#1b1611', 'font-size': 13, 'font-weight': 800 }, '!'));
+    var sw = g.appendChild(el('g', { class: 'sweat' }));
+    sw.appendChild(el('path', { d: 'M-13,-58 q-3,5 0,7 q3,-2 0,-7 Z', fill: '#8fd3ff' }));
+    sw.appendChild(el('path', { d: 'M15,-62 q-3,5 0,7 q3,-2 0,-7 Z', fill: '#8fd3ff' }));
+    g.appendChild(el('text', { class: 'zzz', x: 14, y: -66, fill: '#cdbfa7', 'font-size': 12, 'font-weight': 700 }, 'z z'));
+    var en = g.appendChild(el('g', { class: 'energy' }));
+    en.appendChild(el('rect', { class: 'track', x: -30, y: 52, width: 60, height: 5, rx: 2.5 }));
+    en.appendChild(el('rect', { class: 'level', x: -30, y: 52, width: 60, height: 5, rx: 2.5 }));
+    en.appendChild(el('text', { class: 'st tok', x: 0, y: 68, 'text-anchor': 'middle' }, ''));
+    g.appendChild(el('rect', { class: 'chip', x: -46, y: 12, width: 92, height: 36, rx: 8 }));
+    g.appendChild(el('text', { class: 'name', x: 0, y: 27, 'text-anchor': 'middle' }, a.label));
+    g.appendChild(el('text', { class: 'st stat', x: 0, y: 41, 'text-anchor': 'middle' }, 'idle'));
+    g.addEventListener('click', function () { open('agent', a.id); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('agent', a.id); } });
+    svg.appendChild(g); miners[a.id] = g;
+  });
+  // The great gem is the finished product: it fills as specs are accepted and shines when all are.
+  var great = svg.appendChild(el('g', { id: 'great', transform: 'translate(620,186)', role: 'img' }));
+  var greatTitle = great.appendChild(el('title', {}, ''));
+  var SHAPE = 'M-26,-30 H26 L44,-8 L0,42 L-44,-8 Z';
+  defs.appendChild(el('clipPath', { id: 'greatfill' })).appendChild(el('rect', { id: 'greatlevel', x: -46, y: 42, width: 92, height: 0 }));
+  great.appendChild(el('circle', { class: 'halo', r: 74, fill: 'url(#lampglow)' }));
+  great.appendChild(el('path', { d: SHAPE, fill: '#1b1611', stroke: '#8a6a45', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  great.appendChild(el('path', { d: SHAPE, fill: '#58d6c9', 'clip-path': 'url(#greatfill)' }));
+  great.appendChild(el('path', { d: 'M-44,-8 H44 M-26,-30 L-15,-8 L0,42 L15,-8 L26,-30 M-15,-8 L0,-30 L15,-8', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.4, 'stroke-linejoin': 'round', opacity: .6 }));
+  var greatLabel = svg.appendChild(el('text', { x: 680, y: 184, fill: '#f4ead9', 'font-size': 14, 'font-weight': 700 }));
+  var greatNote = svg.appendChild(el('text', { x: 680, y: 202, fill: '#cdbfa7', 'font-size': 12 }));
+  var fx = svg.appendChild(el('g', {}));
+
+  // ---- data helpers --------------------------------------------------------
+  var S = {}, prev = null, shownGems = {};
+  function isDev(id) { return /^dev-/.test(id); }
+  function arr(x) { return x || []; }
+  function label(id) { return byId[id] ? byId[id].label : (id || ''); }
+  function listOf(v) { return String(v || '').replace(/[\[\]]/g, '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function find(kind, id) { return arr(S[kind]).filter(function (r) { return r.id === id; })[0]; }
+  function changeOf(story) { return arr(S.changes).filter(function (c) { return c.story === story; }); }
+  function tone(status) {
+    status = String(status || '').toLowerCase();
+    if (/accepted|done|approved|passed|published|closed/.test(status)) return 'ok';
+    if (/rejected|failed|blocked|critical|high/.test(status)) return 'bad';
+    if (/progress|working|review|qa|open|medium/.test(status)) return 'warn';
+    return '';
+  }
+  function fmt(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n); }
+  function spent(match) { return arr((S.cost || {}).entries).filter(match).reduce(function (t, e) { return t + (+e.tokens || 0); }, 0); }
+  function costTable(title, rows) {
+    rows = rows.filter(function (x) { return x[1] > 0; }); if (!rows.length) return;
+    section(title); var ul = h('ul');
+    rows.sort(function (a, b) { return b[1] - a[1]; }).forEach(function (x) {
+      var li = h('li'), r = h('div', 'row'); r.appendChild(h('span', 'grow', x[0])); r.appendChild(h('span', 'tag', fmt(x[1]) + ' tokens')); li.appendChild(r); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  }
+  function hhmm(t) { var d = new Date(t); return isNaN(d) ? String(t || '') : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+
+  function fill(id, items, make, empty) {
+    var ul = document.getElementById(id); ul.textContent = '';
+    if (!items.length) { ul.appendChild(h('li', 'empty', empty)); return; }
+    items.forEach(function (it) { var li = h('li'); li.appendChild(make(it)); ul.appendChild(li); });
+  }
+  function rowBtn(kind, id) {
+    var b = h(kind ? 'button' : 'div', 'row');
+    if (kind) b.addEventListener('click', function () { open(kind, id); });
+    return b;
+  }
+
+  // ---- render ----------------------------------------------------------------
+  var mine;try{mine=Mine.createMine(document.querySelector('#stage canvas'),open)}catch(error){console.warn(error)}
+  function render(state) {
+    S = state || {};
+    document.getElementById('title').textContent = S.project ? S.project + ' — Develop Agent' : 'Develop Agent';
+    document.getElementById('phase').textContent = S.phase || 'not started';
+    document.getElementById('cycle').textContent = S.cycle || '—';
+    document.getElementById('story').textContent = S.spec || '—';
+    document.getElementById('updated').textContent = S.updatedAt ? hhmm(S.updatedAt) : '—';
+
+    // Only the roles this project uses are drawn; the devs share the build gallery evenly.
+    var team = listOf(S.team);
+    var shown = AGENTS.filter(function (a) { return !team.length || team.indexOf(a.id) >= 0; });
+    var devs = shown.filter(function (a) { return /^dev-/.test(a.id); });
+    devs.forEach(function (a, i) { a.x = Math.round(devs.length === 6 ? 270 + i * 100 : 220 + 600 * (i + 0.5) / devs.length); });
+    AGENTS.forEach(function (a) {
+      miners[a.id].style.display = shown.indexOf(a) < 0 ? 'none' : '';
+      miners[a.id].setAttribute('transform', 'translate(' + a.x + ',' + a.y + ')');
+    });
+
+    var crew=[], agents = S.agents || {}, working = [], firstWorking = null;
+    AGENTS.forEach(function (a) {
+      var st = (agents[a.id] || {}).status || 'idle', doing = (agents[a.id] || {}).doing || '', g = miners[a.id];
+      var was = prev && ((prev.agents || {})[a.id] || {}).status;
+      var C = S.cost || {}, lim = +C.limitSpec || 0, cur = S.spec || '';
+      var used = lim && cur ? spent(function (e) { return e.agent === a.id && e.ref === cur; }) : spent(function (e) { return e.agent === a.id; });
+      var cap = lim && cur ? lim : (+C.limitTotal || 0), ratio = cap ? used / cap : 0;
+      var mood = !cap ? '' : ratio >= 1 ? ' exhausted' : ratio >= (+C.warnAt || 80) / 100 * .6 ? ' tired' : '';
+      var tool = toolOf(a.id), skill = currentSkill(a.id);
+      if (g.getAttribute('data-tool') !== tool) { drawTool(g.querySelector('.pick'), tool); g.setAttribute('data-tool', tool); }
+      g.setAttribute('class', 'miner ' + st + (used ? ' cost' : '') + mood + (SOFT[tool] ? ' soft' : ''));
+      g.querySelector('.level').setAttribute('width', cap ? Math.max(3, 60 * Math.max(0, 1 - Math.min(1, ratio))) : 60);
+      g.querySelector('.tok').textContent = used ? fmt(used) + ' tokens' : '';
+      var txt = st === 'idle' || !doing ? st : doing;
+      g.querySelector('.stat').textContent = txt.length > 15 ? txt.slice(0, 14) + '…' : txt;
+      g.setAttribute('aria-label', a.label + ': ' + st + (doing ? ', ' + doing : '') + (skill ? ', using the ' + skill + ' skill' : '') + (used ? ', ' + fmt(used) + ' tokens spent' + (mood ? ',' + mood : '') : '') + '. Open details.');
+      if(shown.includes(a))crew.push({id:a.id,label:a.label,st,doing,mood,ratio,tool,used:fmt(used),description:g.getAttribute('aria-label')}); if (shown.includes(a) && (st === 'working' || st === 'blocked')) working.push({ id: a.id, st: st, doing: doing });
+      if (st === 'working' && !firstWorking && a.y === FLOOR) firstWorking = a;
+      if (prev && was === 'working' && st === 'done') {
+        var f = gem(a.x, a.y - 70, 1.1, GEM_COLORS[Math.floor(a.x / 10) % GEM_COLORS.length]);
+        var w = el('g', { class: 'found' }); w.appendChild(f); fx.appendChild(w);
+        setTimeout(function () { w.remove(); }, 1700);
+      }
+    });
+    cart.setAttribute('transform', 'translate(' + (firstWorking ? firstWorking.x - 32 : 110) + ',0)');
+    cartGem.style.display = firstWorking ? '' : 'none';
+
+    var units = arr(S.specs).length ? arr(S.specs).slice().sort(function (x, y) { return (+x.order || 0) - (+y.order || 0); }) : arr(S.stories);
+    var ukind = arr(S.specs).length ? 'spec' : 'story';
+    var accepted = units.filter(function (s) { return /accepted/i.test(s.status); });
+    vault.textContent = ''; vaultEmpty.style.display = accepted.length ? 'none' : '';
+    accepted.forEach(function (s, i) {
+      var g = gem(620 + (i % 14) * 29, 52 + Math.floor(i / 14) * 24, i < 14 ? 1.05 : .9, GEM_COLORS[i % GEM_COLORS.length]);
+      g.setAttribute('class', 'gem' + (prev && !shownGems[s.id] ? ' new' : ''));
+      g.setAttribute('tabindex', 0); g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', 'Gem: ' + s.id + ' ' + (s.title || '') + ', accepted. Open details.');
+      g.appendChild(el('title', {}, s.id + ' ' + (s.title || '')));
+      g.addEventListener('click', function () { open(ukind, s.id); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(ukind, s.id); } });
+      vault.appendChild(g); shownGems[s.id] = 1;
+    });
+    document.getElementById('gems').textContent = accepted.length + ' / ' + units.length;
+    var part = units.length ? accepted.length / units.length : 0, ready = units.length > 0 && part === 1, lv = document.getElementById('greatlevel');
+    lv.setAttribute('height', 72 * part); lv.setAttribute('y', 42 - 72 * part);
+    great.setAttribute('class', ready ? 'ready' : '');
+    greatLabel.textContent = ready ? 'Product ready' : 'The product · ' + Math.round(part * 100) + '%';
+    greatNote.textContent = units.length ? accepted.length + ' of ' + units.length + ' specs accepted' : 'waiting for the specs';
+    greatTitle.textContent = greatLabel.textContent + ', ' + greatNote.textContent;
+    var tot = spent(function () { return true; }), LT = +(S.cost || {}).limitTotal || 0, pill = document.getElementById('tok-pill');
+    document.getElementById('tokens').textContent = tot ? fmt(tot) + (LT ? ' / ' + fmt(LT) : '') : '—';
+    pill.className = 'pill' + (LT && tot >= LT ? ' bad' : LT && tot >= LT * (+(S.cost || {}).warnAt || 80) / 100 ? ' warn' : '');
+    pill.setAttribute('role', 'button'); pill.setAttribute('tabindex', 0); pill.style.cursor = 'pointer';
+    pill.onclick = function () { open('cost', 'all'); };
+    pill.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('cost', 'all'); } };
+
+    fill('now', working, function (a) {
+      var r = rowBtn('agent', a.id); r.appendChild(h('span', 'who', label(a.id)));
+      r.appendChild(h('span', 'grow', a.doing || a.st)); if (a.st === 'blocked') r.appendChild(h('span', 'tag bad', 'blocked')); return r;
+    }, 'No agent is working right now.');
+    fill('stories', units, function (s) {
+      var r = rowBtn(ukind, s.id); r.appendChild(h('span', 'id', s.id));
+      var dep = listOf(s.depends_on);
+      r.appendChild(h('span', 'grow', (s.title || '') + (dep.length ? ' · after ' + dep.join(', ') : '')));
+      if (s.wave) r.appendChild(h('span', 'tag', 'wave ' + s.wave));
+      var t = h('span', 'tag ' + tone(s.status), s.status); t.style.marginLeft = s.wave ? '0' : ''; r.appendChild(t); return r;
+    }, 'No specs yet.');
+    fill('findings', arr(S.findings), function (f) {
+      var r = rowBtn(f.ref && find('specs', f.ref) ? 'spec' : f.ref && find('stories', f.ref) ? 'story' : '', f.ref);
+      r.appendChild(h('span', 'who', label(f.from) + ' → ' + label(f.to))); r.appendChild(h('span', 'grow', f.summary));
+      r.appendChild(h('span', 'tag ' + tone(f.type), f.type)); return r;
+    }, 'No open findings.');
+    fill('changes', arr(S.changes).slice().reverse(), function (c) {
+      var r = rowBtn('change', c.id); r.appendChild(h('span', 'id', c.id));
+      r.appendChild(h('span', 'grow', (c.title || '') + (c.type ? ' · ' + c.type : '')));
+      r.appendChild(h('span', 'tag ' + tone(c.status), c.status)); return r;
+    }, 'No changes recorded yet.');
+    fill('events', arr(S.events).slice().reverse(), function (e) {
+      var kind = find('specs', e.ref) ? 'spec' : find('stories', e.ref) ? 'story' : find('changes', e.ref) ? 'change' : '';
+      var r = rowBtn(kind, e.ref); var t = h('time', '', hhmm(e.time)); r.appendChild(t);
+      r.appendChild(h('span', 'who', label(e.from) + (e.to ? ' → ' + label(e.to) : '')));
+      r.appendChild(h('span', 'grow', e.text)); if (e.ref) r.appendChild(h('span', 'tag', e.ref)); return r;
+    }, 'Nothing has happened yet.');
+
+    if(mine)mine.update(crew,accepted,units,ukind,S,prev); if (current) open(current[0], current[1], true);
+    prev = S;
+  }
+
+  // ---- details ---------------------------------------------------------------
+  var drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
+  var body = document.getElementById('d-body'), current = null, opener = null;
+  function section(title) { body.appendChild(h('h3', '', title)); }
+  function text(t) { body.appendChild(h('p', 'text', t)); }
+  function chips(pairs) {
+    var c = h('div', 'chips');
+    pairs.forEach(function (p) { if (p[1]) c.appendChild(h('span', 'tag ' + (p[2] || ''), p[0] + (p[0] ? ': ' : '') + p[1])); });
+    body.appendChild(c);
+  }
+  function fileLink(file) {
+    if (!file) return; var p = h('p', 'file'); var a = h('a', '', file); a.href = '../' + file; a.target = '_blank'; a.rel = 'noopener';
+    p.appendChild(document.createTextNode('Record: ')); p.appendChild(a); body.appendChild(p);
+  }
+  function links(title, kind, items, show) {
+    if (!items.length) return; section(title); var ul = h('ul');
+    items.forEach(function (it) {
+      var li = h('li'), r = rowBtn(kind, it.id); r.appendChild(h('span', 'id', it.id)); r.appendChild(h('span', 'grow', show(it)));
+      if (it.status) r.appendChild(h('span', 'tag ' + tone(it.status), it.status)); li.appendChild(r); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  }
+  function gates(cycles) {
+    cycles.forEach(function (c) {
+      var reps = arr(S.reports).filter(function (r) { return r.cycle === c; });
+      section('Cycle ' + c + ' — gates'); var box = h('div', 'steps');
+      ['verify', 'review', 'security', 'qa', 'deploy'].forEach(function (n) {
+        var r = reps.filter(function (x) { return x.name === n; })[0], v = r ? (r.verdict || 'no verdict') : 'pending';
+        var s = h('div', 'step ' + (r ? tone(v) : '')); s.appendChild(h('b', '', n)); s.appendChild(h('small', '', v.toLowerCase())); box.appendChild(s);
+      });
+      body.appendChild(box);
+    });
+  }
+  function trail(match) {
+    var ev = arr(S.events).filter(match).slice(-25).reverse();
+    if (!ev.length) return; section('Trace'); var ul = h('ul');
+    ev.forEach(function (e) {
+      var li = h('li'), r = h('div', 'row'); r.appendChild(h('time', '', hhmm(e.time)));
+      r.appendChild(h('span', 'who', label(e.from) + (e.to ? ' → ' + label(e.to) : ''))); r.appendChild(h('span', 'grow', e.text));
+      li.appendChild(r); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+  }
+  function sections(rec, names) {
+    names.forEach(function (n) { var t = rec.sections && rec.sections[n]; if (t && t.trim()) { section(n); text(t); } });
+  }
+  function findingsFor(match) {
+    var f = arr(S.findings).filter(match); if (!f.length) return; section('Open findings');
+    f.forEach(function (x) { text('• ' + label(x.from) + ' → ' + label(x.to) + ' (' + x.type + '): ' + x.summary); });
+  }
+
+  function open(kind, id, keep) {
+    var title = '', k = kind;
+    body.textContent = '';
+    if (kind === 'agent') {
+      var a = (S.agents || {})[id] || {}; title = label(id); k = 'Agent';
+      var at = spent(function (e) { return e.agent === id; });
+      chips([['status', a.status || 'idle', tone(a.status)], ['doing', a.doing], ['tokens', at ? fmt(at) : '']]);
+      costTable('Tokens by spec', arr(S.specs).map(function (x) { return [x.id + ' ' + (x.title || ''), spent(function (e) { return e.agent === id && e.ref === x.id; })]; }));
+      section('Skills and tools');
+      var base = ROLE_SKILLS[isDev(id) ? 'dev' : id] || [], used = usedBy(id), names = [];
+      used.forEach(function (k) { names.push(k.skill); });
+      if (isDev(id)) base = [id].concat(base);
+      base.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+      var kl = h('ul');
+      names.forEach(function (n) {
+        var u = used.filter(function (k) { return k.skill === n; })[0], now = u && u.last && a.status === 'working';
+        var li = h('li'), r = h('div', 'row'); r.style.alignItems = 'center';
+        var ic = h('span', 'toolicon'); ic.appendChild(icon((SKILLS[n] || ['pickaxe'])[0])); r.appendChild(ic);
+        var g2 = h('span', 'grow'); g2.appendChild(h('b', '', n)); g2.appendChild(h('div', 'hint', (SKILLS[n] || ['', 'Skill from outside the team'])[1])); r.appendChild(g2);
+        r.appendChild(h('span', 'tag ' + (now ? 'warn' : u ? 'ok' : ''), now ? 'in use now' : u ? 'used' + (u.uses > 1 ? ' ' + u.uses + '×' : '') : 'part of the role'));
+        li.appendChild(r); kl.appendChild(li);
+      });
+      body.appendChild(kl);
+      links('Tasks', 'task', arr(S.tasks).filter(function (t) { return t.owner === id; }), function (t) { return t.title; });
+      findingsFor(function (f) { return f.to === id || f.from === id; });
+      trail(function (e) { return e.from === id || e.to === id; });
+      if (body.childNodes.length < 2) text('Nothing recorded for this agent yet.');
+    } else if (kind === 'story') {
+      var s = find('stories', id); if (!s) return close(); title = s.id + ' · ' + (s.title || ''); k = 'Story';
+      var cs = changeOf(s.id), cycles = [];
+      cs.forEach(function (c) { listOf(c.cycles).forEach(function (n) { if (cycles.indexOf(n) < 0) cycles.push(n); }); });
+      chips([['status', s.status, tone(s.status)], ['priority', s.priority], ['change', s.change]]);
+      cs.forEach(function (c) { var t = c.sections && c.sections['What was done']; if (t && t.trim()) { section('What was done'); text(t); } });
+      sections(s, ['Acceptance criteria', 'Out of scope']);
+      links('Specs', 'spec', arr(S.specs).filter(function (x) { return x.story === s.id; }), function (x) { return x.title; });
+      links('Tasks', 'task', arr(S.tasks).filter(function (t) { return t.story === s.id; }), function (t) { return t.title + ' · ' + label(t.owner); });
+      links('Changes', 'change', cs, function (c) { return c.title + (c.type ? ' · ' + c.type : ''); });
+      gates(cycles); findingsFor(function (f) { return f.ref === s.id; });
+      trail(function (e) { return e.ref === s.id; }); fileLink(s.file);
+    } else if (kind === 'spec') {
+      var sp = find('specs', id); if (!sp) return close(); title = sp.id + ' · ' + (sp.title || ''); k = 'Spec';
+      var sc = arr(S.changes).filter(function (c) { return c.spec === sp.id; }), scy = [];
+      sc.forEach(function (c) { listOf(c.cycles).forEach(function (n) { if (scy.indexOf(n) < 0) scy.push(n); }); });
+      var spt = spent(function (e) { return e.ref === sp.id; }), spl = +(S.cost || {}).limitSpec || 0;
+      chips([['status', sp.status, tone(sp.status)], ['order', sp.order], ['wave', sp.wave], ['type', sp.type], ['size', sp.estimate],
+        ['tokens', spt ? fmt(spt) + (spl ? ' of ' + fmt(spl) : '') : '', spl && spt >= spl ? 'bad' : '']]);
+      sc.forEach(function (c) { var t = c.sections && c.sections['What was done']; if (t && t.trim()) { section('What was done'); text(t); } });
+      sections(sp, ['Goal', 'Scope', 'Behavior', 'Acceptance criteria', 'Contracts and data', 'Tests']);
+      links('Depends on', 'spec', listOf(sp.depends_on).map(function (d) { return find('specs', d) || { id: d, title: '' }; }), function (x) { return x.title; });
+      var ss = find('stories', sp.story); if (ss) links('Story', 'story', [ss], function (x) { return x.title; });
+      links('Tasks', 'task', arr(S.tasks).filter(function (t) { return t.spec === sp.id; }), function (t) { return t.title + ' · ' + label(t.owner); });
+      links('Changes', 'change', sc, function (c) { return c.title + (c.type ? ' · ' + c.type : ''); });
+      costTable('Tokens by agent', AGENTS.map(function (x) { return [x.label, spent(function (e) { return e.agent === x.id && e.ref === sp.id; })]; }));
+      gates(scy); findingsFor(function (f) { return f.ref === sp.id; });
+      trail(function (e) { return e.ref === sp.id; }); fileLink(sp.file);
+    } else if (kind === 'change') {
+      var c = find('changes', id); if (!c) return close(); title = c.id + ' · ' + (c.title || ''); k = 'Change record';
+      chips([['status', c.status, tone(c.status)], ['type', c.type], ['requested', c.requested], ['closed', c.closed], ['published', c.published]]);
+      sections(c, ['Request', 'Why', 'Scope', 'What was done']);
+      var csp = find('specs', c.spec); if (csp) links('Spec', 'spec', [csp], function (x) { return x.title; });
+      var st = find('stories', c.story); if (st) links('Story', 'story', [st], function (x) { return x.title; });
+      links('Tasks', 'task', arr(S.tasks).filter(function (t) { return c.spec ? t.spec === c.spec : (c.story && t.story === c.story); }), function (t) { return t.title + ' · ' + label(t.owner); });
+      var cm = listOf(c.commits); if (cm.length) { section('Commits'); text(cm.join('\n')); }
+      gates(listOf(c.cycles)); sections(c, ['Not verified', 'Skipped or deviated', 'Only the user can do']);
+      trail(function (e) { return e.ref === c.id || (c.spec && e.ref === c.spec) || (c.story && e.ref === c.story); }); fileLink(c.file);
+    } else if (kind === 'cost') {
+      var Cc = S.cost || {}, all = spent(function () { return true; }); title = 'Token budget'; k = 'Cost';
+      chips([['spent', fmt(all)], ['project limit', +Cc.limitTotal ? fmt(Cc.limitTotal) : 'none'], ['per-spec limit', +Cc.limitSpec ? fmt(Cc.limitSpec) : 'none'], ['warn at', (Cc.warnAt || 80) + '%']]);
+      costTable('By spec', arr(S.specs).map(function (x) { return [x.id + ' ' + (x.title || ''), spent(function (e) { return e.ref === x.id; })]; })
+        .concat([['Outside a spec', spent(function (e) { return !find('specs', e.ref); })]]));
+      costTable('By agent', AGENTS.map(function (x) { return [x.label, spent(function (e) { return e.agent === x.id; })]; }));
+      text('Counts agent runs as recorded in .develop/cost.log. The orchestrating conversation is not measured, so the real total is higher.');
+    } else if (kind === 'task') {
+      var t = find('tasks', id); if (!t) return close(); title = t.id + ' · ' + (t.title || ''); k = 'Task';
+      chips([['status', t.status, tone(t.status)], ['owner', label(t.owner)], ['spec', t.spec], ['story', t.story]]);
+      sections(t, ['What to do', 'Acceptance criteria covered', 'Required tests', 'Delivery notes']);
+      trail(function (e) { return e.text && e.text.indexOf(t.id) >= 0; }); fileLink(t.file);
+    } else return;
+    document.getElementById('d-kind').textContent = k;
+    document.getElementById('d-title').textContent = title;
+    current = [kind, id];
+    if (!keep) { opener = document.activeElement; drawer.hidden = false; scrim.hidden = false; drawer.scrollTop = 0; document.getElementById('close').focus(); }
+  }
+  function close() { if(mine)mine.reset(); drawer.hidden = true; scrim.hidden = true; current = null; if (opener && opener.focus) opener.focus(); }
+  document.getElementById('close').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) close(); });
+
+  // state.js sits next to this page and sets window.DEVELOP_STATE. Reloading it as a
+  // script works from file://, where fetch() does not.
+  var last = '';
+  function load() {
+    var old = document.getElementById('state-js'); if (old) old.remove();
+    var sc = document.createElement('script');
+    sc.id = 'state-js'; sc.src = 'state.js?t=' + Date.now();
+    sc.onload = function () {
+      var st = window.DEVELOP_STATE || {}, copy = {}; for (var k in st) if (k !== 'updatedAt') copy[k] = st[k];
+      var json = JSON.stringify(copy);
+      if (json !== last) { last = json; render(st); } else if (st.updatedAt) document.getElementById('updated').textContent=hhmm(st.updatedAt);
+    };
+    sc.onerror = function () { if (last !== 'none') { last = 'none'; render({}); } };
+    document.head.appendChild(sc);
+  }
+  window.addEventListener('hashchange',function(e){
+    if((new URL(e.oldURL).hash==='#demo') !== (location.hash==='#demo')) location.reload();
+  });
+  if(location.hash==='#demo')Mine.demo(render);else {render({}); prev=null;load();setInterval(function(){if(!document.hidden)load()},3000)}
+
+  // Tabs
+  var tabs = [['tab-team', 'view-team'], ['tab-prefs', 'view-prefs']];
+  tabs.forEach(function (t) {
+    document.getElementById(t[0]).addEventListener('click', function () {
+      tabs.forEach(function (o) {
+        document.getElementById(o[0]).setAttribute('aria-selected', String(o === t));
+        document.getElementById(o[1]).hidden = o !== t;
+      });
+    });
+  });
+
+  // Preferences form → YAML. The form is built from this schema, so a new option is one line here.
+  var UNSET = '', OTHER = '__other__';
+  var SCHEMA = [
+    { title: 'Stack', hint: 'Untick a layer and the team never builds it.', section: 'stack', fields: [
+      { key: 'backend', label: 'Back end', include: true, options: [['dotnet', '.NET (C#)'], ['node', 'Node.js (TypeScript)'], ['python', 'Python'], ['java', 'Java (Spring)'], ['kotlin', 'Kotlin'], ['go', 'Go'], ['rust', 'Rust'], ['php', 'PHP (Laravel)'], ['ruby', 'Ruby (Rails)'], ['elixir', 'Elixir (Phoenix)']] },
+      { key: 'frontend', label: 'Front end', include: true, options: [['react', 'React'], ['nextjs', 'Next.js'], ['vue', 'Vue'], ['nuxt', 'Nuxt'], ['angular', 'Angular'], ['svelte', 'Svelte / SvelteKit'], ['solid', 'Solid'], ['blazor', 'Blazor'], ['server-rendered', 'Server-rendered pages (htmx)']] },
+      { key: 'database', label: 'Database', include: true, options: [['postgres', 'PostgreSQL'], ['mysql', 'MySQL'], ['mariadb', 'MariaDB'], ['sqlserver', 'SQL Server'], ['oracle', 'Oracle'], ['sqlite', 'SQLite'], ['mongodb', 'MongoDB'], ['dynamodb', 'DynamoDB'], ['firestore', 'Firestore']] },
+      { key: 'mobile', label: 'Mobile', include: true, options: [['react-native', 'React Native (Expo)'], ['flutter', 'Flutter'], ['maui', '.NET MAUI'], ['swift', 'Swift (iOS native)'], ['kotlin', 'Kotlin (Android native)'], ['kotlin-multiplatform', 'Kotlin Multiplatform'], ['ionic', 'Ionic / Capacitor']] },
+      { key: 'desktop', label: 'Desktop', include: true, options: [['tauri', 'Tauri'], ['electron', 'Electron'], ['maui', '.NET MAUI'], ['wpf', 'WPF'], ['winui', 'WinUI'], ['qt', 'Qt'], ['flutter', 'Flutter']] }
+    ] },
+    { title: 'Tools', section: 'tools', fields: [
+      { key: 'unit_tests', label: 'Unit tests', options: [['xunit', 'xUnit'], ['nunit', 'NUnit'], ['junit', 'JUnit'], ['vitest', 'Vitest'], ['jest', 'Jest'], ['pytest', 'pytest'], ['go-test', 'go test'], ['cargo-test', 'cargo test'], ['rspec', 'RSpec'], ['phpunit', 'PHPUnit']] },
+      { key: 'ui_tests', label: 'UI tests', options: [['playwright', 'Playwright'], ['cypress', 'Cypress'], ['selenium', 'Selenium'], ['webdriverio', 'WebdriverIO'], ['appium', 'Appium (mobile)'], ['maestro', 'Maestro (mobile)']] },
+      { key: 'ci', label: 'CI / pipeline', options: [['github-actions', 'GitHub Actions'], ['gitlab-ci', 'GitLab CI'], ['azure-pipelines', 'Azure Pipelines'], ['jenkins', 'Jenkins'], ['circleci', 'CircleCI'], ['bitbucket-pipelines', 'Bitbucket Pipelines'], ['local-script', 'Local script']] },
+      { key: 'package_manager', label: 'Package manager', options: [['npm', 'npm'], ['pnpm', 'pnpm'], ['yarn', 'Yarn'], ['bun', 'Bun'], ['nuget', 'NuGet'], ['uv', 'uv'], ['pip', 'pip'], ['poetry', 'Poetry'], ['cargo', 'Cargo'], ['maven', 'Maven'], ['gradle', 'Gradle']] }
+    ] },
+    { title: 'Infrastructure', section: 'infra', fields: [
+      { key: 'provider', label: 'Where it is published', options: [['local', 'This computer only'], ['vps', 'My own server (VPS)'], ['coolify', 'Coolify'], ['aws', 'AWS'], ['azure', 'Azure'], ['gcp', 'Google Cloud'], ['cloudflare', 'Cloudflare'], ['vercel', 'Vercel'], ['netlify', 'Netlify'], ['render', 'Render'], ['fly', 'Fly.io'], ['railway', 'Railway'], ['digitalocean', 'DigitalOcean'], ['kubernetes', 'Kubernetes']] },
+      { key: 'iac', label: 'Infrastructure as code', options: [['docker-compose', 'Docker Compose'], ['dockerfile', 'Dockerfile only'], ['terraform', 'Terraform'], ['opentofu', 'OpenTofu'], ['pulumi', 'Pulumi'], ['bicep', 'Bicep'], ['cloudformation', 'CloudFormation'], ['ansible', 'Ansible'], ['helm', 'Helm']] }
+    ] },
+    { title: 'Principles to enforce', hint: 'The architect and the reviewer hold the work to the ones you tick.', section: 'principles', fields: [
+      { key: 'clean_architecture', label: 'Clean architecture', type: 'check', value: true },
+      { key: 'ddd', label: 'Domain-driven design', type: 'check', value: true },
+      { key: 'tdd', label: 'Test-driven development', type: 'check', value: true },
+      { key: 'solid', label: 'SOLID', type: 'check', value: true }
+    ] },
+    { title: 'Security', section: 'security', fields: [
+      { key: 'skill', label: 'Audit skill', value: 'security-review', noUnset: true, options: [['security-review', 'security-review (Claude Code built-in)']] },
+      { key: 'block_on', label: 'A cycle is rejected at', value: 'high', noUnset: true, noOther: true, options: [['critical', 'Critical only'], ['high', 'High or worse'], ['medium', 'Medium or worse'], ['low', 'Any finding']] }
+    ] },
+    { title: 'Memory, research and design', fields: [
+      { section: 'memory', key: 'graph', label: 'Graph index', value: 'graphify', noUnset: true, options: [['graphify', 'Graphify'], ['none', 'None — Markdown records only']] },
+      { section: 'research', key: 'tool', label: 'Market research', options: [['none', "Claude's own web research"], ['similarweb', 'Similarweb'], ['ahrefs', 'Ahrefs'], ['semrush', 'Semrush']], unsetLabel: 'Ask me each project' },
+      { section: 'design', key: 'skill', label: 'Design skill', options: [['impeccable', 'Impeccable'], ['ui-ux-pro-max', 'UI UX Pro Max']], unsetLabel: 'Built-in design baseline' }
+    ] },
+    { title: 'Languages', section: 'languages', fields: [
+      { key: 'conversation', label: 'The team talks to me in', options: [['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano']], unsetLabel: 'The language I write in' },
+      { key: 'artifacts', label: 'Documents are written in', value: 'en', noUnset: true, options: [['en', 'English'], ['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']] },
+      { key: 'code', label: 'Code and commits are in', value: 'en', noUnset: true, options: [['en', 'English'], ['pt-BR', 'Português (Brasil)'], ['es', 'Español']] }
+    ] },
+    { title: 'How the team runs', section: 'cycle', fields: [
+      { key: 'mode', label: 'Pace', value: 'guided', noUnset: true, noOther: true, options: [['guided', 'Guided — I approve the main steps'], ['autonomous', 'Autonomous — call me when it is ready']] }
+    ] },
+    { title: 'Git', section: 'git', fields: [
+      { key: 'commit', label: 'Commits', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I commit myself']] },
+      { key: 'push', label: 'Pushes', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I push myself']] },
+      { key: 'pull_requests', label: 'One pull request per spec', type: 'check', value: false },
+      { key: 'merge_by', label: 'Pull requests are merged by', value: 'person', noUnset: true, noOther: true, options: [['person', 'Me'], ['team', 'The team, once checks and reviews pass']] },
+      { key: 'base_branch', label: 'Base branch', unsetLabel: 'main', options: [['develop', 'develop'], ['master', 'master'], ['trunk', 'trunk']] },
+      { key: 'commit_format', label: 'Commit format', value: 'conventional', noUnset: true, noOther: true, options: [['conventional', 'Conventional — feat(scope): summary'], ['free', 'My own style']] }
+    ] },
+    { title: 'Budget', hint: 'Token limits for agent runs. Empty means no limit.', section: 'budget', fields: [
+      { key: 'tokens_total', label: 'Per project', type: 'number', placeholder: 'e.g. 5000000' },
+      { key: 'tokens_per_spec', label: 'Per spec', type: 'number', placeholder: 'e.g. 400000' },
+      { key: 'warn_at', label: 'Warn me at (%)', type: 'number', value: '80' },
+      { key: 'on_limit', label: 'At the limit', value: 'ask', noUnset: true, noOther: true, options: [['ask', 'Stop and ask me'], ['stop', 'Stop the run']] }
+    ] },
+    { title: 'Models', hint: 'Roles ask for a tier. Name the model of your tool for each, or leave empty to use the one you are running.', section: 'models', sub: 'tiers', fields: [
+      { key: 'strong', label: 'Strong — PO, architect, reviewer, security', type: 'text', placeholder: 'e.g. claude-opus, deepseek-reasoner' },
+      { key: 'standard', label: 'Standard — devs, QA, infra, deploy', type: 'text', placeholder: 'e.g. claude-sonnet, deepseek-chat' },
+      { key: 'light', label: 'Light — mechanical work', type: 'text', placeholder: 'e.g. a local model' }
+    ] }
+  ];
+  var form = document.getElementById('prefs'), FIELDS = [];
+  function dom(tag, attrs, text) { var n = document.createElement(tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
+
+  SCHEMA.forEach(function (group, gi) {
+    var fs = dom('fieldset', { class: 'group' });
+    fs.appendChild(dom('legend', {}, group.title));
+    if (group.hint) fs.appendChild(dom('p', { class: 'hint ghint' }, group.hint));
+    var grid = fs.appendChild(dom('div', { class: 'fields' }));
+    group.fields.forEach(function (f, fi) {
+      f.section = f.section || group.section; f.sub = group.sub; f.id = 'pf-' + gi + '-' + fi;
+      var row = grid.appendChild(dom('div', { class: 'field' + (f.type === 'check' ? ' is-check' : '') }));
+      if (f.type === 'check') {
+        var lab = row.appendChild(dom('label', { class: 'check', for: f.id }));
+        f.input = lab.appendChild(dom('input', { type: 'checkbox', id: f.id })); f.input.checked = !!f.value;
+        lab.appendChild(document.createTextNode(' ' + f.label));
+      } else if (f.options) {
+        var head = row.appendChild(dom('div', { class: 'fhead' }));
+        head.appendChild(dom('label', { for: f.id }, f.label));
+        if (f.include) {
+          var inc = head.appendChild(dom('label', { class: 'check small', for: f.id + '-inc' }));
+          f.inc = inc.appendChild(dom('input', { type: 'checkbox', id: f.id + '-inc' })); f.inc.checked = true;
+          inc.appendChild(document.createTextNode(' I build this'));
+        }
+        f.input = row.appendChild(dom('select', { id: f.id }));
+        if (!f.noUnset) f.input.appendChild(dom('option', { value: UNSET }, f.unsetLabel || 'Decide per project'));
+        f.options.forEach(function (o) { f.input.appendChild(dom('option', { value: o[0] }, o[1])); });
+        if (!f.noOther) f.input.appendChild(dom('option', { value: OTHER }, 'Other…'));
+        f.input.value = f.value != null ? f.value : UNSET;
+        f.other = row.appendChild(dom('input', { type: 'text', id: f.id + '-other', placeholder: 'Type the name', 'aria-label': f.label + ': other', hidden: '' }));
+      } else {
+        row.appendChild(dom('label', { for: f.id }, f.label));
+        f.input = row.appendChild(dom('input', { type: 'text', id: f.id, placeholder: f.placeholder || '' }));
+        if (f.type === 'number') f.input.setAttribute('inputmode', 'numeric');
+        f.input.value = f.value || '';
+      }
+      FIELDS.push(f);
+    });
+    form.appendChild(fs);
+  });
+  var notesWrap = form.appendChild(dom('fieldset', { class: 'group' }));
+  notesWrap.appendChild(dom('legend', {}, 'Notes for the team'));
+  notesWrap.appendChild(dom('p', { class: 'hint ghint' }, 'Standing instructions in your own words. Every agent reads them as coming from you.'));
+  var notes = notesWrap.appendChild(dom('textarea', { id: 'pf-notes', rows: 4, 'aria-label': 'Notes for the team', placeholder: 'Never add a dependency without asking me.' }));
+
+  function valueOf(f) {
+    if (f.type === 'check') return String(f.input.checked);
+    if (f.inc && !f.inc.checked) return 'none';
+    if (f.options) return f.input.value === OTHER ? f.other.value.trim() : f.input.value;
+    var v = f.input.value.trim();
+    return f.type === 'number' ? v.replace(/[^0-9]/g, '') : v;
+  }
+  function q(v) { return /^[A-Za-z0-9._\/-]*$/.test(v) ? v : JSON.stringify(v); }
+  function sync() {
+    FIELDS.forEach(function (f) {
+      if (!f.options) return;
+      var off = f.inc && !f.inc.checked;
+      f.input.disabled = !!off; f.other.hidden = off || f.input.value !== OTHER;
+    });
+  }
+  function yaml() {
+    var out = ['# Develop Agent preferences — save as ~/.develop/preferences.yml', ''], sec = null, sub = null;
+    FIELDS.forEach(function (f) {
+      if (f.section !== sec) { if (sec !== null) out.push(''); out.push(f.section + ':'); sec = f.section; sub = null; }
+      if (f.sub && f.sub !== sub) { out.push('  ' + f.sub + ':'); sub = f.sub; }
+      var v = valueOf(f);
+      out.push((f.sub ? '    ' : '  ') + f.key + ':' + (v !== '' ? ' ' + q(v) : ''));
+    });
+    var n = notes.value.replace(/\s+$/, '');
+    out.push('', n ? 'notes: |\n' + n.split('\n').map(function (l) { return '  ' + l; }).join('\n') : 'notes:');
+    return out.join('\n') + '\n';
+  }
+  function show() { sync(); document.getElementById('yaml').textContent = yaml(); }
+  form.addEventListener('input', show); form.addEventListener('change', show);
+
+  // Open an existing file: read "section:" / "  key: value" (and one nested level) back into the form.
+  function setField(f, v) {
+    if (f.type === 'check') { f.input.checked = v === 'true'; return; }
+    if (!f.options) { f.input.value = v; return; }
+    if (f.inc) f.inc.checked = v !== 'none';
+    if (v === 'none' && f.inc) { f.input.value = UNSET; return; }
+    var known = Array.prototype.some.call(f.input.options, function (o) { return o.value === v; });
+    if (known) f.input.value = v; else if (v && !f.noOther) { f.input.value = OTHER; f.other.value = v; } else if (!f.noUnset) f.input.value = UNSET;
+  }
+  function loadYaml(text) {
+    var sec = '', sub = '', inNotes = false, noteLines = [], hits = 0;
+    text.split(/\r?\n/).forEach(function (line) {
+      if (inNotes) { if (/^\S/.test(line) && line.trim()) inNotes = false; else { noteLines.push(line.replace(/^ {2}/, '')); return; } }
+      if (/^notes:/.test(line)) { inNotes = /\|/.test(line); return; }
+      var m = /^(\s*)([A-Za-z_]+):\s*(.*?)\s*(#.*)?$/.exec(line); if (!m) return;
+      var ind = m[1].length, key = m[2], val = m[3].replace(/^["']|["']$/g, '');
+      if (ind === 0) { sec = key; sub = ''; return; }
+      if (ind === 2 && val === '' && FIELDS.some(function (f) { return f.section === sec && f.sub === key; })) { sub = key; return; }
+      if (ind === 2) sub = '';
+      FIELDS.forEach(function (f) { if (f.section === sec && f.key === key && (f.sub || '') === sub) { setField(f, val); hits++; } });
+    });
+    notes.value = noteLines.filter(function (l) { return !/^\s*#/.test(l); }).join('\n').trim();
+    show(); return hits;
+  }
+  document.getElementById('open-yaml').addEventListener('change', function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function () { var n = loadYaml(String(r.result)); document.getElementById('open-msg').textContent = n ? 'Loaded ' + n + ' settings from ' + file.name + '.' : 'No settings recognized in ' + file.name + '.'; };
+    r.readAsText(file); e.target.value = '';
+  });
+  var DEFAULT_YAML = null;
+  document.getElementById('reset').addEventListener('click', function () { loadYaml(DEFAULT_YAML); document.getElementById('open-msg').textContent = 'Back to the defaults.'; });
+  document.getElementById('download').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([yaml()], { type: 'text/yaml' }));
+    a.download = 'preferences.yml'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    var msg = document.getElementById('copy-msg');
+    (navigator.clipboard ? navigator.clipboard.writeText(yaml()) : Promise.reject()).then(
+      function () { msg.textContent = 'Copied.'; }, function () { msg.textContent = 'Select the text and copy it.'; });
+  });
+  show(); DEFAULT_YAML = yaml();
+  window.__developLoadYaml = loadYaml;
+})();
+</script>
+</body>
+</html>
