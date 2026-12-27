@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Changed
+- README rewritten: premises, step-by-step install and first run, day-to-day use, preferences, board, organizations, questions and problems.
+### Changed
 - Contributions go through pull requests against `develop`, reviewed by the maintainer; `main` and `develop` are protected.
 
 ## [0.4.1] - 2026-12-27
