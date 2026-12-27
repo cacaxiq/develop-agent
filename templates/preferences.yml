@@ -47,6 +47,9 @@ languages:
   artifacts: en            # language of the .develop/ documents
   code: en                 # identifiers, comments and commit messages
 
+cycle:
+  mode: guided             # guided | autonomous: from the task to the finished product without stopping
+
 git:
   commit: ask_first        # ask_first | always | never
   push: ask_first

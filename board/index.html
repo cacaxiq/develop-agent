@@ -107,6 +107,8 @@
   @keyframes bob { from { transform: translateY(0); } to { transform: translateY(1.5px); } }
   @keyframes spark { 0%, 60% { opacity: 0; transform: translate(0,0); } 100% { opacity: 1; transform: translate(4px,-5px); } }
   @keyframes nudge { 50% { transform: translateY(-3px); } }
+  #great .halo { opacity: 0; }
+  #great.ready .halo { opacity: 1; animation: tw 2.6s ease-in-out infinite; }
   .gem { cursor: pointer; }
   .gem.new { animation: pop .9s cubic-bezier(.2,1.6,.4,1) both; transform-box: fill-box; transform-origin: center; }
   @keyframes pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
@@ -117,7 +119,7 @@
   .twinkle { animation: tw 2.6s ease-in-out infinite; }
   @keyframes tw { 50% { opacity: .25; } }
   @media (prefers-reduced-motion: reduce) {
-    .miner .pick, .miner .sparks, .miner .body, .miner .bubble, .miner .sweat, .miner .zzz, .gem.new, .found, .twinkle { animation: none !important; }
+    .miner .pick, .miner .sparks, .miner .body, .miner .bubble, .miner .sweat, .miner .zzz, .gem.new, .found, .twinkle, #great .halo { animation: none !important; }
     #cart { transition: none; }
     .miner.working .pick { transform: rotate(-20deg); }
   }
@@ -205,7 +207,7 @@
     <svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
     <div class="mine-foot">
       <span>Each miner is an agent. A swinging pickaxe means it is working; a gem in hand means its part is done; “!” means it is blocked. The bar under each miner is its energy: it drains as the agent spends tokens against the budget, and a tired miner slows down.</span>
-      <span>Every accepted spec becomes a gem in the vault. Select a miner, a gem or any row below for the full trace.</span>
+      <span>Every accepted spec becomes a gem in the vault and fills the great gem, which is the finished product. Select a miner, a gem or any row below for the full trace.</span>
     </div>
   </section>
   <div class="grid">
@@ -310,7 +312,7 @@
   svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 470 - GROUND, fill: 'url(#rock)' }));
   svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 7, fill: '#6f8f4e' }));
   // rock texture and ore veins
-  [[60,150,7],[210,196,5],[330,140,6],[455,210,8],[610,160,5],[720,205,7],[850,150,6],[960,212,5],[1085,170,7],[1190,300,6],[40,420,6],[300,440,5],[640,446,7],[980,440,5]].forEach(function (o, i) {
+  [[60,150,7],[210,196,5],[330,140,6],[455,210,8],[500,160,5],[820,205,7],[850,150,6],[960,212,5],[1085,170,7],[1190,300,6],[40,420,6],[300,440,5],[640,446,7],[980,440,5]].forEach(function (o, i) {
     svg.appendChild(el('path', { d: 'M' + o[0] + ',' + o[1] + ' l' + o[2] + ',' + (-o[2]) + ' l' + o[2] + ',' + o[2] + ' l' + (-o[2]) + ',' + o[2] + ' Z',
       fill: GEM_COLORS[i % GEM_COLORS.length], opacity: .5, class: 'twinkle', style: 'animation-delay:' + (i * .37) + 's' }));
   });
@@ -391,6 +393,17 @@
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open('agent', a.id); } });
     svg.appendChild(g); miners[a.id] = g;
   });
+  // The great gem is the finished product: it fills as specs are accepted and shines when all are.
+  var great = svg.appendChild(el('g', { id: 'great', transform: 'translate(620,186)', role: 'img' }));
+  var greatTitle = great.appendChild(el('title', {}, ''));
+  var SHAPE = 'M-26,-30 H26 L44,-8 L0,42 L-44,-8 Z';
+  defs.appendChild(el('clipPath', { id: 'greatfill' })).appendChild(el('rect', { id: 'greatlevel', x: -46, y: 42, width: 92, height: 0 }));
+  great.appendChild(el('circle', { class: 'halo', r: 74, fill: 'url(#lampglow)' }));
+  great.appendChild(el('path', { d: SHAPE, fill: '#1b1611', stroke: '#8a6a45', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  great.appendChild(el('path', { d: SHAPE, fill: '#58d6c9', 'clip-path': 'url(#greatfill)' }));
+  great.appendChild(el('path', { d: 'M-44,-8 H44 M-26,-30 L-15,-8 L0,42 L15,-8 L26,-30 M-15,-8 L0,-30 L15,-8', fill: 'none', stroke: '#ffffff', 'stroke-width': 1.4, 'stroke-linejoin': 'round', opacity: .6 }));
+  var greatLabel = svg.appendChild(el('text', { x: 680, y: 184, fill: '#f4ead9', 'font-size': 14, 'font-weight': 700 }));
+  var greatNote = svg.appendChild(el('text', { x: 680, y: 202, fill: '#cdbfa7', 'font-size': 12 }));
   var fx = svg.appendChild(el('g', {}));
 
   // ---- data helpers --------------------------------------------------------
@@ -489,6 +502,12 @@
       vault.appendChild(g); shownGems[s.id] = 1;
     });
     document.getElementById('gems').textContent = accepted.length + ' / ' + units.length;
+    var part = units.length ? accepted.length / units.length : 0, ready = units.length > 0 && part === 1, lv = document.getElementById('greatlevel');
+    lv.setAttribute('height', 72 * part); lv.setAttribute('y', 42 - 72 * part);
+    great.setAttribute('class', ready ? 'ready' : '');
+    greatLabel.textContent = ready ? 'Product ready' : 'The product · ' + Math.round(part * 100) + '%';
+    greatNote.textContent = units.length ? accepted.length + ' of ' + units.length + ' specs accepted' : 'waiting for the specs';
+    greatTitle.textContent = greatLabel.textContent + ', ' + greatNote.textContent;
     var tot = spent(function () { return true; }), LT = +(S.cost || {}).limitTotal || 0, pill = document.getElementById('tok-pill');
     document.getElementById('tokens').textContent = tot ? fmt(tot) + (LT ? ' / ' + fmt(LT) : '') : '—';
     pill.className = 'pill' + (LT && tot >= LT ? ' bad' : LT && tot >= LT * (+(S.cost || {}).warnAt || 80) / 100 ? ' warn' : '');
@@ -719,6 +738,9 @@
       { key: 'conversation', label: 'The team talks to me in', options: [['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano']], unsetLabel: 'The language I write in' },
       { key: 'artifacts', label: 'Documents are written in', value: 'en', noUnset: true, options: [['en', 'English'], ['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']] },
       { key: 'code', label: 'Code and commits are in', value: 'en', noUnset: true, options: [['en', 'English'], ['pt-BR', 'Português (Brasil)'], ['es', 'Español']] }
+    ] },
+    { title: 'How the team runs', section: 'cycle', fields: [
+      { key: 'mode', label: 'Pace', value: 'guided', noUnset: true, noOther: true, options: [['guided', 'Guided — I approve the main steps'], ['autonomous', 'Autonomous — call me when it is ready']] }
     ] },
     { title: 'Git', section: 'git', fields: [
       { key: 'commit', label: 'Commits', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I commit myself']] },

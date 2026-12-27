@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
+### Added
+- Autonomous mode (`cycle.mode`): questions once at the start, then no interaction until the product is ready; stops only for what a person alone can resolve, and lists the choices it made.
+- The great gem on the board: the finished product, filling as specs are accepted.
+
 ## [0.6.0] - 2026-12-27
 
 ### Changed

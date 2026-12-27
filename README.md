@@ -174,7 +174,7 @@ Ask to see the board, or run `/develop:board`. It opens `.develop/board/index.ht
 
 - Each agent is a **miner**: digging while it works, holding a gem when its part is done, flagged when blocked.
 - The **energy bar** under a miner drains as it spends tokens against your budget; a tired miner slows down.
-- Each accepted spec becomes a **gem** in the vault.
+- Each accepted spec becomes a **gem** in the vault and fills the **great gem**: the finished product.
 - **Click anything** — a miner, a gem, a spec, a change — for its full trace: what was asked, what was done, tasks, gate verdicts, findings, cost and the activity trail.
 - It refreshes by itself. Its data is generated from the records by a script, so it shows what actually happened.
 
@@ -273,6 +273,8 @@ Optional shortcuts; everything above works by conversation.
 ## Questions and problems
 
 **It asks too many questions.** That is by design at the start — a misread idea is the most expensive mistake. After the pitch and the architecture are approved, grant a run ("do the next five specs without stopping") and it will only stop for decisions that are yours.
+
+**Can it run without me?** Yes. Say "do it all and call me when it is ready", or set `cycle.mode: autonomous`. It asks its questions once at the start, then works until the product passes every check. It stops only for what a person alone can resolve: a login or secret, spending, a destructive action on real data, publishing to other people, or a budget limit. Choices it made on the way are listed for you.
 
 **It is spending a lot of tokens.** Set a budget under `budget` in your preferences; the team warns at the percentage you choose and stops at the limit. Map a lighter model to the `standard` tier. Run one spec at a time.
 

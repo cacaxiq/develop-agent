@@ -17,6 +17,8 @@ languages:
 team: []                   # roles this project uses; filled in with the architecture. Empty: every role
 
 cycle:
+  mode: guided             # guided: waits at the points below | autonomous: runs to the finished product,
+                           # stopping only for what a person alone can resolve
   max_qa_cycles: 5         # on reaching it, stop and ask for a human decision
   human_approval:          # points that wait for your "ok"
     - pitch

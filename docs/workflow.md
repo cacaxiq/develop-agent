@@ -108,7 +108,7 @@ A commit is `type(scope): summary` plus lines naming the spec, change record, ta
 
 ## Approval and autonomy
 
-By default the team waits at `pitch`, `architecture`, `specs`, `foundation`, each `spec` and `production`. You can grant a bounded run — "run SP-003 to SP-007 without stopping" — which is recorded in `state.md`, covers only that range and expires with it. Dependencies outside the approved list, anything that costs money, destructive actions, and the first commit and push always ask.
+By default the team waits at `pitch`, `architecture`, `specs`, `foundation`, each `spec` and `production`. With `cycle.mode: autonomous` it does not wait: it runs to the finished product and stops only for what a person alone can resolve. In guided mode you can grant a bounded run — "run SP-003 to SP-007 without stopping" — which is recorded in `state.md`, covers only that range and expires with it. Dependencies outside the approved list, anything that costs money, destructive actions, and the first commit and push always ask.
 
 ## Security
 

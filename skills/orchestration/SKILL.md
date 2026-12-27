@@ -86,6 +86,17 @@ At story acceptance the orchestrator writes down, in `lessons.md`, any finding t
 
 **Graph index (optional, pluggable).** `memory.graph` in the user configuration names a tool that indexes the project — code and `.develop/` — as a graph (`graphify` by default; `none` to turn it off; any other tool by name). When that tool is available as a skill or command, build the index once the foundation exists, refresh it when a story is accepted, and query it before searching files. When it is not available, work from the files directly and say so once; a missing tool never blocks work. The index is derived data: it can be deleted and rebuilt, and the Markdown stays the truth.
 
+## Autonomous mode
+
+With `cycle.mode: autonomous`, or when the user says to run without them, the team takes a task and comes back with the product. Record the grant and the finish line in `state.md`: what a person must be able to do with the product for it to be ready, in one sentence.
+
+- **Ask once, at the start.** Gather the questions that change the product in one round. After that, choose the recommended option, act, and add it to "Decided for you" in `state.md`, with the alternative and what changing it would cost.
+- **Approval points do not wait.** Present the result in a line or two and go on. Log it as `approve <point> approved "autonomous grant"`; that records the grant being used, not a new decision by the user. `security`, `reviewer`, `qa` and the gate never relax.
+- **A finding is not a reason to stop.** It goes back into the cycle. A spec that reaches `max_qa_cycles` is parked: try a different approach once through the architect, then go on with every spec that does not depend on it.
+- **An interruption is not a reason to stop.** A failed agent, a usage limit or a lost session resumes from `state.md`, on another model if one is available.
+- **Stop only when nothing else can advance without a person:** an account, login, secret or payment; spending money; a destructive action on real data; publishing where other people will use it; an organization rule in the way; a budget limit; or a parked spec that blocks all the rest. Ask everything pending in one message and keep working on what does not depend on it.
+- **Finish** when every MVP spec is accepted and QA has walked the finish line in the published product, start to end, as the person would. Then report: how to open it, what it does, "Decided for you", and what was not verified.
+
 ## State and autonomy
 
 `.develop/state.md` records the current phase, cycle, story, open items, queued requests, standing permissions the user granted (commit, push) and any **autonomy grant**: a bounded range such as "SP-003 to SP-007 without stopping". A grant covers only what it names and expires when the range ends; the next spec waits for approval again. Update it at every phase change so that an interrupted run — a closed session, a crash, a compaction — resumes from the same point.

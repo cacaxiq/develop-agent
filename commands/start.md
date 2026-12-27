@@ -11,6 +11,8 @@ Follow the `develop:protocol` and `develop:orchestration` skills. You do **not**
 
 Record every approval or rejection with `board.sh approve` at the moment the user gives it. When an agent has a `models` override in the user configuration, pass that model when you delegate. After every delegation record the agent's token usage with `board.sh cost` and obey the budget (see "Budget" in `develop:orchestration`).
 
+In autonomous mode (`cycle.mode`, or the user saying so) the approvals below do not wait; follow "Autonomous mode" in `develop:orchestration`.
+
 ## 0. Prepare
 
 - If the idea is empty, ask for it and stop.

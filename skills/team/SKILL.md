@@ -34,6 +34,7 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | "give me a report", "how much did each feature cost" | **Report** | follow `/develop:report` |
 | "is everything in order", "audit the project" | **Audit** | follow `/develop:audit` |
 | "export this to Jira / Azure DevOps / Excel" | **Export** | follow `/develop:export` |
+| "do it all", "do not stop", "call me when it is ready" | **Autonomous** | set the grant and the finish line in `state.md` and follow "Autonomous mode" in `develop:orchestration` |
 | "run specs X to Y without stopping", "do the next three" | **Autonomy** | record the bounded grant in `state.md` |
 | "how much has this cost", "set a limit of…" | **Budget** | answer from `.develop/cost.log` per spec and per agent, or save the limit under `budget` in `.develop/config.yml` |
 | "always use…", "from now on…" | **Preference** | offer to save it under `notes` in `.develop/config.yml` (this project) or `~/.develop/preferences.yml` (every project) |
