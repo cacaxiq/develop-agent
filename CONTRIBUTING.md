@@ -23,6 +23,13 @@ Thanks for helping improve Develop Agent.
 
 Refer to agents and skills by their namespaced names (`develop:po`, `develop:protocol`). Do not declare `agents` or `hooks` in `plugin.json`; they are discovered automatically.
 
+## How changes get in
+
+- Fork the repository and work on a branch of your fork.
+- Open the pull request against **`develop`**. `main` holds released versions only and receives changes from `develop` at each release.
+- Every pull request needs the automated checks to pass and the approval of the maintainer (see `.github/CODEOWNERS`). Nothing is merged without that review.
+- Direct pushes to `main` and `develop` are not accepted.
+
 ## Before opening a pull request
 
 ```bash
@@ -46,4 +53,4 @@ Then:
 
 ## Releasing
 
-Bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, move the Unreleased entries under the new version in `CHANGELOG.md`, and tag the commit.
+Done by the maintainer: merge `develop` into `main`, bump `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, move the Unreleased entries under the new version in `CHANGELOG.md`, and tag the commit.

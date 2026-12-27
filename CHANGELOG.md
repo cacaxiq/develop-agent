@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- Contributions go through pull requests against `develop`, reviewed by the maintainer; `main` and `develop` are protected.
+
 ## [0.4.1] - 2026-12-27
 
 ### Changed
