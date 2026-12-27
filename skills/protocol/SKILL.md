@@ -145,11 +145,16 @@ Rules for every record:
 - **Trace chain:** change → spec → story → tasks → commits → reports → publication.
 - **One hierarchy:** story → spec → task. `scripts/export.sh` turns it into CSV for Azure DevOps, Jira or a spreadsheet. A closed change record lets someone follow that chain without asking anybody.
 - **Append, do not rewrite:** `history.md` and `activity.log` are never edited after the fact. A correction is a new line.
-- Commit `.develop/` with the code it describes.
+- `.develop/` is committed with the code it describes.
+- Only `git` commits, pushes, opens pull requests and tags. Every other agent leaves its work in the tree and says which files it touched.
 
 At story acceptance the orchestrator writes down, in `lessons.md`, any finding that came back more than once or cost a full cycle, as a rule with its reason. When the same lesson shows up in a second project, offer to save it in the user's `~/.develop/preferences.yml` notes.
 
 **Graph index (optional, pluggable).** `memory.graph` in the user configuration names a tool that indexes the project — code and `.develop/` — as a graph (`graphify` by default; `none` to turn it off; any other tool by name). When that tool is available as a skill or command, build the index once the foundation exists, refresh it when a story is accepted, and query it before searching files. When it is not available, work from the files directly and say so once; a missing tool never blocks work. The index is derived data: it can be deleted and rebuilt, and the Markdown stays the truth.
+
+## Version control
+
+Branches are `feature/SP-003-import-csv`; commits are `type(scope): summary` with `Spec:`, `Change:`, `Tasks:`, `Agents:` and `Verified:` lines, so `git log` alone answers what changed, why, which roles did it and what checked it. The git author is the responsible person, never an agent. `scripts/check-commit.sh` checks the format and the audit checks the trace. The full standard is in the `develop:git` agent.
 
 ## Identifiers
 

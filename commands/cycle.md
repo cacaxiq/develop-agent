@@ -17,6 +17,6 @@ You orchestrate and do not implement. Update the board at every hand-off with `s
 6. **Security** — `develop:security`, cycle scope.
 7. **QA** — `develop:qa`, in the running product.
 8. **Gate** — `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-cycle.sh" NN`.
-9. **Publish and close** — on a passing gate: commit and push per the recorded git permissions, have `develop:deploy` confirm the publication and `develop:qa` smoke-test it, then close the change record, append to `history.md` and update `state.md`. On a failing gate: list the findings with their destinations and say that `/develop:cycle` opens the next cycle with them. If the spec reached `cycle.max_qa_cycles`, say so and ask for a decision.
+9. **Publish and close** — on a passing gate: have `develop:git` commit, push and, when configured, open the pull request; once merged, have `develop:deploy` confirm the publication and `develop:qa` smoke-test it, then close the change record, append to `history.md` and update `state.md`. On a failing gate: list the findings with their destinations and say that `/develop:cycle` opens the next cycle with them. If the spec reached `cycle.max_qa_cycles`, say so and ask for a decision.
 
 End with the "Not verified", "Skipped or deviated" and "Only the user can do" lists.

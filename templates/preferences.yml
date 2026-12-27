@@ -50,7 +50,10 @@ languages:
 git:
   commit: ask_first        # ask_first | always | never
   push: ask_first
-  pull_requests: false
+  pull_requests: false     # true: a branch and a pull request per spec | false: commits on the base branch
+  merge_by: person         # person: you merge | team: the team merges once checks and reviews pass
+  base_branch:             # empty: main
+  commit_format: conventional   # conventional: type(scope): summary | free: your own style, trace still required
 
 budget:                    # token budget; empty limits mean no limit
   tokens_total:            # for the whole project, e.g. 5000000

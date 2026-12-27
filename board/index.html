@@ -266,6 +266,7 @@
   var AGENTS = [
     { id: 'po', label: 'PO', x: 120, y: GROUND, shirt: '#5b8def' },
     { id: 'architect', label: 'Architect', x: 250, y: GROUND, shirt: '#5b8def' },
+    { id: 'git', label: 'Git', x: 510, y: GROUND, shirt: '#b08cf0' },
     { id: 'infra', label: 'Infra', x: 150, y: FLOOR, shirt: '#b08cf0' },
     { id: 'dev-ux', label: 'UX', x: 270, y: FLOOR, shirt: '#e0a84a' },
     { id: 'dev-frontend', label: 'Front end', x: 370, y: FLOOR, shirt: '#e0a84a' },
@@ -306,7 +307,7 @@
   svg.appendChild(defs);
   svg.appendChild(el('rect', { width: 1240, height: GROUND, fill: 'url(#sky)' }));
   svg.appendChild(el('path', { d: 'M0,96 L0,70 L90,38 L170,66 L300,22 L420,62 L560,34 L700,68 L840,30 L980,60 L1110,36 L1240,64 L1240,96 Z', fill: '#2c2a3a', opacity: .55 }));
-  svg.appendChild(el('circle', { cx: 480, cy: 34, r: 13, fill: '#ffe2a8', opacity: .9 }));
+  svg.appendChild(el('circle', { cx: 390, cy: 34, r: 13, fill: '#ffe2a8', opacity: .9 }));
   svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 470 - GROUND, fill: 'url(#rock)' }));
   svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 7, fill: '#6f8f4e' }));
   // rock texture and ore veins
@@ -713,7 +714,10 @@
     { title: 'Git', section: 'git', fields: [
       { key: 'commit', label: 'Commits', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I commit myself']] },
       { key: 'push', label: 'Pushes', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I push myself']] },
-      { key: 'pull_requests', label: 'One pull request per spec', type: 'check', value: false }
+      { key: 'pull_requests', label: 'One pull request per spec', type: 'check', value: false },
+      { key: 'merge_by', label: 'Pull requests are merged by', value: 'person', noUnset: true, noOther: true, options: [['person', 'Me'], ['team', 'The team, once checks and reviews pass']] },
+      { key: 'base_branch', label: 'Base branch', unsetLabel: 'main', options: [['develop', 'develop'], ['master', 'master'], ['trunk', 'trunk']] },
+      { key: 'commit_format', label: 'Commit format', value: 'conventional', noUnset: true, noOther: true, options: [['conventional', 'Conventional — feat(scope): summary'], ['free', 'My own style']] }
     ] },
     { title: 'Budget', hint: 'Token limits for agent runs. Empty means no limit.', section: 'budget', fields: [
       { key: 'tokens_total', label: 'Per project', type: 'number', placeholder: 'e.g. 5000000' },
@@ -723,7 +727,7 @@
     ] },
     { title: 'Models', hint: 'Roles ask for a tier. Name the model of your tool for each, or leave empty to use the one you are running.', section: 'models', sub: 'tiers', fields: [
       { key: 'strong', label: 'Strong — PO, architect, reviewer, security', type: 'text', placeholder: 'e.g. claude-opus, deepseek-reasoner' },
-      { key: 'standard', label: 'Standard — devs, QA, infra, deploy', type: 'text', placeholder: 'e.g. claude-sonnet, deepseek-chat' },
+      { key: 'standard', label: 'Standard — devs, QA, infra, git, deploy', type: 'text', placeholder: 'e.g. claude-sonnet, deepseek-chat' },
       { key: 'light', label: 'Light — mechanical work', type: 'text', placeholder: 'e.g. a local model' }
     ] }
   ];

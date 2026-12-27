@@ -23,6 +23,7 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | a small adjustment with no change in behavior or scope (a label, a color, a typo) | **Tweak** | section 2 |
 | "where are we", "what is missing", "what was done" | **Status** | follow `${CLAUDE_PLUGIN_ROOT}/commands/status.md`; answer from the records, changing nothing |
 | "why did we…", "when did we change…" | **History** | answer from `.develop/history.md`, `changes/` and `adr/`, citing the record ids |
+| "commit this", "open a pull request", "is the PR ok?" | **Version control** | delegate to `develop:git`; uncommitted work with no change record gets one first |
 | "publish", "release", "put it in production" | **Publish** | follow `${CLAUDE_PLUGIN_ROOT}/commands/deploy.md` |
 | "check the security", "audit this" | **Security** | follow `${CLAUDE_PLUGIN_ROOT}/commands/security.md` |
 | "ok", "approved", "go ahead", or an objection | **Approval** | record it with `board.sh approve` and in `state.md` against the pending approval and move on, or send the objection back to the agent that owns it |

@@ -33,6 +33,10 @@ for f in "$D"/specs/SP-*.md; do
   if [ -z "$c" ]; then bad "$id is accepted but has no change record"; continue; fi
   case "$(fmv "$c" status)" in *accepted*) ;; *) bad "$id is accepted but ${c#$D/} is not closed"; continue ;; esac
   [ -n "$(fmv "$c" commits | tr -d '[] ')" ] || bad "$id: ${c#$D/} names no commit"
+  for h in $(fmv "$c" commits | tr -d '[]' | tr ',' ' '); do
+    git cat-file -e "$h^{commit}" 2>/dev/null || { echo "NOTE  $id: commit $h is not in this clone; its message was not checked"; continue; }
+    git log -1 --format=%B "$h" | grep -Eq "$id|$(fmv "$c" id)" && ok "$id: commit $h names its spec or change" || bad "$id: commit $h names neither the spec nor the change record"
+  done
   last=$(fmv "$c" cycles | tr -d '[] ' | awk -F, '{ print $NF }')
   if [ -z "$last" ]; then bad "$id: ${c#$D/} names no cycle"
   elif sh "$here/check-cycle.sh" "$last" >/dev/null 2>&1; then ok "$id traced: ${c#$D/}, cycle $last gate passed"

@@ -120,7 +120,7 @@ Here is what happens, and what you will be asked.
 | 3 | **Architecture** | The architect designs the domain, structure and contracts, then maps technology. Where the requirements do not point to one answer, it asks you. Security audits the design. | Choose between options when asked. Approve the architecture. |
 | 4 | **Specs** | The work is cut into small ordered specifications with dependencies and parallel waves. | Approve the sequence; reorder, split or merge if you want. |
 | 5 | **Foundation** | A walking skeleton, the pipeline and the first environment — before any feature. | Say where it will be published (a local environment counts). Allow the first commit. |
-| 6 | **Cycles** | For each spec: implement test-first → deterministic checks → review → security → QA in the running product → gate → commit → publish → smoke test. Findings go back to whoever owns them and the cycle repeats. | By default, approve each spec's plan. Or grant a run: *"do SP-002 to SP-008 without stopping."* |
+| 6 | **Cycles** | For each spec: implement test-first → deterministic checks → review → security → QA in the running product → gate → commit or pull request → publish → smoke test. Findings go back to whoever owns them and the cycle repeats. | By default, approve each spec's plan. Or grant a run: *"do SP-002 to SP-008 without stopping."* |
 | 7 | **Release** | A release audit, then production. | Confirm. Production always asks. |
 
 At any moment you can ask "where are we?" or open the [board](#the-board). If the session is closed or the context is compacted, the team resumes from the saved state.
@@ -194,6 +194,7 @@ Ask to see the board, or run `/develop:board`. It opens `.develop/board/index.ht
 | `reviewer` | correctness, architecture, scope, tests, dependencies |
 | `security` | audits the design, the pipeline, every cycle and every release |
 | `qa` | proves every criterion in the running product; approves or sends back |
+| `git` | branches and worktrees, commits in one format with who did what, pull requests with their evidence, release tags |
 | `deploy` | proves the delivery path, confirms each publication, releases to production |
 
 Roles ask for a model **tier** — strong, standard or light — which you can map to the models of whatever tool you use.
@@ -280,6 +281,8 @@ Optional shortcuts; everything above works by conversation.
 **The session ended in the middle.** Open the agent again in the same folder and say "continue". The state is in `.develop/state.md`.
 
 **A gate keeps failing.** Ask "why is SP-00N blocked?". After the configured number of rejections the team stops and shows the findings that persist and the options.
+
+**What do the commits look like?** `feat(import): read CSV statements`, followed by the spec, the change record, the tasks, the agents that did the work and the cycle that verified it. You are the git author. Prefer pull requests? Set `git.pull_requests: true` and each spec gets its branch and a pull request with its evidence. If your repository already has a convention, the team follows it.
 
 **Can a developer edit the reports to make a gate pass?** Locally, yes — files can always be edited. The ledger makes it detectable, and the pipeline audit on a protected branch makes it fail. See [docs/workflow.md](docs/workflow.md#integrity-of-the-evidence).
 

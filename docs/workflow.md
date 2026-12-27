@@ -52,7 +52,7 @@ The phase is closed only when a commit on the delivery branch reaches the first 
 ## A cycle
 
 ```
-plan → implement → verify → review → security → QA → gate → commit → publish → smoke → accepted
+plan → implement → verify → review → security → QA → gate → commit / PR → publish → smoke → accepted
           ▲                                             │
           └────────────── findings sent back ───────────┘
 ```
@@ -79,6 +79,19 @@ plan → implement → verify → review → security → QA → gate → commit
 | ambiguous, contradictory or missing requirement | `po` |
 
 The next cycle opens with only the open findings. On reaching `cycle.max_qa_cycles` for the same story the team stops and asks for a decision.
+
+## Version control
+
+`git` is the only agent that commits, pushes, opens pull requests, merges and tags. Two modes, set by `git.pull_requests`:
+
+| | Direct (default) | Pull request |
+|---|---|---|
+| Work happens on | the base branch | `feature/SP-003-import-csv`, one per spec |
+| After the gate | commits are pushed and publish themselves | a pull request opens with its trace and evidence |
+| Who merges | — | you, or the team with `merge_by: team`; the team never approves its own pull request |
+| Suits | one person | a team, a protected branch |
+
+A commit is `type(scope): summary` plus lines naming the spec, change record, tasks, agents and verifying cycle. `scripts/check-commit.sh <base>..HEAD` checks the format and can run in CI; `scripts/audit.sh` checks that each accepted spec's commits name it. A convention the repository already has takes precedence.
 
 ## Approval and autonomy
 

@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Added
+- `git` agent, the only one that commits, pushes, opens pull requests, merges and tags: branch and worktree per spec, one commit format with its trace and the agents that did the work, a pull request template with the evidence.
+- `scripts/check-commit.sh` for commit messages and branch names; the audit checks that commits name their spec or change record.
+- Git settings: who merges, base branch, commit format.
+
 ### Changed
 - README rewritten: premises, step-by-step install and first run, day-to-day use, preferences, board, organizations, questions and problems.
 ### Changed

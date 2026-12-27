@@ -50,7 +50,7 @@ Record every approval or rejection with `board.sh approve` at the moment the use
 
 1. If `infra.provider` or the first environment is not defined, ask the user where the product will be published — a local environment counts. Never choose a provider.
 2. Delegate the foundation to `develop:infra`: walking skeleton, reproducible build, local environment, pipeline, environments, and the `verify` commands in `config.yml`.
-3. Ask before the first commit and the first push (`git.commit`, `git.push`); record the answer in `state.md`.
+3. Ask before the first commit and the first push (`git.commit`, `git.push`); if `git.pull_requests` was never set, ask that too: a pull request per spec, or commits straight to the base branch. Record the answers in `state.md`. From here on only `develop:git` commits, pushes, opens pull requests and tags.
 4. Delegate to `develop:deploy` to prove the path: the skeleton is published to the first environment through the configured route, health is checked, and the way back is exercised.
 5. Delegate the **foundation** audit to `develop:security`.
 6. Hand the user the "Only the user can do" list (accounts, secrets, domains) with the steps, and wait for what blocks the path.
@@ -62,13 +62,13 @@ Record every approval or rejection with `board.sh approve` at the moment the use
 Take the next spec whose dependencies are all accepted. For each:
 
 1. **Plan.** Open the change record `changes/C-NNN-title.md` for the spec (see "Memory and traceability" in the protocol). Present the spec, its tasks and owners. Approval `spec`: wait — unless `state.md` holds an autonomy grant that covers it. If the user says something like "run SP-003 to SP-007 without stopping", record that grant; it expires when the range ends.
-2. **Implement.** Delegate each task to its owner, with the spec as the brief. Interface work starts with `develop:dev-ux` (references and direction first). Tasks run in sequence by default; independent tasks of the spec may run in parallel in one message. Specs of the same wave may run in parallel only if the user asked for it, in separate worktrees when `cycle.worktrees` is true.
+2. **Implement.** With `git.pull_requests` or `cycle.worktrees`, have `develop:git` create the branch or worktree first. Delegate each task to its owner, with the spec as the brief. Interface work starts with `develop:dev-ux` (references and direction first). Tasks run in sequence by default; independent tasks of the spec may run in parallel in one message. Specs of the same wave may run in parallel only if the user asked for it, in separate worktrees when `cycle.worktrees` is true.
 3. **Verify.** Run the commands under `verify` in `config.yml` yourself and write `.develop/cycles/NN/verify.md` from the template. Any failure goes back to the dev; do not spend review on work that does not build.
 4. **Review.** Delegate to `develop:reviewer`.
 5. **Security.** Delegate the **cycle** audit to `develop:security`.
 6. **QA.** Delegate to `develop:qa`, which exercises the running product against the spec.
 7. **Gate.** Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-cycle.sh" NN`, and when it passes seal the evidence with `sh "${CLAUDE_PLUGIN_ROOT}/scripts/ledger.sh" seal NN`. It passes only when `verify.md`, `review.md`, `security.md` and `qa.md` all end in an approving verdict. If it fails, route each open finding to its destination (`dev-*`, `infra`, `architect` or `po`) and repeat from step 2 as the next cycle with only those findings.
-8. **Publish.** Commit and push according to the recorded git permissions. With `deploy.continuous`, that commit publishes itself; delegate to `develop:deploy` to confirm the publication and to `develop:qa` to smoke-test the environment. A failed publication reopens the spec.
+8. **Commit and publish.** Delegate to `develop:git`: commits in the project's format, pushed per the recorded permissions, and a pull request when `git.pull_requests` is true. A pull request waits for its checks and for whoever `git.merge_by` names; meanwhile go on only with specs that do not depend on this one. Once the change is on the delivery branch, `deploy.continuous` publishes it; delegate to `develop:deploy` to confirm the publication and to `develop:qa` to smoke-test the environment. A failed publication reopens the spec.
 9. **Accept.** Mark the spec as accepted — and its story, when all of the story's specs are accepted. Close the change record with the trace (tasks, commits, reports, publication), append a line to `history.md`, write any lesson to `lessons.md`, refresh the graph index if there is one, update `state.md` and the board, and report to the user in a few lines: what is live and where, plus the "Not verified", "Skipped or deviated" and "Only the user can do" lists.
 
 If the same spec reaches `cycle.max_qa_cycles` rejections, stop and present the findings that persist and the options. Do not keep trying.
