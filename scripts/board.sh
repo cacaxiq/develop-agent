@@ -71,7 +71,7 @@ case "$cmd" in
     [ $# -ge 2 ] || { echo "usage: board.sh approve <what> <approved|rejected> [note]" >&2; exit 1; }
     what=$1; dec=$2; shift 2
     case "$dec" in approved|rejected) ;; *) echo "decision must be approved or rejected" >&2; exit 1 ;; esac
-    who=$(git config user.name 2>/dev/null); [ -n "$who" ] || who=${USER:-unknown}
+    who=${DEVELOP_APPROVER:-project owner}   # the person, never the agent or the machine account
     printf '%s|%s|%s|%s|%s\n' "$(now)" "$what" "$dec" "$(clean "$who")" "$(clean "$@")" >> "$D/approvals.log"
     printf '%s|%s|%s|%s|%s\n' "$(now)" "user" "team" "$what" "$what $dec by $(clean "$who")" >> "$D/activity.log"
     ;;

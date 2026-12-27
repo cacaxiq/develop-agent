@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-27
+
+### Changed
+- Preferences form rebuilt from a schema: every stack layer has an "I build this" checkbox (`none` when unticked) and a list of market options with "Decide per project" and "Other…"; the same lists for tools and infrastructure; security, memory, research, design, languages, git, budget and model tiers are now in the form. It can open an existing `preferences.yml`, reset, copy and download.
+- A stack layer set to `none` is never part of the design.
+
+### Fixed
+- Approvals recorded the machine's git user as the approver. They now record the project owner, or `DEVELOP_APPROVER` when set.
+
 ## [0.4.0] - 2026-12-26
 
 ### Added

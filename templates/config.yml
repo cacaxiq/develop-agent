@@ -3,6 +3,7 @@
 # Precedence: this file > your ~/.develop/preferences.yml > the architect's decision.
 # An empty field falls back to your preferences; if it is empty there too,
 # the architect decides per project and records an ADR.
+# `none` for a stack layer means this product does not have that layer.
 
 project:
   name:

@@ -3,6 +3,7 @@
 #
 # Precedence: the project's .develop/config.yml > this file > the architect's decision.
 # Leave a field empty to let the architect decide per project.
+# Write `none` for a layer you never build (for example `mobile: none`).
 # Create or edit it with /develop:setup, by hand, or with the form in the board.
 
 stack:

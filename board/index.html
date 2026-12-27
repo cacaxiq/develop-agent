@@ -157,6 +157,29 @@
     font-size: 13px; overflow: auto; margin: 0; }
   .btn { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 18px; border-radius: 8px; border: 0;
     background: var(--primary); color: var(--on-primary); cursor: pointer; justify-self: start; }
+  .prefs-layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); align-items: start; }
+  @media (max-width: 900px) { .prefs-layout { grid-template-columns: 1fr; } }
+  .yaml-side { position: sticky; top: 16px; display: grid; gap: 12px; }
+  .yaml-side pre { max-height: 70vh; }
+  .prefs-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 12px 0 20px; }
+  .yaml-side .prefs-bar { margin: 0; }
+  fieldset.group { display: block; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  fieldset.group legend { padding: 0 6px; margin: 0; }
+  .ghint { margin: 0 0 12px; }
+  .fields { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .field { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .field.is-check { align-content: center; }
+  .fhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
+  .field label { font-size: 14px; font-weight: 600; display: block; }
+  .field label.check { display: flex; font-weight: 400; }
+  label.check.small { font-size: 13px; min-height: 24px; color: var(--muted); }
+  label.check.small input { width: 16px; height: 16px; }
+  select { font: inherit; padding: 10px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); width: 100%; }
+  select:disabled { opacity: .5; }
+  .btn.ghost { background: var(--bg); color: var(--text); border: 1px solid var(--border); display: inline-flex; align-items: center; cursor: pointer; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  label.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -199,64 +222,27 @@
 <main id="view-prefs" role="tabpanel" aria-labelledby="tab-prefs" hidden>
   <section class="card">
     <h2>Your preferences</h2>
-    <p class="hint">Set what you always work with. Leave a field empty and the architect decides per project.
-      Download the file and save it as <code>~/.develop/preferences.yml</code>. Any technology is accepted; the suggestions are only examples.</p>
-    <form id="prefs">
-      <fieldset><legend>Stack</legend>
-        <label>Back end <input type="text" name="stack.backend" list="l-backend"></label>
-        <label>Front end <input type="text" name="stack.frontend" list="l-frontend"></label>
-        <label>Database <input type="text" name="stack.database" list="l-database"></label>
-        <label>Mobile <input type="text" name="stack.mobile" list="l-mobile"></label>
-        <label>Desktop <input type="text" name="stack.desktop" list="l-desktop"></label>
-      </fieldset>
-      <fieldset><legend>Tools</legend>
-        <label>Unit tests <input type="text" name="tools.unit_tests" list="l-unit"></label>
-        <label>UI tests <input type="text" name="tools.ui_tests" list="l-ui"></label>
-        <label>CI <input type="text" name="tools.ci" list="l-ci"></label>
-        <label>Package manager <input type="text" name="tools.package_manager" list="l-pm"></label>
-      </fieldset>
-      <fieldset><legend>Infrastructure</legend>
-        <label>Hosting provider <input type="text" name="infra.provider" list="l-provider"></label>
-        <label>Infrastructure as code <input type="text" name="infra.iac" list="l-iac"></label>
-      </fieldset>
-      <fieldset><legend>Principles to enforce</legend>
-        <label class="check"><input type="checkbox" name="principles.clean_architecture" checked> Clean architecture</label>
-        <label class="check"><input type="checkbox" name="principles.ddd" checked> Domain-driven design</label>
-        <label class="check"><input type="checkbox" name="principles.tdd" checked> Test-driven development</label>
-        <label class="check"><input type="checkbox" name="principles.solid" checked> SOLID</label>
-      </fieldset>
-      <fieldset><legend>Other</legend>
-        <label>Design skill <input type="text" name="design.skill" list="l-design"></label>
-        <label>Security audit skill <input type="text" name="security.skill" value="security-review"></label>
-        <label>Graph index tool <input type="text" name="memory.graph" value="graphify" list="l-graph"></label>
-      </fieldset>
-      <fieldset><legend>Languages</legend>
-        <label>Conversation <input type="text" name="languages.conversation" placeholder="the language you write in"></label>
-        <label>Documents <input type="text" name="languages.artifacts" value="en"></label>
-        <label>Code and commits <input type="text" name="languages.code" value="en"></label>
-      </fieldset>
-      <label>Notes for the team
-        <textarea name="notes" rows="4" placeholder="Always use vertical slices in the back end."></textarea>
-      </label>
-      <div>
+    <p class="hint">Choose what you always work with and the team will follow it in every project. Anything left on
+      “Decide per project” is chosen by the architect, with the reason written down. Untick a layer you never build.
+      The file updates as you go: download it and save it as <code>~/.develop/preferences.yml</code>.</p>
+    <div class="prefs-bar">
+      <label class="btn ghost" for="open-yaml">Open an existing preferences.yml</label>
+      <input type="file" id="open-yaml" accept=".yml,.yaml,text/yaml,text/plain" class="visually-hidden">
+      <button class="btn ghost" type="button" id="reset">Reset</button>
+      <span class="hint" id="open-msg" role="status"></span>
+    </div>
+    <div class="prefs-layout">
+      <form id="prefs" novalidate></form>
+      <aside class="yaml-side" aria-label="Generated file">
         <h2>preferences.yml</h2>
-        <pre id="yaml" aria-live="polite"></pre>
-      </div>
-      <button class="btn" type="button" id="download">Download preferences.yml</button>
-    </form>
-    <datalist id="l-backend"><option value="dotnet"><option value="node"><option value="rust"><option value="go"><option value="java"><option value="python"></datalist>
-    <datalist id="l-frontend"><option value="react"><option value="vue"><option value="svelte"><option value="angular"></datalist>
-    <datalist id="l-database"><option value="postgres"><option value="mysql"><option value="sqlite"><option value="mongodb"></datalist>
-    <datalist id="l-mobile"><option value="maui"><option value="react-native"><option value="flutter"><option value="swift"><option value="kotlin"></datalist>
-    <datalist id="l-desktop"><option value="tauri"><option value="electron"><option value="maui"><option value="wpf"></datalist>
-    <datalist id="l-unit"><option value="xunit"><option value="vitest"><option value="jest"><option value="pytest"></datalist>
-    <datalist id="l-ui"><option value="playwright"><option value="cypress"></datalist>
-    <datalist id="l-ci"><option value="github-actions"><option value="gitlab-ci"></datalist>
-    <datalist id="l-pm"><option value="pnpm"><option value="npm"><option value="yarn"></datalist>
-    <datalist id="l-provider"><option value="coolify"><option value="aws"><option value="cloudflare"><option value="vps"></datalist>
-    <datalist id="l-iac"><option value="docker-compose"><option value="terraform"></datalist>
-    <datalist id="l-graph"><option value="graphify"><option value="none"></datalist>
-    <datalist id="l-design"><option value="impeccable"><option value="ui-ux-pro-max"></datalist>
+        <pre id="yaml" tabindex="0"></pre>
+        <div class="prefs-bar">
+          <button class="btn" type="button" id="download">Download preferences.yml</button>
+          <button class="btn ghost" type="button" id="copy">Copy</button>
+          <span class="hint" id="copy-msg" role="status"></span>
+        </div>
+      </aside>
+    </div>
   </section>
 </main>
 
@@ -684,34 +670,181 @@
     });
   });
 
-  // Preferences form → YAML
-  var form = document.getElementById('prefs');
-  function q(v) { return /^[A-Za-z0-9._\/-]*$/.test(v) ? v : JSON.stringify(v); }
-  function yaml() {
-    var out = [], groups = {}, order = [];
-    Array.prototype.forEach.call(form.elements, function (f) {
-      if (!f.name || f.name === 'notes') return;
-      var p = f.name.split('.'), v = f.type === 'checkbox' ? String(f.checked) : q(f.value.trim());
-      if (p.length === 1) { order.push(p[0]); groups[p[0]] = v; return; }
-      if (!groups[p[0]]) { groups[p[0]] = []; order.push(p[0]); }
-      groups[p[0]].push('  ' + p[1] + ':' + (v ? ' ' + v : ''));
+  // Preferences form → YAML. The form is built from this schema, so a new option is one line here.
+  var UNSET = '', OTHER = '__other__';
+  var SCHEMA = [
+    { title: 'Stack', hint: 'Untick a layer and the team never builds it.', section: 'stack', fields: [
+      { key: 'backend', label: 'Back end', include: true, options: [['dotnet', '.NET (C#)'], ['node', 'Node.js (TypeScript)'], ['python', 'Python'], ['java', 'Java (Spring)'], ['kotlin', 'Kotlin'], ['go', 'Go'], ['rust', 'Rust'], ['php', 'PHP (Laravel)'], ['ruby', 'Ruby (Rails)'], ['elixir', 'Elixir (Phoenix)']] },
+      { key: 'frontend', label: 'Front end', include: true, options: [['react', 'React'], ['nextjs', 'Next.js'], ['vue', 'Vue'], ['nuxt', 'Nuxt'], ['angular', 'Angular'], ['svelte', 'Svelte / SvelteKit'], ['solid', 'Solid'], ['blazor', 'Blazor'], ['server-rendered', 'Server-rendered pages (htmx)']] },
+      { key: 'database', label: 'Database', include: true, options: [['postgres', 'PostgreSQL'], ['mysql', 'MySQL'], ['mariadb', 'MariaDB'], ['sqlserver', 'SQL Server'], ['oracle', 'Oracle'], ['sqlite', 'SQLite'], ['mongodb', 'MongoDB'], ['dynamodb', 'DynamoDB'], ['firestore', 'Firestore']] },
+      { key: 'mobile', label: 'Mobile', include: true, options: [['react-native', 'React Native (Expo)'], ['flutter', 'Flutter'], ['maui', '.NET MAUI'], ['swift', 'Swift (iOS native)'], ['kotlin', 'Kotlin (Android native)'], ['kotlin-multiplatform', 'Kotlin Multiplatform'], ['ionic', 'Ionic / Capacitor']] },
+      { key: 'desktop', label: 'Desktop', include: true, options: [['tauri', 'Tauri'], ['electron', 'Electron'], ['maui', '.NET MAUI'], ['wpf', 'WPF'], ['winui', 'WinUI'], ['qt', 'Qt'], ['flutter', 'Flutter']] }
+    ] },
+    { title: 'Tools', section: 'tools', fields: [
+      { key: 'unit_tests', label: 'Unit tests', options: [['xunit', 'xUnit'], ['nunit', 'NUnit'], ['junit', 'JUnit'], ['vitest', 'Vitest'], ['jest', 'Jest'], ['pytest', 'pytest'], ['go-test', 'go test'], ['cargo-test', 'cargo test'], ['rspec', 'RSpec'], ['phpunit', 'PHPUnit']] },
+      { key: 'ui_tests', label: 'UI tests', options: [['playwright', 'Playwright'], ['cypress', 'Cypress'], ['selenium', 'Selenium'], ['webdriverio', 'WebdriverIO'], ['appium', 'Appium (mobile)'], ['maestro', 'Maestro (mobile)']] },
+      { key: 'ci', label: 'CI / pipeline', options: [['github-actions', 'GitHub Actions'], ['gitlab-ci', 'GitLab CI'], ['azure-pipelines', 'Azure Pipelines'], ['jenkins', 'Jenkins'], ['circleci', 'CircleCI'], ['bitbucket-pipelines', 'Bitbucket Pipelines'], ['local-script', 'Local script']] },
+      { key: 'package_manager', label: 'Package manager', options: [['npm', 'npm'], ['pnpm', 'pnpm'], ['yarn', 'Yarn'], ['bun', 'Bun'], ['nuget', 'NuGet'], ['uv', 'uv'], ['pip', 'pip'], ['poetry', 'Poetry'], ['cargo', 'Cargo'], ['maven', 'Maven'], ['gradle', 'Gradle']] }
+    ] },
+    { title: 'Infrastructure', section: 'infra', fields: [
+      { key: 'provider', label: 'Where it is published', options: [['local', 'This computer only'], ['vps', 'My own server (VPS)'], ['coolify', 'Coolify'], ['aws', 'AWS'], ['azure', 'Azure'], ['gcp', 'Google Cloud'], ['cloudflare', 'Cloudflare'], ['vercel', 'Vercel'], ['netlify', 'Netlify'], ['render', 'Render'], ['fly', 'Fly.io'], ['railway', 'Railway'], ['digitalocean', 'DigitalOcean'], ['kubernetes', 'Kubernetes']] },
+      { key: 'iac', label: 'Infrastructure as code', options: [['docker-compose', 'Docker Compose'], ['dockerfile', 'Dockerfile only'], ['terraform', 'Terraform'], ['opentofu', 'OpenTofu'], ['pulumi', 'Pulumi'], ['bicep', 'Bicep'], ['cloudformation', 'CloudFormation'], ['ansible', 'Ansible'], ['helm', 'Helm']] }
+    ] },
+    { title: 'Principles to enforce', hint: 'The architect and the reviewer hold the work to the ones you tick.', section: 'principles', fields: [
+      { key: 'clean_architecture', label: 'Clean architecture', type: 'check', value: true },
+      { key: 'ddd', label: 'Domain-driven design', type: 'check', value: true },
+      { key: 'tdd', label: 'Test-driven development', type: 'check', value: true },
+      { key: 'solid', label: 'SOLID', type: 'check', value: true }
+    ] },
+    { title: 'Security', section: 'security', fields: [
+      { key: 'skill', label: 'Audit skill', value: 'security-review', noUnset: true, options: [['security-review', 'security-review (Claude Code built-in)']] },
+      { key: 'block_on', label: 'A cycle is rejected at', value: 'high', noUnset: true, noOther: true, options: [['critical', 'Critical only'], ['high', 'High or worse'], ['medium', 'Medium or worse'], ['low', 'Any finding']] }
+    ] },
+    { title: 'Memory, research and design', fields: [
+      { section: 'memory', key: 'graph', label: 'Graph index', value: 'graphify', noUnset: true, options: [['graphify', 'Graphify'], ['none', 'None — Markdown records only']] },
+      { section: 'research', key: 'tool', label: 'Market research', options: [['none', "Claude's own web research"], ['similarweb', 'Similarweb'], ['ahrefs', 'Ahrefs'], ['semrush', 'Semrush']], unsetLabel: 'Ask me each project' },
+      { section: 'design', key: 'skill', label: 'Design skill', options: [['impeccable', 'Impeccable'], ['ui-ux-pro-max', 'UI UX Pro Max']], unsetLabel: 'Built-in design baseline' }
+    ] },
+    { title: 'Languages', section: 'languages', fields: [
+      { key: 'conversation', label: 'The team talks to me in', options: [['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano']], unsetLabel: 'The language I write in' },
+      { key: 'artifacts', label: 'Documents are written in', value: 'en', noUnset: true, options: [['en', 'English'], ['pt-BR', 'Português (Brasil)'], ['pt-PT', 'Português (Portugal)'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch']] },
+      { key: 'code', label: 'Code and commits are in', value: 'en', noUnset: true, options: [['en', 'English'], ['pt-BR', 'Português (Brasil)'], ['es', 'Español']] }
+    ] },
+    { title: 'Git', section: 'git', fields: [
+      { key: 'commit', label: 'Commits', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I commit myself']] },
+      { key: 'push', label: 'Pushes', value: 'ask_first', noUnset: true, noOther: true, options: [['ask_first', 'Ask me the first time'], ['always', 'Always allowed'], ['never', 'Never — I push myself']] },
+      { key: 'pull_requests', label: 'One pull request per spec', type: 'check', value: false }
+    ] },
+    { title: 'Budget', hint: 'Token limits for agent runs. Empty means no limit.', section: 'budget', fields: [
+      { key: 'tokens_total', label: 'Per project', type: 'number', placeholder: 'e.g. 5000000' },
+      { key: 'tokens_per_spec', label: 'Per spec', type: 'number', placeholder: 'e.g. 400000' },
+      { key: 'warn_at', label: 'Warn me at (%)', type: 'number', value: '80' },
+      { key: 'on_limit', label: 'At the limit', value: 'ask', noUnset: true, noOther: true, options: [['ask', 'Stop and ask me'], ['stop', 'Stop the run']] }
+    ] },
+    { title: 'Models', hint: 'Roles ask for a tier. Name the model of your tool for each, or leave empty to use the one you are running.', section: 'models', sub: 'tiers', fields: [
+      { key: 'strong', label: 'Strong — PO, architect, reviewer, security', type: 'text', placeholder: 'e.g. claude-opus, deepseek-reasoner' },
+      { key: 'standard', label: 'Standard — devs, QA, infra, deploy', type: 'text', placeholder: 'e.g. claude-sonnet, deepseek-chat' },
+      { key: 'light', label: 'Light — mechanical work', type: 'text', placeholder: 'e.g. a local model' }
+    ] }
+  ];
+  var form = document.getElementById('prefs'), FIELDS = [];
+  function dom(tag, attrs, text) { var n = document.createElement(tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
+
+  SCHEMA.forEach(function (group, gi) {
+    var fs = dom('fieldset', { class: 'group' });
+    fs.appendChild(dom('legend', {}, group.title));
+    if (group.hint) fs.appendChild(dom('p', { class: 'hint ghint' }, group.hint));
+    var grid = fs.appendChild(dom('div', { class: 'fields' }));
+    group.fields.forEach(function (f, fi) {
+      f.section = f.section || group.section; f.sub = group.sub; f.id = 'pf-' + gi + '-' + fi;
+      var row = grid.appendChild(dom('div', { class: 'field' + (f.type === 'check' ? ' is-check' : '') }));
+      if (f.type === 'check') {
+        var lab = row.appendChild(dom('label', { class: 'check', for: f.id }));
+        f.input = lab.appendChild(dom('input', { type: 'checkbox', id: f.id })); f.input.checked = !!f.value;
+        lab.appendChild(document.createTextNode(' ' + f.label));
+      } else if (f.options) {
+        var head = row.appendChild(dom('div', { class: 'fhead' }));
+        head.appendChild(dom('label', { for: f.id }, f.label));
+        if (f.include) {
+          var inc = head.appendChild(dom('label', { class: 'check small', for: f.id + '-inc' }));
+          f.inc = inc.appendChild(dom('input', { type: 'checkbox', id: f.id + '-inc' })); f.inc.checked = true;
+          inc.appendChild(document.createTextNode(' I build this'));
+        }
+        f.input = row.appendChild(dom('select', { id: f.id }));
+        if (!f.noUnset) f.input.appendChild(dom('option', { value: UNSET }, f.unsetLabel || 'Decide per project'));
+        f.options.forEach(function (o) { f.input.appendChild(dom('option', { value: o[0] }, o[1])); });
+        if (!f.noOther) f.input.appendChild(dom('option', { value: OTHER }, 'Other…'));
+        f.input.value = f.value != null ? f.value : UNSET;
+        f.other = row.appendChild(dom('input', { type: 'text', id: f.id + '-other', placeholder: 'Type the name', 'aria-label': f.label + ': other', hidden: '' }));
+      } else {
+        row.appendChild(dom('label', { for: f.id }, f.label));
+        f.input = row.appendChild(dom('input', { type: 'text', id: f.id, placeholder: f.placeholder || '' }));
+        if (f.type === 'number') f.input.setAttribute('inputmode', 'numeric');
+        f.input.value = f.value || '';
+      }
+      FIELDS.push(f);
     });
-    order.forEach(function (g) {
-      if (typeof groups[g] === 'string') out.push(g + ':' + (groups[g] ? ' ' + groups[g] : ''));
-      else out.push(g + ':', groups[g].join('\n'));
-      out.push('');
-    });
-    var notes = form.elements.notes.value.replace(/\s+$/, '');
-    out.push(notes ? 'notes: |\n' + notes.split('\n').map(function (l) { return '  ' + l; }).join('\n') : 'notes:');
-    return '# Develop Agent preferences — save as ~/.develop/preferences.yml\n\n' + out.join('\n') + '\n';
+    form.appendChild(fs);
+  });
+  var notesWrap = form.appendChild(dom('fieldset', { class: 'group' }));
+  notesWrap.appendChild(dom('legend', {}, 'Notes for the team'));
+  notesWrap.appendChild(dom('p', { class: 'hint ghint' }, 'Standing instructions in your own words. Every agent reads them as coming from you.'));
+  var notes = notesWrap.appendChild(dom('textarea', { id: 'pf-notes', rows: 4, 'aria-label': 'Notes for the team', placeholder: 'Never add a dependency without asking me.' }));
+
+  function valueOf(f) {
+    if (f.type === 'check') return String(f.input.checked);
+    if (f.inc && !f.inc.checked) return 'none';
+    if (f.options) return f.input.value === OTHER ? f.other.value.trim() : f.input.value;
+    var v = f.input.value.trim();
+    return f.type === 'number' ? v.replace(/[^0-9]/g, '') : v;
   }
-  function show() { document.getElementById('yaml').textContent = yaml(); }
-  form.addEventListener('input', show); show();
+  function q(v) { return /^[A-Za-z0-9._\/-]*$/.test(v) ? v : JSON.stringify(v); }
+  function sync() {
+    FIELDS.forEach(function (f) {
+      if (!f.options) return;
+      var off = f.inc && !f.inc.checked;
+      f.input.disabled = !!off; f.other.hidden = off || f.input.value !== OTHER;
+    });
+  }
+  function yaml() {
+    var out = ['# Develop Agent preferences — save as ~/.develop/preferences.yml', ''], sec = null, sub = null;
+    FIELDS.forEach(function (f) {
+      if (f.section !== sec) { if (sec !== null) out.push(''); out.push(f.section + ':'); sec = f.section; sub = null; }
+      if (f.sub && f.sub !== sub) { out.push('  ' + f.sub + ':'); sub = f.sub; }
+      var v = valueOf(f);
+      out.push((f.sub ? '    ' : '  ') + f.key + ':' + (v !== '' ? ' ' + q(v) : ''));
+    });
+    var n = notes.value.replace(/\s+$/, '');
+    out.push('', n ? 'notes: |\n' + n.split('\n').map(function (l) { return '  ' + l; }).join('\n') : 'notes:');
+    return out.join('\n') + '\n';
+  }
+  function show() { sync(); document.getElementById('yaml').textContent = yaml(); }
+  form.addEventListener('input', show); form.addEventListener('change', show);
+
+  // Open an existing file: read "section:" / "  key: value" (and one nested level) back into the form.
+  function setField(f, v) {
+    if (f.type === 'check') { f.input.checked = v === 'true'; return; }
+    if (!f.options) { f.input.value = v; return; }
+    if (f.inc) f.inc.checked = v !== 'none';
+    if (v === 'none' && f.inc) { f.input.value = UNSET; return; }
+    var known = Array.prototype.some.call(f.input.options, function (o) { return o.value === v; });
+    if (known) f.input.value = v; else if (v && !f.noOther) { f.input.value = OTHER; f.other.value = v; } else if (!f.noUnset) f.input.value = UNSET;
+  }
+  function loadYaml(text) {
+    var sec = '', sub = '', inNotes = false, noteLines = [], hits = 0;
+    text.split(/\r?\n/).forEach(function (line) {
+      if (inNotes) { if (/^\S/.test(line) && line.trim()) inNotes = false; else { noteLines.push(line.replace(/^ {2}/, '')); return; } }
+      if (/^notes:/.test(line)) { inNotes = /\|/.test(line); return; }
+      var m = /^(\s*)([A-Za-z_]+):\s*(.*?)\s*(#.*)?$/.exec(line); if (!m) return;
+      var ind = m[1].length, key = m[2], val = m[3].replace(/^["']|["']$/g, '');
+      if (ind === 0) { sec = key; sub = ''; return; }
+      if (ind === 2 && val === '' && FIELDS.some(function (f) { return f.section === sec && f.sub === key; })) { sub = key; return; }
+      if (ind === 2) sub = '';
+      FIELDS.forEach(function (f) { if (f.section === sec && f.key === key && (f.sub || '') === sub) { setField(f, val); hits++; } });
+    });
+    notes.value = noteLines.filter(function (l) { return !/^\s*#/.test(l); }).join('\n').trim();
+    show(); return hits;
+  }
+  document.getElementById('open-yaml').addEventListener('change', function (e) {
+    var file = e.target.files[0]; if (!file) return;
+    var r = new FileReader();
+    r.onload = function () { var n = loadYaml(String(r.result)); document.getElementById('open-msg').textContent = n ? 'Loaded ' + n + ' settings from ' + file.name + '.' : 'No settings recognized in ' + file.name + '.'; };
+    r.readAsText(file); e.target.value = '';
+  });
+  var DEFAULT_YAML = null;
+  document.getElementById('reset').addEventListener('click', function () { loadYaml(DEFAULT_YAML); document.getElementById('open-msg').textContent = 'Back to the defaults.'; });
   document.getElementById('download').addEventListener('click', function () {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([yaml()], { type: 'text/yaml' }));
     a.download = 'preferences.yml'; a.click(); URL.revokeObjectURL(a.href);
   });
+  document.getElementById('copy').addEventListener('click', function () {
+    var msg = document.getElementById('copy-msg');
+    (navigator.clipboard ? navigator.clipboard.writeText(yaml()) : Promise.reject()).then(
+      function () { msg.textContent = 'Copied.'; }, function () { msg.textContent = 'Select the text and copy it.'; });
+  });
+  show(); DEFAULT_YAML = yaml();
+  window.__developLoadYaml = loadYaml;
 })();
 </script>
 </body>

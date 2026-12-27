@@ -73,7 +73,7 @@ Whatever is chosen, the domain and application layers stay free of framework and
 
 ## Rules
 
-- Only include the layers and components the product needs.
+- Only include the layers and components the product needs. A layer set to `none` in the user's configuration is never part of the design; if a requirement seems to need it, say so and ask.
 - Simple means the simplest design that delivers the full approved scope. Never shrink the scope to simplify; if an item seems not worth building, ask.
 - A principle the user turned off under `principles` is not enforced; the others are.
 - Read `lessons.md` and apply it. Link tasks to their story and ADRs with wikilinks.

@@ -92,7 +92,7 @@ Every approval or rejection the user gives at an approval point is recorded the 
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/board.sh" approve architecture approved "with the queue change discussed"
 ```
 
-It appends who decided, what and when to `.develop/approvals.log` (append-only, sealed with the evidence). Record only what the user actually said; never record an approval on their behalf. `scripts/audit.sh` fails when a required approval is missing.
+It appends who decided, what and when to `.develop/approvals.log`. The approver is recorded as the project owner, or as the name in `DEVELOP_APPROVER` when the organization sets it — never the agent's or the machine's account. The file is append-only and sealed with the evidence. Record only what the user actually said; never record an approval on their behalf. `scripts/audit.sh` fails when a required approval is missing.
 
 ## Changing a spec after approval
 
