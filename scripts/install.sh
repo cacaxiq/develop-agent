@@ -23,6 +23,7 @@ T="$proj/.develop/team"
 
 rm -rf "$T"; mkdir -p "$T"
 for d in agents skills commands templates scripts board; do cp -R "$src/$d" "$T/$d"; done
+rm -rf "$T/board/src" "$T/board/sample"   # sources and sample data are for working on the board itself
 cp "$src/.claude-plugin/plugin.json" "$T/version.json"
 
 # Build one sed program that turns plugin references into paths.

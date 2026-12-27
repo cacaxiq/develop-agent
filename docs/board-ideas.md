@@ -1,6 +1,6 @@
 # Board ideas
 
-Parked on purpose: the redesign of the mine is its own piece of work. Read this before starting it.
+**Done on 2026-12-27.** The mine was redesigned as a 3D scene with Three.js; its source and limits are in [board/src](../board/src/README.md). The direction below is kept as the brief it answered.
 
 ## Direction from the owner
 
@@ -22,8 +22,8 @@ Everyone keeps the **same helmet**, so they read as one crew. Clothes, posture a
 | `qa` (Check) | head of quality |
 | `deploy` | the truck driver outside, who loads the gems and delivers them |
 
-## To decide when the work starts
+## Decided
 
-- Technique: Three.js for real 3D, Rive or Lottie for lighter animation, or a better SVG. The board must stay one local page that works from a file with no server, which limits external assets.
-- Whether a separate, richer version for presentation makes more sense than one board for both uses.
-- Reduced motion, keyboard use and readable labels must survive the redesign.
+- Three.js for the scene and Motion for transitions, bundled into one page of under 2 MB that opens from a file with no network.
+- One board for both uses, with a `#demo` mode and a short video for presentation.
+- Reduced motion, keyboard use and a 2D version without WebGL were kept.

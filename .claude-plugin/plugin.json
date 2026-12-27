@@ -1,6 +1,6 @@
 {
   "name": "develop",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "A full team of agents (PO, architect, specialist devs, reviewer, security, QA, infra and deploy) that takes an idea to a published product in cycles.",
   "author": {
     "name": "cacaxiq"

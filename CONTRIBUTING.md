@@ -21,7 +21,8 @@ Thanks for helping improve Develop Agent.
 | `skills/<name>/SKILL.md` | one skill | frontmatter: `name` (equal to the folder), `description` saying what it does and when to use it |
 | `templates/` | artifacts copied into a project's `.develop/templates/` | |
 | `hooks/hooks.json`, `scripts/` | hooks and the cycle gate | shell only; must be a no-op outside projects with `.develop/` |
-| `board/index.html` | the visual board | one self-contained file, no external requests |
+| `board/index.html` | the visual board, built | one self-contained file, no external requests; never edited by hand |
+| `board/src/` | the source of the board | edit here, then `npm ci && npm run build`; see its README |
 | `board/sample/state.js` | invented data for working on the board | copy it beside `index.html` and open the page |
 
 Refer to agents and skills by their namespaced names (`develop:po`, `develop:protocol`). Do not declare `agents` or `hooks` in `plugin.json`; they are discovered automatically.

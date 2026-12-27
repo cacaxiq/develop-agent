@@ -145,6 +145,21 @@ for name, (fields, _) in agents.items():
     if total > 3500:
         err(f"agents/{name}.md: loads {total} words on every run (limit 3500); move something to an on-demand skill")
 
+# The page is built from board/src: whatever changes there must be rebuilt
+def lines(text):
+    return "\n".join(line.rstrip() for line in text.splitlines())
+
+
+template = (ROOT / "board/src/template.html").read_text(encoding="utf-8")
+css = (ROOT / "board/src/scene.css").read_text(encoding="utf-8")
+built = lines(board)
+for part in re.split(r"/\*(?:bundle|scene-css)\*/", template) + [css]:
+    if lines(part).strip() not in built:
+        err("board/index.html: not rebuilt after a change in board/src (npm ci && npm run build there)")
+        break
+if len(board.encode()) > 5_000_000:
+    err("board/index.html: over 5 MB")
+
 # Hooks
 hooks = json.loads((ROOT / "hooks/hooks.json").read_text())
 if list(hooks) != ["hooks"]:

@@ -8,7 +8,7 @@ You describe what you want in plain language. A product owner, an architect, spe
 
 [Watch the 24-second tour](docs/mine.mp4) · [Run the offline demo](board/src/README.md)
 
-> **Status: v0.4 — early.** The plugin validates, and its scripts, hooks, board and installer are covered by automated tests. The first full run on a real product is in progress; expect rough edges and please report them.
+> **Status: v0.9 — early.** The plugin validates, and its scripts, hooks, board and installer are covered by automated tests. The first full run on a real product is in progress; expect rough edges and please report them.
 
 ---
 
@@ -174,7 +174,7 @@ Precedence: organization `policy.yml` → project `config.yml` → your `prefere
 
 Ask to see the board, or run `/develop:board`. It opens `.develop/board/index.html` — one self-contained page, no server.
 
-- Each agent is a **miner**: digging while it works, holding a gem when its part is done, flagged when blocked.
+- Each agent is a **member of the crew**: the bosses plan outside, the miners dig, the inspectors check, the driver delivers. They move while they work, hold a gem when their part is done and are flagged when blocked.
 - The **tool** in its hand is the skill it is using: a pickaxe for back end, a brush for front end, a shovel for the database, scales for testing. Its details list every skill.
 - The **energy bar** under a miner drains as it spends tokens against your budget; a tired miner slows down.
 - Each accepted spec becomes a **gem** in the vault and fills the **great gem**: the finished product.

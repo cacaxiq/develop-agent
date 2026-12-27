@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-27
+
+### Changed
+- The mine is now a 3D scene: a crew of robots with the same helmet and a different job each, the great gem at the centre, the vault and the delivery truck. Same data, same details, still one offline page, with a 2D version where WebGL is missing. A `#demo` mode plays a whole project in a minute.
+- The board is built from `board/src`; the validator fails when the page was not rebuilt.
+- The installer copies the board without its sources.
+
 ### Added
 - The commit guard also runs the project's own `verify.secret_scan` and blocks the commit when it fails.
 

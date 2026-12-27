@@ -57,6 +57,7 @@ sh "$here/check-commit.sh" HEAD~1..HEAD >/dev/null && fail "commit check missed 
 root=$(cd "$here/.." && pwd); proj=$(mktemp -d)
 sh "$here/install.sh" all "$proj" >/dev/null || fail "install failed"
 [ -f "$proj/.develop/team/skills/dev-backend/SKILL.md" ] || fail "install left the specialties out"
+[ -f "$proj/.develop/team/board/index.html" ] && [ ! -e "$proj/.develop/team/board/src" ] || fail "install must copy the board and not its sources"
 [ -f "$proj/AGENTS.md" ] && [ -f "$proj/.github/copilot-instructions.md" ] && [ -f "$proj/.opencode/agent/develop-qa.md" ] || fail "install did not write the entry points"
 grep -rl 'CLAUDE_PLUGIN_ROOT\|`develop:' "$proj/.develop/team" --include='*.md' >/dev/null && fail "installed team still has plugin references"
 grep -q '^model_tier: strong' "$proj/.develop/team/agents/architect.md" || fail "model tier was not rewritten"
