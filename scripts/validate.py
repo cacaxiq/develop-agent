@@ -128,6 +128,12 @@ for name in specialties:
     if f"`{name}`" not in readme:
         err(f"README.md: specialty {name} is not documented")
 
+role_skills = dict(re.findall(r"(\w+): \[([^\]]*)\]", board[board.index("var ROLE_SKILLS"):board.index("var SKILLS")]))
+for name, (fields, _) in agents.items():
+    want = [s.strip().split(":")[1] for s in fields.get("skills", "").split(",") if s.strip()]
+    if re.findall(r"'([^']+)'", role_skills.get(name, "")) != want:
+        err(f"board/index.html: ROLE_SKILLS of {name} differs from agents/{name}.md")
+
 # Context budget: what every run pays for. Raise a limit only on purpose.
 def words(path):
     return len((ROOT / path).read_text(encoding="utf-8").split())

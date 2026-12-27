@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+### Added
+- Each skill is a tool on the board: a miner holds the tool of the skill it is using, and its details list the skills with what they are for. A hook records the use.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

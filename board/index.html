@@ -76,6 +76,10 @@
   .miner.working .chip { stroke: #f0b95a; stroke-width: 2; }
   .miner.working .st { fill: #ffd76a; }
   .miner.working .pick { animation: swing .7s ease-in-out infinite alternate; }
+  .miner .pick { transform: rotate(20deg); }
+  .miner.working.soft .pick { animation: sway 1.4s ease-in-out infinite alternate; }
+  .miner.working.soft .sparks { animation: none; }
+  @keyframes sway { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
   .miner.working .sparks { animation: spark .7s ease-out infinite alternate; }
   .miner.working .body { animation: bob .7s ease-in-out infinite alternate; }
   .miner.done .held { display: block; }
@@ -109,6 +113,7 @@
   @keyframes nudge { 50% { transform: translateY(-3px); } }
   #great .halo { opacity: 0; }
   #great.ready .halo { opacity: 1; animation: tw 2.6s ease-in-out infinite; }
+  .toolicon { flex: none; width: 38px; height: 38px; display: grid; place-items: center; background: #1b1611; border-radius: 8px; }
   .gem { cursor: pointer; }
   .gem.new { animation: pop .9s cubic-bezier(.2,1.6,.4,1) both; transform-box: fill-box; transform-origin: center; }
   @keyframes pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
@@ -206,7 +211,7 @@
   <section class="card mine">
     <svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
     <div class="mine-foot">
-      <span>Each miner is an agent. A swinging pickaxe means it is working; a gem in hand means its part is done; “!” means it is blocked. The bar under each miner is its energy: it drains as the agent spends tokens against the budget, and a tired miner slows down.</span>
+      <span>Each miner is an agent. The tool in hand is the skill it is using; a moving tool means it is working; a gem in hand means its part is done; “!” means it is blocked. The bar under each miner is its energy: it drains as the agent spends tokens against the budget, and a tired miner slows down.</span>
       <span>Every accepted spec becomes a gem in the vault and fills the great gem, which is the finished product. Select a miner, a gem or any row below for the full trace.</span>
     </div>
   </section>
@@ -280,6 +285,55 @@
     { id: 'qa', label: 'QA', x: 1090, y: FLOOR, shirt: '#4cc38a' },
     { id: 'deploy', label: 'Deploy', x: 1090, y: GROUND, shirt: '#b08cf0' }
   ];
+  // What each role loads when it starts (kept equal to agents/*.md by scripts/validate.py).
+  var ROLE_SKILLS = {
+    po: ['protocol'], architect: ['protocol', 'engineering', 'testing'], infra: ['protocol', 'engineering'],
+    dev: ['protocol', 'engineering', 'testing'], reviewer: ['protocol', 'engineering', 'testing'],
+    security: ['protocol', 'engineering'], qa: ['protocol', 'testing'], deploy: ['protocol']
+  };
+  // Every skill is a tool. A role holds the tool of the skill it is using, or its own when none was recorded.
+  var SKILLS = {
+    'dev-backend': ['pickaxe', 'Back-end standards'], 'dev-frontend': ['brush', 'Web interface standards'],
+    'dev-database': ['shovel', 'Schema and migration standards'], 'dev-ux': ['compass', 'Flows, design system, usability'],
+    'dev-mobile': ['chisel', 'iOS and Android standards'], 'dev-desktop': ['sledge', 'Desktop app standards'],
+    'engineering': ['hammer', 'Architecture and clean-code principles'], 'testing': ['scales', 'What to test and how to prove it'],
+    'design-baseline': ['brush', 'Built-in visual standard'], 'stack-notes': ['chisel', 'Idiom notes for common stacks'],
+    'security-review': ['lantern', 'Vulnerability review'], 'version-control': ['rope', 'Branches, commits, pull requests'],
+    'protocol': ['map', 'Rules every agent follows']
+  };
+  var ROLE_TOOL = { po: 'map', architect: 'compass', infra: 'hammer', reviewer: 'lens', security: 'lantern', qa: 'scales', deploy: 'wrench',
+    'dev-backend': 'pickaxe', 'dev-frontend': 'brush', 'dev-database': 'shovel', 'dev-ux': 'compass', 'dev-mobile': 'chisel', 'dev-desktop': 'sledge' };
+  var SOFT = { map: 1, compass: 1, lens: 1, lantern: 1, scales: 1, brush: 1, rope: 1 };
+  var W = '#8a6a45', M = '#c8ced6', Y = '#ffd76a';
+  function drawTool(g, name) {
+    g.textContent = '';
+    function p(d, stroke, w, fill) { g.appendChild(el('path', { d: d, stroke: stroke || 'none', 'stroke-width': w || 0, fill: fill || 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })); }
+    function c(x, y, r, stroke, w, fill) { g.appendChild(el('circle', { cx: x, cy: y, r: r, stroke: stroke || 'none', 'stroke-width': w || 0, fill: fill || 'none' })); }
+    var T = {
+      pickaxe: function () { p('M0,0 L18,-22', W, 3.5); p('M8,-28 Q20,-28 26,-16', M, 4); },
+      hammer: function () { p('M0,0 L16,-20', W, 3.5); p('M9,-26 L23,-14', M, 9); },
+      sledge: function () { p('M0,0 L19,-24', W, 4); p('M11,-32 L28,-17', '#9aa3af', 12); },
+      shovel: function () { p('M0,0 L15,-19', W, 3.5); p('M12,-22 L20,-13 Q32,-22 28,-34 Q16,-34 12,-22 Z', '#eef1f4', 1, M); },
+      chisel: function () { p('M0,0 L9,-11', W, 6); p('M9,-11 L21,-26', M, 4); p('M18,-28 L24,-23', M, 3); },
+      brush: function () { p('M0,0 L14,-17', W, 3.5); p('M12,-20 L18,-14', M, 4); p('M13,-22 L21,-14 Q30,-24 27,-32 Q18,-31 13,-22 Z', 'none', 0, '#ff7eb6'); },
+      wrench: function () { p('M0,0 L15,-18', M, 5); p('M13,-28 Q9,-19 16,-17 Q25,-14 27,-23', M, 4.5); },
+      lens: function () { p('M0,0 L11,-13', W, 4.5); c(18, -22, 9.5, M, 3, 'rgba(143,211,255,.4)'); p('M13,-24 Q15,-28 19,-28', '#ffffff', 1.6); },
+      lantern: function () { p('M0,0 L15,-14', W, 3); p('M15,-14 V-10', M, 2); c(15, 0, 15, 'none', 0, 'url(#lampglow)'); p('M9,-9 H21 L23,8 H7 Z', M, 2, Y); },
+      scales: function () { p('M0,0 L15,-4 V-26', M, 3); p('M4,-22 L26,-26', M, 2.5); p('M-1,-11 H9 L4,-22 Z', M, 1.4, 'rgba(200,206,214,.35)'); p('M21,-15 H31 L26,-26 Z', M, 1.4, 'rgba(200,206,214,.35)'); c(26, -17, 2.5, 'none', 0, '#58d6c9'); },
+      compass: function () { p('M14,-32 L4,-4 M14,-32 L25,-7', M, 3); c(14, -32, 3.2, 'none', 0, Y); p('M8,-15 L20,-17', W, 2.4); },
+      map: function () { p('M0,-2 L2,-22 L11,-19 L20,-24 L29,-20 L26,1 L18,-3 L9,2 Z', W, 1.2, '#f0e2c0'); p('M6,-6 Q12,-15 17,-9 T24,-14', '#c0392b', 1.6); },
+      rope: function () { p('M0,0 L9,-10', '#cdae7c', 4); c(17, -18, 8.5, '#cdae7c', 4.5); }
+    };
+    (T[name] || T.pickaxe)();
+  }
+  function icon(name) {
+    var s = el('svg', { viewBox: '-10 -36 44 46', width: 30, height: 30, 'aria-hidden': 'true' }), g = s.appendChild(el('g', {}));
+    drawTool(g, name); return s;
+  }
+  function usedBy(id) { return arr(S.skills).filter(function (k) { return k.agent === id; }); }
+  function currentSkill(id) { return (usedBy(id).filter(function (k) { return k.last; })[0] || {}).skill; }
+  function toolOf(id) { var k = currentSkill(id); return k ? (SKILLS[k] || ['pickaxe'])[0] : ROLE_TOOL[id] || 'pickaxe'; }
+
   var GEM_COLORS = ['#58d6c9', '#ff7eb6', '#8fb4ff', '#ffd166', '#b9f27c', '#d7a6ff'];
   var byId = {}; AGENTS.forEach(function (a) { byId[a.id] = a; });
 
@@ -358,6 +412,7 @@
   var miners = {};
   AGENTS.forEach(function (a) {
     var g = el('g', { class: 'miner idle', transform: 'translate(' + a.x + ',' + a.y + ')', tabindex: 0, role: 'button' });
+    g.appendChild(el('rect', { x: -46, y: -70, width: 92, height: 130, fill: 'transparent' }));   // the whole miner is clickable
     g.appendChild(el('circle', { class: 'glow', cx: 12, cy: -52, r: 30, fill: 'url(#lampglow)' }));
     var f = g.appendChild(el('g', { class: 'figure' }));
     var b = f.appendChild(el('g', { class: 'body' }));
@@ -370,8 +425,7 @@
     b.appendChild(el('circle', { class: 'lamp', cx: 9, cy: -56, r: 3 }));
     var arm = b.appendChild(el('g', { transform: 'translate(9,-36)' }));
     var p = arm.appendChild(el('g', { class: 'pick' }));
-    p.appendChild(el('path', { d: 'M0,0 L18,-22', stroke: '#8a6a45', 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
-    p.appendChild(el('path', { d: 'M8,-28 Q20,-28 26,-16', stroke: '#c8ced6', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }));
+    drawTool(p, ROLE_TOOL[a.id]);
     var sp = g.appendChild(el('g', { class: 'sparks' }));
     [[34, -30], [39, -36], [31, -39]].forEach(function (s) { sp.appendChild(el('circle', { cx: s[0], cy: s[1], r: 1.6, fill: '#ffd76a' })); });
     var held = g.appendChild(el('g', { class: 'held' })); held.appendChild(gem(-17, -30, .62, '#58d6c9'));
@@ -408,6 +462,7 @@
 
   // ---- data helpers --------------------------------------------------------
   var S = {}, prev = null, shownGems = {};
+  function isDev(id) { return /^dev-/.test(id); }
   function arr(x) { return x || []; }
   function label(id) { return byId[id] ? byId[id].label : (id || ''); }
   function listOf(v) { return String(v || '').replace(/[\[\]]/g, '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -470,12 +525,14 @@
       var used = lim && cur ? spent(function (e) { return e.agent === a.id && e.ref === cur; }) : spent(function (e) { return e.agent === a.id; });
       var cap = lim && cur ? lim : (+C.limitTotal || 0), ratio = cap ? used / cap : 0;
       var mood = !cap ? '' : ratio >= 1 ? ' exhausted' : ratio >= (+C.warnAt || 80) / 100 * .6 ? ' tired' : '';
-      g.setAttribute('class', 'miner ' + st + (used ? ' cost' : '') + mood);
+      var tool = toolOf(a.id), skill = currentSkill(a.id);
+      if (g.getAttribute('data-tool') !== tool) { drawTool(g.querySelector('.pick'), tool); g.setAttribute('data-tool', tool); }
+      g.setAttribute('class', 'miner ' + st + (used ? ' cost' : '') + mood + (SOFT[tool] ? ' soft' : ''));
       g.querySelector('.level').setAttribute('width', cap ? Math.max(3, 60 * Math.max(0, 1 - Math.min(1, ratio))) : 60);
       g.querySelector('.tok').textContent = used ? fmt(used) + ' tokens' : '';
       var txt = st === 'idle' || !doing ? st : doing;
       g.querySelector('.stat').textContent = txt.length > 15 ? txt.slice(0, 14) + '…' : txt;
-      g.setAttribute('aria-label', a.label + ': ' + st + (doing ? ', ' + doing : '') + (used ? ', ' + fmt(used) + ' tokens spent' + (mood ? ',' + mood : '') : '') + '. Open details.');
+      g.setAttribute('aria-label', a.label + ': ' + st + (doing ? ', ' + doing : '') + (skill ? ', using the ' + skill + ' skill' : '') + (used ? ', ' + fmt(used) + ' tokens spent' + (mood ? ',' + mood : '') : '') + '. Open details.');
       if (st === 'working' || st === 'blocked') working.push({ id: a.id, st: st, doing: doing });
       if (st === 'working' && !firstWorking && a.y === FLOOR) firstWorking = a;
       if (prev && was === 'working' && st === 'done') {
@@ -606,6 +663,21 @@
       var at = spent(function (e) { return e.agent === id; });
       chips([['status', a.status || 'idle', tone(a.status)], ['doing', a.doing], ['tokens', at ? fmt(at) : '']]);
       costTable('Tokens by spec', arr(S.specs).map(function (x) { return [x.id + ' ' + (x.title || ''), spent(function (e) { return e.agent === id && e.ref === x.id; })]; }));
+      section('Skills and tools');
+      var base = ROLE_SKILLS[isDev(id) ? 'dev' : id] || [], used = usedBy(id), names = [];
+      used.forEach(function (k) { names.push(k.skill); });
+      if (isDev(id)) base = [id].concat(base);
+      base.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+      var kl = h('ul');
+      names.forEach(function (n) {
+        var u = used.filter(function (k) { return k.skill === n; })[0], now = u && u.last && a.status === 'working';
+        var li = h('li'), r = h('div', 'row'); r.style.alignItems = 'center';
+        var ic = h('span', 'toolicon'); ic.appendChild(icon((SKILLS[n] || ['pickaxe'])[0])); r.appendChild(ic);
+        var g2 = h('span', 'grow'); g2.appendChild(h('b', '', n)); g2.appendChild(h('div', 'hint', (SKILLS[n] || ['', 'Skill from outside the team'])[1])); r.appendChild(g2);
+        r.appendChild(h('span', 'tag ' + (now ? 'warn' : u ? 'ok' : ''), now ? 'in use now' : u ? 'used' + (u.uses > 1 ? ' ' + u.uses + '×' : '') : 'part of the role'));
+        li.appendChild(r); kl.appendChild(li);
+      });
+      body.appendChild(kl);
       links('Tasks', 'task', arr(S.tasks).filter(function (t) { return t.owner === id; }), function (t) { return t.title; });
       findingsFor(function (f) { return f.to === id || f.from === id; });
       trail(function (e) { return e.from === id || e.to === id; });

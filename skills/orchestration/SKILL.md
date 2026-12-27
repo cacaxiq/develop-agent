@@ -113,4 +113,6 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/board.sh" resolve 3                           
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/board.sh" refresh                                          # after editing records
 ```
 
+The board shows the skill each role is using as the tool in its hand. In Claude Code a hook records it; elsewhere call `board.sh skill dev-backend testing` when you brief a role to use one.
+
 Call `agent` when an agent starts and when it returns, `event` at every hand-off and decision, and `refresh` after changing stories, specs, tasks, changes or reports. Each call appends to `activity.log` where relevant and rebuilds `board/state.js`.

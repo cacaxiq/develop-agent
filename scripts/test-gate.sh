@@ -85,4 +85,9 @@ sh "$here/report.sh" >/dev/null && grep -q 'SP-002 | Login' .develop/report.md |
 
 printf 'team: [po, dev-backend, qa]\n' > .develop/config.yml; sh "$here/board.sh" refresh; grep -q '"team":"po,dev-backend,qa"' .develop/board/state.js || fail "board state does not carry the team"
 
+hook() { printf '%s' "$1" | sh "$here/skill-used.sh"; }
+hook '{"agent_id":"a1","agent_type":"develop:dev","tool_input":{"skill":"develop:dev-backend"}}'
+hook '{"agent_id":"a1","agent_type":"develop:dev","tool_input":{"skill":"develop:stack-notes"}}'
+grep -q '"agent":"dev-backend","skill":"stack-notes","uses":1,"last":true' .develop/board/state.js || fail "the skill in use was not recorded for the specialty"
+
 echo "OK  gate, guard, board, ledger, install, audit, impact and report behave as expected"

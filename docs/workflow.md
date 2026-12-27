@@ -148,10 +148,11 @@ When an approved spec changes, `scripts/impact.sh` lists every spec that depends
 
 ## Hooks
 
-Three small shell hooks, with no dependencies, active only in projects that have `.develop/`, and disabled with `DEVELOP_HOOKS=off`:
+Four small shell hooks, with no dependencies, active only in projects that have `.develop/`, and disabled with `DEVELOP_HOOKS=off`:
 
 - **SessionStart** puts `state.md` back into context after a new session, a resume or a compaction.
 - **PreCompact** tells the compaction what must survive in the summary.
+- **PostToolUse (Skill)** records which skill an agent loaded, for the board.
 - **PreToolUse (Bash)** blocks a `git commit` that includes secret files or lines that look like private keys or access tokens.
 
 ## Parallelism
