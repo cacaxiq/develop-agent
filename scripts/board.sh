@@ -177,6 +177,8 @@ q() { printf '%s' "$1" | awk "$JSON_LIB"'{ printf "%s", esc($0) }'; }
   printf 'window.DEVELOP_STATE = {\n'
   printf '"project":"%s","phase":"%s","cycle":"%s","spec":"%s","updatedAt":"%s",\n' \
     "$(q "$project")" "$(q "$(field 'Current phase')")" "$(q "$(field 'Cycle')")" "$(q "$(field 'Spec')")" "$(now)"
+  team=$(sed -n 's/^team: *\[\(.*\)\].*/\1/p' "$D/config.yml" 2>/dev/null | head -1 | tr -d ' "\r')
+  printf '"team":"%s",\n' "$(q "$team")"
   printf '"agents":{'
   awk -F'|' "$JSON_LIB"'NF >= 2 { printf "%s\"%s\":{\"status\":\"%s\",\"doing\":\"%s\"}", (n++ ? "," : ""), esc($1), esc($2), esc($3) }' "$B/agents.txt"
   printf '},\n"stories":['; records "$D/stories"

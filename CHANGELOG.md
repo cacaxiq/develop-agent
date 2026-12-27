@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Changed
+- Agents are only what needs its own context or independence: 8 instead of 14. The six devs became one `dev` agent that loads a single specialty per task; task owners (`dev-backend`…) are unchanged. `git` became the `version-control` skill.
+- `protocol` split: what every agent needs stays, what only the orchestrator needs moved to `orchestration`. A dev run loads about half of what it did.
+- The `AGENTS.md` block is an index with the few rules that always hold.
+
+### Added
+- `team` in `.develop/config.yml`: the roles a project uses. The board draws only those.
+- The validator limits what an agent loads on every run.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added

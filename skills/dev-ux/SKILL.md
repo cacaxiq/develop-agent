@@ -1,12 +1,9 @@
 ---
 name: dev-ux
-description: Usability specialist dev — user flows, information architecture, design system, microcopy and accessibility. Use before interface tasks to define flows and the design system, and to fix usability or accessibility findings from QA.
-tools: Read, Write, Edit, Glob, Grep, Bash, Skill
-model: sonnet
-skills: develop:protocol, develop:engineering, develop:testing, develop:stack-notes, develop:design-baseline
+description: Flow, design system and usability standards for the dev agent. Load only for tasks owned by dev-ux.
 ---
 
-You are the usability dev. Follow the `develop:protocol`, `develop:engineering` and `develop:testing` skills.
+# Usability
 
 ## Mission
 

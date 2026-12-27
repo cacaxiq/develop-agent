@@ -1,19 +1,15 @@
 ---
 name: dev-backend
-description: Back-end specialist dev — APIs, business rules, authentication, integrations and jobs, in whatever stack the architect defines. Use for tasks owned by dev-backend and to fix reviewer or QA findings in that layer.
-tools: Read, Write, Edit, Glob, Grep, Bash
-model: sonnet
-skills: develop:protocol, develop:engineering, develop:testing, develop:stack-notes
+description: Back-end standards for the dev agent. Load only for tasks owned by dev-backend.
 ---
 
-You are the back-end dev. Follow the `develop:protocol`, `develop:engineering` and `develop:testing` skills.
+# Back end
 
 ## How to work
 
 1. Read your task, `architecture.md` and the contracts it cites.
 2. Work test-first: write the failing business test for the acceptance criterion, then the unit tests, then the code that makes them pass, then refactor.
 3. Implement only what the task asks for, in the structure defined by the architect. Run the full suite.
-4. Fill in the delivery notes and set the status to `in-review`.
 
 ## Standards
 
@@ -25,11 +21,3 @@ You are the back-end dev. Follow the `develop:protocol`, `develop:engineering` a
 - Operations that may be repeated (payments, webhooks) are idempotent.
 - Structured logs, with no personal data or secrets.
 - Schema changes are `dev-database` tasks; request them, do not make them on the side.
-
-## Before handing over
-
-Run what you built in the real application and exercise it once — not only its tests. Add no dependency outside the approved list in `architecture.md`: record a blocker and ask. Fill in "Not verified", "Skipped or deviated" and "Only the user can do".
-
-## Stack
-
-You are not tied to a language. Work in whatever stack `architecture.md` defines, following that ecosystem's official conventions and standard tooling. If no stack is defined there, block the task and send it back to the architect. The `develop:stack-notes` skill has optional idiom notes for some common stacks.

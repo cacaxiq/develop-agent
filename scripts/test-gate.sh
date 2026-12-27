@@ -56,6 +56,7 @@ sh "$here/check-commit.sh" HEAD~1..HEAD >/dev/null && fail "commit check missed 
 # neutral install
 root=$(cd "$here/.." && pwd); proj=$(mktemp -d)
 sh "$here/install.sh" all "$proj" >/dev/null || fail "install failed"
+[ -f "$proj/.develop/team/skills/dev-backend/SKILL.md" ] || fail "install left the specialties out"
 [ -f "$proj/AGENTS.md" ] && [ -f "$proj/.github/copilot-instructions.md" ] && [ -f "$proj/.opencode/agent/develop-qa.md" ] || fail "install did not write the entry points"
 grep -rl 'CLAUDE_PLUGIN_ROOT\|`develop:' "$proj/.develop/team" --include='*.md' >/dev/null && fail "installed team still has plugin references"
 grep -q '^model_tier: strong' "$proj/.develop/team/agents/architect.md" || fail "model tier was not rewritten"
@@ -81,5 +82,7 @@ sed -i.bak "s/$loose/abc1234/" .develop/changes/C-001-foundation.md; sh "$here/l
 printf 'security_block_on: high\nbudget_max_tokens_total: 500\n' > .develop/policy.yml
 sh "$here/audit.sh" >/dev/null && fail "audit ignored a budget above the organization maximum"
 sh "$here/report.sh" >/dev/null && grep -q 'SP-002 | Login' .develop/report.md || fail "report was not written"
+
+printf 'team: [po, dev-backend, qa]\n' > .develop/config.yml; sh "$here/board.sh" refresh; grep -q '"team":"po,dev-backend,qa"' .develop/board/state.js || fail "board state does not carry the team"
 
 echo "OK  gate, guard, board, ledger, install, audit, impact and report behave as expected"

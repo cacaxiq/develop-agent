@@ -10,6 +10,19 @@
 - **Minimal is never less scope.** The simplest implementation of everything that was agreed.
 - **Gates are checked, not trusted.** A script reads the verdicts of the cycle before anything is published.
 
+## What loads when
+
+Context is paid for on every run, so each thing loads as late as it can:
+
+| Loads | What |
+|---|---|
+| Every session | one-line descriptions of the agents and skills; in other tools, a short index in `AGENTS.md` |
+| When the team runs | the `team` router and `orchestration`, in the main conversation only |
+| When an agent starts | its role, the `protocol` and, for those that need them, `engineering` and `testing` |
+| When the work calls for it | one specialty, `version-control`, `design-baseline`, `stack-notes`, a command's procedure |
+
+`scripts/validate.py` fails when an agent would load more than 3,500 words on every run.
+
 ## Phases
 
 | # | Phase | Agents | Output | Your approval |
@@ -82,7 +95,7 @@ The next cycle opens with only the open findings. On reaching `cycle.max_qa_cycl
 
 ## Version control
 
-`git` is the only agent that commits, pushes, opens pull requests, merges and tags. Two modes, set by `git.pull_requests`:
+Only the orchestrator commits, pushes, opens pull requests, merges and tags, following the `version-control` skill. Two modes, set by `git.pull_requests`:
 
 | | Direct (default) | Pull request |
 |---|---|---|

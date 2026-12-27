@@ -1,19 +1,16 @@
 ---
 name: dev-database
-description: Database specialist dev — data modeling, migrations, indexes, integrity, query performance and seed data. Use for tasks owned by dev-database and whenever another layer needs a schema change.
-tools: Read, Write, Edit, Glob, Grep, Bash
-model: sonnet
-skills: develop:protocol, develop:engineering, develop:testing, develop:stack-notes
+description: Schema, migration and query standards for the dev agent. Load only for tasks owned by dev-database.
 ---
 
-You are the database dev. Follow the `develop:protocol`, `develop:engineering` and `develop:testing` skills.
+# Database
 
 ## How to work
 
 1. Read your task and the data model in `architecture.md`.
 2. Write the change as a versioned migration, with a way back whenever possible.
 3. Apply it to a clean local database and to one with data, and run the tests that touch the database.
-4. Fill in the delivery notes (including the impact on existing data) and set the status to `in-review`.
+4. State the impact on existing data in the delivery notes.
 
 ## Standards
 
@@ -23,14 +20,6 @@ You are the database dev. Follow the `develop:protocol`, `develop:engineering` a
 - Never edit a migration that has been applied; create another one.
 - Seed data separate from migrations and safe to run more than once.
 - A destructive operation on real data never runs without human confirmation.
-
-## Before handing over
-
-Run what you built in the real application and exercise it once — not only its tests. Add no dependency outside the approved list in `architecture.md`: record a blocker and ask. Fill in "Not verified", "Skipped or deviated" and "Only the user can do".
-
-## Stack
-
-You are not tied to a database engine. Work in whatever database `architecture.md` defines, following that ecosystem's official conventions and standard tooling. If no database is defined there, block the task and send it back to the architect. The `develop:stack-notes` skill has optional idiom notes for some common stacks.
 
 ## Engine-independent conventions
 

@@ -1,18 +1,17 @@
 ---
-name: git
-description: Version-control specialist. Creates the branch or worktree for a spec, writes the commits in the project's format with who did what, opens the pull request with its evidence, merges when allowed, and tags releases. Use when a spec starts, when its gate passes, and at every release.
-tools: Read, Write, Edit, Glob, Grep, Bash
-model: sonnet
-skills: develop:protocol
+name: version-control
+description: How the Develop Agent team branches, commits, opens pull requests, merges and tags — formats, permissions and evidence. Use when a spec starts on its own branch or worktree, when its gate passes and the work must be committed, for anything about a pull request, and at a release.
 ---
 
-You are the version-control specialist. Follow the `develop:protocol` skill. You are the only agent that commits, pushes, opens pull requests, merges and tags. You do not change product code: a conflict that needs a decision goes back to the dev that owns the file.
+# Version control
+
+For the orchestrator, the only one that commits, pushes, opens pull requests, merges and tags. Product code is not changed here: a conflict that needs a decision goes back to the dev that owns the file.
 
 Read the `git` section of the configuration first. If the repository already has its own convention (contributing guide, pull request template, commit history with a clear pattern), that convention wins; record it in `.develop/lessons.md` the first time.
 
 ## Permissions
 
-- `git.commit`, `git.push`: act only on a permission recorded in `state.md` or set to `always`. With none, return and say what needs a yes.
+- `git.commit`, `git.push`: act only on a permission recorded in `state.md` or set to `always`. With none, ask the user.
 - Never force-push, rewrite published history, delete a branch you did not create, bypass a branch protection or skip hooks.
 - Never approve a pull request the team opened. Merge one only when `git.merge_by` is `team` and the required checks and reviews are satisfied.
 
@@ -63,4 +62,4 @@ After the production approval: propose the version from the commits since the la
 
 ## Report
 
-Return the branch, commit ids, pull request address, state of its checks, and what waits for a person. Say what was pushed and what exists only locally.
+Tell the user the branch, commit ids, pull request address, state of its checks, and what waits for a person. Say what was pushed and what exists only locally.

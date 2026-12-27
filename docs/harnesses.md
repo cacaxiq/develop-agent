@@ -35,7 +35,7 @@ Roles ask for a tier, not a model:
 | Tier | Roles | Use |
 |---|---|---|
 | `strong` | po, architect, reviewer, security | judgment, design, audit |
-| `standard` | devs, qa, infra, git, deploy | implementation and verification |
+| `standard` | dev, qa, infra, deploy | implementation and verification |
 | `light` | — | mechanical work |
 
 Map tiers to real models under `models.tiers` in `.develop/config.yml` or `~/.develop/preferences.yml`. With no mapping the team uses whatever model the tool is running. A smaller or local model can run the whole flow, but the gates matter more then: keep the pipeline audit as a required check.

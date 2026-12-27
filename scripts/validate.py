@@ -120,8 +120,24 @@ for name in agents:
 # Board shows every agent
 board = (ROOT / "board/index.html").read_text(encoding="utf-8")
 board_ids = set(re.findall(r"\{ id: '([a-z-]+)', label:", board))
-if board_ids != set(agents):
-    err(f"board/index.html: agents differ from agents/: {sorted(board_ids ^ set(agents))}")
+specialties = {s for s in skills if s.startswith("dev-")}
+roles = (set(agents) - {"dev"}) | specialties
+if board_ids != roles:
+    err(f"board/index.html: miners differ from the roles: {sorted(board_ids ^ roles)}")
+for name in specialties:
+    if f"`{name}`" not in readme:
+        err(f"README.md: specialty {name} is not documented")
+
+# Context budget: what every run pays for. Raise a limit only on purpose.
+def words(path):
+    return len((ROOT / path).read_text(encoding="utf-8").split())
+
+
+for name, (fields, _) in agents.items():
+    preloaded = [s.strip().split(":")[1] for s in fields.get("skills", "").split(",") if s.strip()]
+    total = words(f"agents/{name}.md") + sum(words(f"skills/{s}/SKILL.md") for s in preloaded)
+    if total > 3500:
+        err(f"agents/{name}.md: loads {total} words on every run (limit 3500); move something to an on-demand skill")
 
 # Hooks
 hooks = json.loads((ROOT / "hooks/hooks.json").read_text())

@@ -5,7 +5,7 @@ argument-hint: [design | foundation | cycle | release]
 
 Requested scope: $ARGUMENTS
 
-Follow the `develop:protocol` skill. With no argument, use `cycle` when a cycle is open and `release` otherwise.
+Follow the `develop:protocol` and `develop:orchestration` skills. With no argument, use `cycle` when a cycle is open and `release` otherwise.
 
 Delegate the audit of that scope to the `develop:security` agent. It uses the skill set under `security.skill` in the user configuration (`security-review` by default) and its own checklist.
 

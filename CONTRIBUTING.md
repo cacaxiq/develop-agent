@@ -8,6 +8,7 @@ Thanks for helping improve Develop Agent.
 - **No runtime dependencies.** Markdown, JSON and POSIX shell. Nothing that needs `npm install`.
 - **English** for everything in the repository.
 - **Small context.** Agents preload their skills; every line is paid for on every run. Prefer one precise sentence to three.
+- **Agent, skill or rule?** An agent needs its own context or independence from who did the work. A procedure is a skill, loaded on demand. Only what holds in every run belongs in `protocol`.
 - **Explain why.** A rule with its reason is followed better than a rule in capitals.
 
 ## Layout
@@ -15,6 +16,7 @@ Thanks for helping improve Develop Agent.
 | Path | Contains | Notes |
 |---|---|---|
 | `agents/<name>.md` | one agent | frontmatter: `name` (equal to the file name), `description`, `tools`, `model`, `skills` |
+| `skills/dev-<name>/SKILL.md` | one dev specialty | loaded on demand by the `dev` agent for tasks owned by `dev-<name>`; keep the description to one line |
 | `commands/<name>.md` | one `/develop:<name>` command | frontmatter: `description`, optional `argument-hint` |
 | `skills/<name>/SKILL.md` | one skill | frontmatter: `name` (equal to the folder), `description` saying what it does and when to use it |
 | `templates/` | artifacts copied into a project's `.develop/templates/` | |
@@ -47,7 +49,7 @@ claude plugin validate .
 Then:
 
 - add a line under `## [Unreleased]` in `CHANGELOG.md`;
-- if you added an agent, add it to the README table and to the board's node list;
+- if you added an agent or a specialty, add it to the README and to the board's node list;
 - if you added a command, add it to the README table;
 - try the change in a real session with `claude --plugin-dir .`.
 

@@ -44,20 +44,19 @@ cat <<'TXT'
 <!-- develop-agent:start -->
 ## Develop Agent team
 
-This project is run by the Develop Agent team: a set of roles (PO, architect, specialist devs, reviewer, security, QA, infra, git, deploy) that take a request to a published change, with every step recorded in `.develop/`. The team is tool-neutral: these instructions work in any coding agent.
+This project is run by a team of roles that takes a request to a published change and records every step in `.develop/`. This block is only an index: open a file when you need it.
 
-**Start here, every session:** read `.develop/state.md` if it exists, then follow `.develop/team/skills/team/SKILL.md`. It routes whatever the user says — an idea, "continue", a feature, a bug, "where are we" — to the right procedure in `.develop/team/commands/`. The user talks in plain language; they do not need commands.
+**Every session:** read `.develop/state.md` if it exists, then follow `.develop/team/skills/team/SKILL.md`. It routes whatever the user says, in plain language, to the right procedure.
 
-**Roles** are the files in `.develop/team/agents/`. Each lists the skills it must read first (`skills:`) under `.develop/team/skills/`. To delegate to a role:
+**Always:**
 
-- If your tool can start subagents, start one whose instructions are the role file and its skills, and give it the brief.
-- If it cannot, take the role yourself: read the role file and its skills, do only that role's work, write its outputs to `.develop/`, then go back to orchestrating. Review, security and QA must start from the files and the running product, never from your memory of having written the code.
+- No feature, fix or tweak without a change record in `.develop/changes/`.
+- Minimal means the simplest way to deliver the full agreed scope, never less scope.
+- Ask first: new dependencies, spending, destructive actions, production.
+- Before each commit run `printf 'git commit' | sh .develop/team/scripts/guard-commit.sh` and stop if it fails.
+- Before a conversation is compacted or ended, update `.develop/state.md`.
 
-**Models.** A role's `model_tier` is `strong`, `standard` or `light`. Map tiers to real models under `models.tiers` in `.develop/config.yml`; with no mapping, use the model you are running on.
-
-**Scripts** are in `.develop/team/scripts/` and need only `sh`: `board.sh` (activity, cost, approvals, board data), `check-cycle.sh` (gate), `check-commit.sh` (commit and branch format), `ledger.sh` (seal and verify evidence), `audit.sh` (full audit, also run in CI), `export.sh`, `impact.sh`, `report.sh`.
-
-**No hooks here.** Do by hand what a hook would do: before every commit run `printf 'git commit' | sh .develop/team/scripts/guard-commit.sh` and stop if it fails; before a long conversation is compacted or ended, update `.develop/state.md`.
+**Roles** are in `.develop/team/agents/`; read the skills each one lists under `skills:`. With subagents, start one per role. Without them, take one role at a time; review, security and QA start from the files and the running product, never from your memory of writing the code. `model_tier` maps to a real model under `models.tiers` in `.develop/config.yml`.
 <!-- develop-agent:end -->
 TXT
 }
@@ -74,7 +73,7 @@ put() { # file: replace the block if present, append otherwise
 put "$proj/AGENTS.md"
 case "$target" in copilot|all) put "$proj/.github/copilot-instructions.md" ;; esac
 case "$target" in opencode|all)
-  mkdir -p "$proj/.opencode/agent"
+  mkdir -p "$proj/.opencode/agent"; rm -f "$proj"/.opencode/agent/develop-*.md
   for f in "$T"/agents/*.md; do
     n=$(basename "$f" .md)
     d=$(awk -F': ' '/^description:/{sub(/^description: /,""); print; exit}' "$f")

@@ -5,7 +5,7 @@ argument-hint: [optional guidance]
 
 User guidance: $ARGUMENTS
 
-Follow the `develop:protocol` skill. Requires `.develop/prd.md` and `.develop/backlog.md`; if they do not exist, say to run `/develop:pitch` first and stop.
+Follow the `develop:protocol` and `develop:orchestration` skills. Requires `.develop/prd.md` and `.develop/backlog.md`; if they do not exist, say to run `/develop:pitch` first and stop.
 
 Delegate to the `develop:architect` agent, passing along the guidance above, and then the design audit to `develop:security`. If `architecture.md` already exists, ask it to revise and adjust the affected tasks, without starting from scratch.
 

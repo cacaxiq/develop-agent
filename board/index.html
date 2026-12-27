@@ -266,7 +266,6 @@
   var AGENTS = [
     { id: 'po', label: 'PO', x: 120, y: GROUND, shirt: '#5b8def' },
     { id: 'architect', label: 'Architect', x: 250, y: GROUND, shirt: '#5b8def' },
-    { id: 'git', label: 'Git', x: 510, y: GROUND, shirt: '#b08cf0' },
     { id: 'infra', label: 'Infra', x: 150, y: FLOOR, shirt: '#b08cf0' },
     { id: 'dev-ux', label: 'UX', x: 270, y: FLOOR, shirt: '#e0a84a' },
     { id: 'dev-frontend', label: 'Front end', x: 370, y: FLOOR, shirt: '#e0a84a' },
@@ -307,7 +306,7 @@
   svg.appendChild(defs);
   svg.appendChild(el('rect', { width: 1240, height: GROUND, fill: 'url(#sky)' }));
   svg.appendChild(el('path', { d: 'M0,96 L0,70 L90,38 L170,66 L300,22 L420,62 L560,34 L700,68 L840,30 L980,60 L1110,36 L1240,64 L1240,96 Z', fill: '#2c2a3a', opacity: .55 }));
-  svg.appendChild(el('circle', { cx: 390, cy: 34, r: 13, fill: '#ffe2a8', opacity: .9 }));
+  svg.appendChild(el('circle', { cx: 480, cy: 34, r: 13, fill: '#ffe2a8', opacity: .9 }));
   svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 470 - GROUND, fill: 'url(#rock)' }));
   svg.appendChild(el('rect', { y: GROUND, width: 1240, height: 7, fill: '#6f8f4e' }));
   // rock texture and ore veins
@@ -439,6 +438,16 @@
     document.getElementById('cycle').textContent = S.cycle || '—';
     document.getElementById('story').textContent = S.spec || '—';
     document.getElementById('updated').textContent = S.updatedAt ? hhmm(S.updatedAt) : '—';
+
+    // Only the roles this project uses are drawn; the devs share the build gallery evenly.
+    var team = listOf(S.team);
+    var shown = AGENTS.filter(function (a) { return !team.length || team.indexOf(a.id) >= 0; });
+    var devs = shown.filter(function (a) { return /^dev-/.test(a.id); });
+    devs.forEach(function (a, i) { a.x = Math.round(devs.length === 6 ? 270 + i * 100 : 220 + 600 * (i + 0.5) / devs.length); });
+    AGENTS.forEach(function (a) {
+      miners[a.id].style.display = shown.indexOf(a) < 0 ? 'none' : '';
+      miners[a.id].setAttribute('transform', 'translate(' + a.x + ',' + a.y + ')');
+    });
 
     var agents = S.agents || {}, working = [], firstWorking = null;
     AGENTS.forEach(function (a) {
@@ -727,7 +736,7 @@
     ] },
     { title: 'Models', hint: 'Roles ask for a tier. Name the model of your tool for each, or leave empty to use the one you are running.', section: 'models', sub: 'tiers', fields: [
       { key: 'strong', label: 'Strong — PO, architect, reviewer, security', type: 'text', placeholder: 'e.g. claude-opus, deepseek-reasoner' },
-      { key: 'standard', label: 'Standard — devs, QA, infra, git, deploy', type: 'text', placeholder: 'e.g. claude-sonnet, deepseek-chat' },
+      { key: 'standard', label: 'Standard — devs, QA, infra, deploy', type: 'text', placeholder: 'e.g. claude-sonnet, deepseek-chat' },
       { key: 'light', label: 'Light — mechanical work', type: 'text', placeholder: 'e.g. a local model' }
     ] }
   ];

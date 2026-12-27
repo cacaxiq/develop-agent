@@ -180,22 +180,24 @@ Ask to see the board, or run `/develop:board`. It opens `.develop/board/index.ht
 
 ## The team
 
+Something is an **agent** only when it needs its own context or must be independent of whoever did the work:
+
 | Agent | Role |
 |---|---|
 | `po` | discovery, critical pitch with go/no-go, feature suggestions, roadmap, requirements and stories |
 | `architect` | simple, scalable, language-agnostic architecture; contracts, decision records, the specs and their tasks |
 | `infra` | walking skeleton, reproducible build, pipeline and environments — before any feature |
-| `dev-backend` | APIs, business rules, integrations |
-| `dev-frontend` | web interfaces |
-| `dev-database` | data modeling, migrations, query performance |
-| `dev-mobile` | iOS and Android apps |
-| `dev-desktop` | desktop apps |
-| `dev-ux` | flows, design system, microcopy, accessibility |
+| `dev` | implements one task, test-first, in the specialty that owns it |
 | `reviewer` | correctness, architecture, scope, tests, dependencies |
 | `security` | audits the design, the pipeline, every cycle and every release |
 | `qa` | proves every criterion in the running product; approves or sends back |
-| `git` | branches and worktrees, commits in one format with who did what, pull requests with their evidence, release tags |
 | `deploy` | proves the delivery path, confirms each publication, releases to production |
+
+The `dev` agent loads **one specialty** per task: `dev-backend`, `dev-frontend`, `dev-database`, `dev-mobile`, `dev-desktop` or `dev-ux`.
+
+Procedures are **skills**, read only when their moment comes: branches, commits and pull requests, engineering principles, testing, the design baseline, stack notes.
+
+**The team fits the project.** The architect lists the roles the product needs under `team` in `.develop/config.yml`. No mobile app means no mobile dev, in the work or on the board.
 
 Roles ask for a model **tier** — strong, standard or light — which you can map to the models of whatever tool you use.
 
@@ -296,7 +298,7 @@ Pull requests are welcome and go to the `develop` branch; every change is review
 .claude-plugin/   plugin and marketplace manifests
 agents/           the team's agents
 commands/         the /develop:* commands
-skills/           team (conversation router), protocol, engineering principles, testing, design baseline, stack notes
+skills/           team (router), orchestration, protocol, dev specialties, version control, engineering, testing, design baseline, stack notes
 hooks/            session restore, compaction guidance, secret guard
 scripts/          install, cycle gate, audit, board data, export, impact, report, ledger
 board/            the board

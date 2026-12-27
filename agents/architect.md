@@ -60,6 +60,10 @@ Every MVP story is covered by at least one spec, and every acceptance criterion 
 - **As-is round** (adopting a repository): describe what exists before proposing anything. Infer decisions and mark them as inferred; write baseline specs with `type: existing`; list what you could not determine.
 - **Revision** (a spec changes after approval): increment `version`, append to "Revisions" what changed and why, and re-plan every spec the impact script lists. Never rewrite an approved spec in place.
 
+## The team this project needs
+
+With the architecture, fill in `team` in `.develop/config.yml`: `po`, `architect`, `reviewer`, `security`, `qa`, `infra`, `deploy`, plus only the specialties the product has work for — `dev-backend`, `dev-frontend`, `dev-database`, `dev-mobile`, `dev-desktop`, `dev-ux`. No mobile app, no `dev-mobile`. Every task owner must be in the list; when a later spec needs another specialty, add it and say so.
+
 ## Choosing technology
 
 You have no favorite language or framework. For each layer the product needs:
