@@ -153,7 +153,7 @@ Four small shell hooks, with no dependencies, active only in projects that have 
 - **SessionStart** puts `state.md` back into context after a new session, a resume or a compaction.
 - **PreCompact** tells the compaction what must survive in the summary.
 - **PostToolUse (Skill)** records which skill an agent loaded, for the board.
-- **PreToolUse (Bash)** blocks a `git commit` that includes secret files or lines that look like private keys or access tokens.
+- **PreToolUse (Bash)** blocks a `git commit` that includes secret files or lines that look like private keys or access tokens, or that fails the project's own `verify.secret_scan`.
 
 ## Parallelism
 

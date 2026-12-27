@@ -90,4 +90,10 @@ hook '{"agent_id":"a1","agent_type":"develop:dev","tool_input":{"skill":"develop
 hook '{"agent_id":"a1","agent_type":"develop:dev","tool_input":{"skill":"develop:stack-notes"}}'
 grep -q '"agent":"dev-backend","skill":"stack-notes","uses":1,"last":true' .develop/board/state.js || fail "the skill in use was not recorded for the specialty"
 
+git reset -q; echo z > z.txt; git add z.txt
+printf 'verify:\n  secret_scan: sh -c "echo found; exit 1"   # custom\n' > .develop/config.yml
+printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null && fail "guard ignored the project's failing secret scan"
+printf 'verify:\n  secret_scan: true\n' > .develop/config.yml
+printf '%s' "$commit" | sh "$here/guard-commit.sh" 2>/dev/null || fail "guard blocked although the project's scan passed"
+
 echo "OK  gate, guard, board, ledger, install, audit, impact and report behave as expected"

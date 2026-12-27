@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- The commit guard also runs the project's own `verify.secret_scan` and blocks the commit when it fails.
+
 ## [0.8.0] - 2026-12-27
 
 ### Added

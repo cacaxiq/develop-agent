@@ -32,4 +32,11 @@ if [ -n "$bad_files" ] || [ -n "$bad_lines" ]; then
   } >&2
   exit 2
 fi
+
+# The project's own scan, when it has one: a rule nobody runs protects nothing.
+scan=$(awk '/^verify:/{p=1;next} p&&/^[^ #]/{p=0} p&&/^ +secret_scan:/{sub(/^ +secret_scan: */,"");sub(/  +#.*/,"");print;exit}' .develop/config.yml 2>/dev/null)
+if [ -n "$scan" ] && ! out=$(sh -c "$scan" 2>&1); then
+  { echo "Develop Agent blocked this commit: the project's secret scan did not pass."; printf '%s\n' "$out" | tail -15; } >&2
+  exit 2
+fi
 exit 0

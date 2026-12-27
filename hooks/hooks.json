@@ -30,7 +30,7 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/guard-commit.sh\"",
-            "timeout": 15
+            "timeout": 120
           }
         ]
       }
