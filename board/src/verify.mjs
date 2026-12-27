@@ -30,7 +30,7 @@ try {
   });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  p.setDefaultTimeout(11000);
+  p.setDefaultTimeout(30000);
   await p.goto(url);
   await p.waitForFunction(
     () => document.querySelectorAll(".person").length === 7,

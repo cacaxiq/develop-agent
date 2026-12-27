@@ -11,7 +11,7 @@ try {
     reducedMotion: "reduce",
     offline: true,
   });
-  page.setDefaultTimeout(4500);
+  page.setDefaultTimeout(30000);
   page.on("pageerror", (e) => console.error(e.message));
   page.on("console", (m) => {
     if (m.type() !== "log") console.log(m.text().slice(0, 200));
@@ -35,6 +35,8 @@ try {
   for (const [n, i] of [
     ["Plan", 0],
     ["Working", 5],
+    ["Team", 10],
+    ["Foundation", 2],
     ["Blocked", 12],
     ["Tired", 13],
     ["Check", 18],

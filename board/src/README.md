@@ -4,9 +4,9 @@ Open ../index.html directly. For sample data copy ../sample/state.js to ../state
 
 ## Build and verification
 
-From board/src with Node 22 and npm, run npm ci and npm run build. Commit the generated ../index.html. No network or build tools are needed to view it. The template retains the existing details, Preferences and SVG fallback. main.js supplies the demo. miner.js builds the scene, camera, tool models, state transitions and controls. The vault displays the last eight accepted gems. Its count and the spec list include all of them.
+From board/src with Node 22 and npm, run npm ci and npm run build. The build writes ../index.html. No network or build tools are needed to view it. The template retains the existing details, Preferences and SVG fallback. main.js supplies the demo. miner.js builds the scene, camera, tool models, state transitions and controls. The vault displays the last eight accepted gems. Its count and the spec list include all of them.
 
-For browser tests install Edge, then run npm test, node verify.mjs and node demo-test.mjs. The first test expects the sample beside the built HTML. The second uses a temporary copy to verify polling with 7 and 13 agents, keyboard focus, a short animation-frame measurement and the no-WebGL fallback. The last runs the full demo. Screenshots are in shots/. The cover is shots/Live.png copied to ../../docs/board.png.
+For browser tests install Edge, then run npm test, node verify.mjs and node demo-test.mjs. The first test expects the sample beside the built HTML. The second uses a temporary copy to verify polling with 7 and 13 agents, keyboard focus, a short animation-frame measurement and the no-WebGL fallback. The last runs the full demo. Screenshots are in shots/. The cover is shots/Overview.png copied to ../../docs/board.png.
 
 On Windows with Edge, Chrome, FFmpeg and npm dependencies installed, run ./movie.ps1 in PowerShell. It samples the actual scene at 24 fps with the deterministic ?preview#demo clock. HyperFrames renders film.html with the captured track and timed captions into ../../docs/mine.mp4. The video is silent.
 

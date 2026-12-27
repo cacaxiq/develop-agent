@@ -210,7 +210,7 @@
 
 <main id="view-team" role="tabpanel" aria-labelledby="tab-team">
   <section class="card mine">
-    <div id="pit" hidden><div id="stage"><canvas></canvas></div></div><svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
+    <div id="pit" hidden><div id="stage"><canvas></canvas></div></div><nav id="specRail" aria-label="Recent specs"></nav><svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
     <div class="mine-foot">
       <span>Each miner is an agent. The tool in hand is the skill it is using; a moving tool means it is working; a gem in hand means its part is done; “!” means it is blocked. The bar under each miner is its energy: it drains as the agent spends tokens against the budget, and a tired miner slows down.</span>
       <span>Every accepted spec becomes a gem in the vault and fills the great gem, which is the finished product. Select a miner, a gem or any row below for the full trace.</span>
@@ -536,7 +536,7 @@
       var txt = st === 'idle' || !doing ? st : doing;
       g.querySelector('.stat').textContent = txt.length > 15 ? txt.slice(0, 14) + '…' : txt;
       g.setAttribute('aria-label', a.label + ': ' + st + (doing ? ', ' + doing : '') + (skill ? ', using the ' + skill + ' skill' : '') + (used ? ', ' + fmt(used) + ' tokens spent' + (mood ? ',' + mood : '') : '') + '. Open details.');
-      if(shown.includes(a))crew.push({id:a.id,label:a.label,st,doing,mood,ratio,tool,used:fmt(used),description:g.getAttribute('aria-label')}); if (shown.includes(a) && (st === 'working' || st === 'blocked')) working.push({ id: a.id, st: st, doing: doing });
+      if(shown.includes(a))crew.push({id:a.id,label:a.label,st,doing,mood,ratio,tool,skill,used:fmt(used),description:g.getAttribute('aria-label')}); if (shown.includes(a) && (st === 'working' || st === 'blocked')) working.push({ id: a.id, st: st, doing: doing });
       if (st === 'working' && !firstWorking && a.y === FLOOR) firstWorking = a;
       if (prev && was === 'working' && st === 'done') {
         var f = gem(a.x, a.y - 70, 1.1, GEM_COLORS[Math.floor(a.x / 10) % GEM_COLORS.length]);
