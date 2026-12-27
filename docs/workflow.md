@@ -165,6 +165,7 @@ Specs run one at a time, in plan order, and tasks in sequence, by default. Specs
 
 ## Open items
 
+- Redesign of the board: see [board-ideas.md](board-ideas.md).
 - Approvals made from the board.
 - A golden-path scenario test of the whole workflow.
 - The full workflow run and reported on harnesses other than Claude Code.
