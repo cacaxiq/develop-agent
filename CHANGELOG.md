@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-28
+
 ### Added
 - **DeepSeek Harness.** The repository is also a bundle the harness installs (`package.json`, `dsh/`) and a plugin index with it (`index.json`). Adding `.claude-plugin/plugin.json` as an index was refused with `$.format must be 1`.
 
