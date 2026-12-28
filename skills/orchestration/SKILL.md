@@ -35,7 +35,7 @@ When a change shows a person something new, its record says `first_use: yes`, an
 
 ## Records without hands
 
-Change records, `history.md`, the state and the seals are written by a script; a record filled in by hand sooner or later names the wrong commit.
+Change records, `history.md`, the phase, cycle and spec in `state.md`, the end of the tasks and the seals are written by a script; the rest of `state.md` is yours. A record filled in by hand sooner or later names the wrong commit.
 
 ```sh
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" open SP-004 --risk high --first-use yes        # the change record, its cycle, the state
@@ -107,7 +107,7 @@ Record the model with the cost, `board.sh cost dev-backend 48213 SP-003 sonnet`,
 | Work items | `tasks/T-NNN-title.md` | `architect`, updated by the devs |
 | **Changes** | `changes/C-NNN-title.md` — one per feature, fix or tweak: the request, why, scope, what was done, trace, verification | the orchestrator |
 | Evidence | `cycles/NN/` — `verify.md`, `review.md`, `security.md`, `qa.md`, `deploy.md`, `evidence/` | each gate |
-| **History** | `history.md` — append-only, one line per accepted change | the orchestrator |
+| **History** | `history.md` — append-only, one line per accepted change | `record.sh` |
 | Activity | `activity.log` — append-only: time, from, to, reference, text | the orchestrator, through `board.sh` |
 | Lessons | `lessons.md` — rules learned from recurring findings | the orchestrator, at story acceptance |
 | Approvals | `approvals.log` — append-only: time, what, decision, who, note | the orchestrator, through `board.sh approve` |

@@ -30,7 +30,7 @@ With `deploy.continuous: true`, the commit of an accepted cycle publishes itself
 
 ## Getting it to people
 
-A product is delivered when the person it is for can get it without help. With `deploy.delivery: download`:
+A product is delivered when the person it is for can get it without help. With `local`, that is a place on the user's machine and one line that says how to open it; nothing is made public. With `download`:
 
 - publish the tested files on a release page that belongs to the product (GitHub or GitLab Releases, a store, the user's site), one per system, with the version, what changed in everyday words and the checksums. Pipeline artifacts expire and ask for a login: they are never the delivery;
 - the newest version always has the same address, and the guide and the README point to it;

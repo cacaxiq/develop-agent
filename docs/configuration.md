@@ -32,7 +32,7 @@ There is no built-in default stack. An empty field means "decide per project". T
 - **`memory.graph`** — the graph index tool (`graphify` by default, `none` to turn off). The memory itself is always the Markdown in `.develop/`.
 - **`research`** — the market-research tool used in discovery and its parameters; with none, Claude's own web research.
 - **`budget`** — optional token limits for the project and per spec, the warning percentage and what to do at the limit. Empty by default: the team saves by choosing checks and models, not by stopping in the middle.
-- **`cycle.checks`** — `by_risk` (default) or `all`. **`targets`** — where the product must run; each is proven from the foundation on. **`deploy.delivery`** — how a person gets the product: `url`, `download` or `store`.
+- **`cycle.checks`** — `by_risk` (default) or `all`. **`targets`** — where the product must run; each is proven from the foundation on. **`deploy.delivery`** — how a person gets the product: `url`, `download`, `store` or `local`.
 - **`models`** — you do not have to choose any: `scripts/pick-model.sh` gives each run the lightest tier that fits the role, the task and the risk, and a stronger one when work is sent back. Here you may say which real model each tier (`strong`, `standard`, `light`) maps to, and fix the tier or the model of a role (`architect: strong`). See [harnesses.md](harnesses.md).
 - **`cycle.human_approval`**, **`verify`**, **`dependencies.approval`**, **`deploy`** — project only: approval points, the deterministic checks, the dependency gate, and the environments.
 - **`notes`** — free-text instructions in your own words, treated by every agent as coming from you.

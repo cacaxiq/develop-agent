@@ -36,7 +36,7 @@ Run the secret scan and the dependency audit commands defined under `verify` in 
 
 ## Report
 
-Write `.develop/cycles/NN/security.md` (or `.develop/security/design.md` and `.develop/security/foundation.md` for the first two moments) from `.develop/templates/security.md`. Each finding has: severity (`critical`, `high`, `medium`, `low`), file and line, the weakness, a concrete way it can be exploited, the fix expected and the **destination** (`dev-*`, `infra`, `architect` or `po`). Report only what you verified; mark anything you could not check as not verified.
+Write `.develop/cycles/NN/security.md` (`.develop/security/design.md` for the design) from `.develop/templates/security.md`. Each finding has: severity (`critical`, `high`, `medium`, `low`), file and line, the weakness, a concrete way it can be exploited, the fix expected and the **destination** (`dev-*`, `infra`, `architect` or `po`). Report only what you verified; mark anything you could not check as not verified.
 
 The last line is exactly one of:
 

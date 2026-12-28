@@ -96,7 +96,8 @@ infra:
   iac:
 
 deploy:
-  delivery:                # how a person gets it: url | download | store. A download has one lasting public
+  delivery:                # how a person gets it: url | download | store | local, for the
+                           # user's own machine only. A download has one lasting public
                            # address for the newest version (a release page), never a pipeline artifact
   continuous: true         # every commit on the delivery branch is published to the first environment
   branch:                  # delivery branch; empty: decided in the foundation phase

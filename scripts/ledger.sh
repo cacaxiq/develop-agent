@@ -2,7 +2,7 @@
 # Tamper-evident ledger for the evidence of a project.
 #
 #   ledger.sh seal [NN]   records the SHA-256 of every report of cycle NN (default: the latest)
-#                         and of the change records, chained to the previous entry
+#                         and of the closed change records, chained to the previous entry
 #   ledger.sh verify      checks the chain and that no sealed file changed afterwards
 #
 # .develop/ledger.log lines:  time|file|sha256 of the file|sha256 of the previous line
@@ -24,6 +24,8 @@ case "$1" in
     touch "$L"; count=0
     for f in "$D/cycles/$n"/*.md "$D"/changes/*.md "$D"/security/*.md; do
       [ -f "$f" ] || continue
+      # A change record is evidence once it is closed; until then it is still being written.
+      case "$f" in "$D"/changes/*) grep -Eq '^status: *(accepted|rejected|cancelled)' "$f" || continue ;; esac
       h=$(sum < "$f")
       last=$(grep -F "|${f#.develop/}|" "$L" | tail -1 | cut -d'|' -f3)
       [ "$last" = "$h" ] && continue

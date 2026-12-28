@@ -162,7 +162,7 @@ printf 'targets: [windows, macos]   # both\ndeploy:\n  environments:\n    - name
 printf -- '---\nid: S-001\nstatus: pending\n---\n' > .develop/stories/S-001-files.md
 printf -- '---\nid: SP-001\ntitle: Import & read "files" | all\nstatus: pending   # x\norder: 1\nstory: S-001\nchange:\n---\n\nstatus: of the body\n' > .develop/specs/SP-001-import.md
 printf -- '---\nid: SP-0012\ntitle: Other\nstatus: pending\norder: 2\nstory: S-002\n---\n' > .develop/specs/SP-0012-other.md
-printf -- '---\nid: T-001\nspec: SP-001\nstatus: in-review\n---\n' > .develop/tasks/T-001-a.md
+printf -- '---\nid: T-001\nspec: SP-001\nstatus: in-progress\n---\n' > .develop/tasks/T-001-a.md
 no "opened with no risk" open SP-001 --first-use no
 no "opened without saying first use" open SP-001 --risk medium
 r open SP-001 --risk medium --first-use no --request 'the owner said: a & b \n c' || fail "record.sh open: $(cat out)"
@@ -179,19 +179,21 @@ r again C-001 --risk high || fail "record.sh again: $(cat out)"
 grep -q '^cycles: \[01, 02\]$' "$c" || fail "the second cycle is not in the record"
 no "lowered the risk" again C-001 --risk low
 for f in verify:PASSED review:APPROVED security:APPROVED qa:APPROVED; do rep "02/${f%%:*}" "${f#*:}"; done
+sh "$here/check-cycle.sh" 02 > out && fail "the gate passed with no target proven"; grep -q 'MISSING  target windows' out || fail "$(cat out)"
+printf '| target: windows | run 1 | passed | |\n| target: macos | run 1 | failed | |\n\nVERDICT: PASSED\n' > .develop/cycles/02/verify.md
+sh "$here/check-cycle.sh" 02 > out && fail "the gate took a target that failed"; grep -q 'MISSING  target macos' out && grep -q 'OK       target windows' out || fail "$(cat out)"
+sed -i.bak 's/failed/passed/' .develop/cycles/02/verify.md; rm -f .develop/cycles/02/*.bak
+sh "$here/check-cycle.sh" 02 > out || fail "the gate refuses proven targets: $(cat out)"
 before=$(cat "$c" .develop/state.md)
-no "closed with a task in review" close C-001 --what done
-sed -i.bak 's/in-review/done/' .develop/tasks/T-001-a.md; rm -f .develop/tasks/*.bak
+no "closed with a task that was not delivered" close C-001 --what done
+sed -i.bak 's/in-progress/in-review/' .develop/tasks/T-001-a.md; rm -f .develop/tasks/*.bak
+sh "$here/ledger.sh" seal 02 >/dev/null; grep -q 'changes/' .develop/ledger.log && fail "an open change record was sealed"
 no "closed with no commit" close C-001 --what done; grep -q 'no commit names' out || fail "no commit: $(cat out)"
 git add -A; git commit -q -m "chore(records): open C-001"
 git commit -q --allow-empty -m "feat: other" -m "Spec: SP-0012"
 no "took the commit of another spec, or of the records" close C-001 --what done; grep -q 'no commit names' out || fail "$(cat out)"
 git commit -q --allow-empty -m "feat: read" -m "Spec: SP-001"; one=$(git rev-parse --short HEAD)
 git commit -q --allow-empty -m "fix: read" -m "Change: C-001"; two=$(git rev-parse --short HEAD)
-no "closed with a target not proven" close C-001 --what done; grep -q "target 'windows'" out || fail "$(cat out)"
-printf '| target: windows | run 1 | passed | |\n| target: macos | run 1 | failed | |\n\nVERDICT: PASSED\n' > .develop/cycles/02/verify.md
-no "took a target that failed" close C-001 --what done; grep -q "target 'macos'" out || fail "$(cat out)"
-sed -i.bak 's/failed/passed/' .develop/cycles/02/verify.md; rm -f .develop/cycles/02/*.bak
 no "closed without a publication" close C-001 --what done
 rep 02/deploy FAILED; no "closed after a failed publication" close C-001 --what done
 [ "$before" = "$(cat "$c" .develop/state.md)" ] || fail "a refused close changed the records"
@@ -200,6 +202,10 @@ for a in pitch architecture specs foundation; do sh "$here/board.sh" approve $a 
 r close C-001 --what 'A person reads "files" & more' --not-verified "a real bank" || fail "record.sh close: $(cat out)"
 grep -q "^commits: \[$one, $two\]$" "$c" && grep -q "^published: local @ $two$" "$c" || fail "commits or version: $(grep '^commits\|^published' "$c")"
 grep -qF 'A person reads "files" & more' "$c" && grep -q 'a real bank' "$c" && grep -q '^| security | APPROVED |$' "$c" && grep -q 'T-001-a' "$c" || fail "the trace is not complete"
+grep -q '^status: done$' .develop/tasks/T-001-a.md || fail "the task was not marked done"
+grep -q '^- Story: \[\[S-001-files\]\]$' "$c" && grep -q '| first use | not needed: nothing new to see |' "$c" && grep -q '^targets: \[windows, macos\]$' "$c" || fail "story, first use or targets are not in the record"
+grep -q '<!--' "$c" && fail "the closed record still has template comments"
+printf 'targets: [windows, macos, linux]\n' > .develop/config.yml; sh "$here/check-cycle.sh" 02 >/dev/null || fail "a new target broke a cycle that was closed before it"
 grep -q '^status: accepted$' .develop/specs/SP-001-import.md && grep -q '^status: accepted$' .develop/stories/S-001-files.md || fail "spec or story not accepted"
 grep -q '^status: pending$' .develop/specs/SP-0012-other.md || fail "another spec was touched"
 grep -q '^- \*\*Spec:\*\* SP-0012$' .develop/state.md || fail "the state does not go on to the next spec"
@@ -208,9 +214,10 @@ sh "$here/ledger.sh" verify >/dev/null || fail "the closed record was not sealed
 sh "$here/audit.sh" >/dev/null || fail "the audit refuses what record.sh closed"
 no "closed twice" close C-001 --what done
 echo more >> .develop/cycles/02/qa.md
-r open - --title "A label" --type tweak --risk low --first-use no || fail "tweak: $(cat out)"
+no "opened a loose change with no request" open - --title x --risk low --first-use no
+r open - --title "A label" --request "change the label" --type tweak --risk low --first-use no || fail "tweak: $(cat out)"
 grep -q '^cycles: \[03\]$' .develop/changes/C-002-a-label.md || fail "a tweak did not get its own cycle"
-rep 03/verify PASSED; rep 03/qa APPROVED
+printf '| target: windows | r | passed | |\n| target: macos | r | passed | |\n| target: linux | r | passed | |\n\nVERDICT: PASSED\n' > .develop/cycles/03/verify.md; rep 03/qa APPROVED
 no "closed over a sealed report that was edited" close C-002 --what done; grep -q 'sealed record was edited' out || fail "$(cat out)"
 cd "$tmp"
 

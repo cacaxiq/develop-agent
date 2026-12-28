@@ -16,12 +16,13 @@ In autonomous mode (`cycle.mode`, or the user saying so) the approvals below do 
 ## 0. Prepare
 
 - If the idea is empty, ask for it and stop.
-- If `.develop/` already exists, read `state.md` and **resume** from the recorded phase instead of starting over.
-- Otherwise create `.develop/`, copy `${CLAUDE_PLUGIN_ROOT}/templates/` to `.develop/templates/` and `${CLAUDE_PLUGIN_ROOT}/board/index.html` to `.develop/board/index.html`, and create `config.yml`, `state.md`, `history.md` and `lessons.md` from the templates.
+- If `.develop/state.md` exists, read it and **resume** from the recorded phase instead of starting over.
+- Otherwise the project is new to the team, also when `.develop/team/` is already there: copy `${CLAUDE_PLUGIN_ROOT}/templates/` to `.develop/templates/` and `${CLAUDE_PLUGIN_ROOT}/board/index.html` to `.develop/board/index.html`, and create `config.yml`, `state.md`, `history.md` and `lessons.md` from the templates.
 - Read the organization policy if there is one (`.develop/policy.yml` or `DEVELOP_POLICY`) and tell the user in one line which rules it imposes.
 - If the folder already has code, switch to `/develop:adopt` first.
 - Read `~/.develop/preferences.yml`. If it does not exist, say once that `/develop:setup` saves stack, tool and security preferences for every project, and continue.
 - If the folder is not a git repository, ask before running `git init`.
+- **Size.** When the whole product fits in two or three specs — a script, a small tool, one screen — say so and make the process small, never the checks: pitch and requirements in one short `prd.md`, an architecture of a page, and one question that approves pitch, architecture, specs and foundation together, recorded with `approve` for each. Records that would only repeat another are not written.
 - Tell the user, in a few lines: what is preset, what the architect will decide, and the full path of `.develop/board/index.html`.
 
 ## 1. Discovery and pitch — `po`
@@ -48,13 +49,13 @@ In autonomous mode (`cycle.mode`, or the user saying so) the approvals below do 
 
 ## 4. Foundation — the first spec
 
-`SP-001` is implemented before any feature: the path from a commit to a running environment is closed.
+`SP-001` is implemented before any feature: the path from a commit to a running environment is closed. It is a cycle like the others, with high risk: open it with `sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" open SP-001 --risk high --first-use no` and pass it through verify, review, security, QA and the gate of section 5. These are the steps of its own:
 
 1. If `infra.provider` or the first environment is not defined, ask the user where the product will be published — a local environment counts. Never choose a provider.
 2. Delegate the foundation to `develop:infra`: walking skeleton, reproducible build, local environment, pipeline, every entry of `targets`, environments, and the `verify` commands in `config.yml`.
 3. Ask before the first commit and the first push (`git.commit`, `git.push`); if `git.pull_requests` was never set, ask that too: a pull request per spec, or commits straight to the base branch. Record the answers in `state.md`. From here on every commit, push, pull request and tag follows the `develop:version-control` skill.
 4. Delegate to `develop:deploy` to prove the path: the skeleton is published to the first environment through the configured route, health is checked, and the way back is exercised.
-5. Delegate the **foundation** audit to `develop:security`.
+5. The security report of this cycle is the **foundation** audit of `develop:security`; there is no other one.
 6. Hand the user the "Only the user can do" list (accounts, secrets, domains) with the steps, and wait for what blocks the path.
 7. If the graph tool under `memory.graph` is available, build the project index now.
 8. Approval `foundation`: show the environment URL and how long a commit takes to be live. The phase is closed only when a commit on the delivery branch reaches the first environment with no manual step and every target is proven on the skeleton: finding out late that the product does not run where it must is the dearest surprise of all. Close it with `record.sh close`.
@@ -66,7 +67,7 @@ Take the next spec whose dependencies are all accepted. For each:
 1. **Plan.** Open the change record with `sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" open SP-NNN --risk <risk> --first-use <yes|no>`; the risk is the one in the spec. Present the spec, its tasks and owners. Approval `spec`: wait — unless `state.md` holds an autonomy grant that covers it. If the user says something like "run SP-003 to SP-007 without stopping", record that grant; it expires when the range ends.
 2. **Implement.** With `git.pull_requests` or `cycle.worktrees`, create the branch or worktree first (`develop:version-control`). Delegate each task to `develop:dev`, naming its owner, with the spec as the brief. Interface work starts with the `dev-ux` specialty (references and direction first). Tasks run in sequence by default; independent tasks of the spec may run in parallel in one message. Specs of the same wave may run in parallel only if the user asked for it, in separate worktrees when `cycle.worktrees` is true.
 3. **Verify.** Run the commands under `verify` in `config.yml` yourself and write `.develop/cycles/NN/verify.md` from the template. Any failure goes back to the dev; do not spend review on work that does not build.
-   The suites also run on every entry of `targets` in `config.yml`; add a row to `verify.md` for each, with the run that proves it. Where a target only runs on the pipeline, push the work to a branch for it.
+   The suites also run on every entry of `targets` in `config.yml`; add a row to `verify.md` for each, with the run that proves it: the gate asks for them. Where a target only runs on the pipeline, push the work to a branch for it.
 4. **Review**, at medium and high risk. Delegate to `develop:reviewer`.
 5. **Security**, at high risk. Delegate the **cycle** audit to `develop:security`.
 6. **QA**, always. Delegate to `develop:qa`, which exercises the running product against the spec. Then, when the record says `first_use: yes`, have somebody new try it (`develop:first-use`).

@@ -17,8 +17,8 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 
 | The user says something like | Lane | What to do |
 |---|---|---|
-| a new product idea, and there is no `.develop/` | **Product** | follow `/develop:start` from step 0 |
-| there is code but no `.develop/`, or "we already have a system", "take over this repo" | **Adopt** | follow `/develop:adopt` |
+| a new product idea, and there is no `.develop/state.md` | **Product** | follow `/develop:start` from step 0 |
+| there is code but no `.develop/state.md`, or "we already have a system", "take over this repo" | **Adopt** | follow `/develop:adopt` |
 | "continue", "go on", "next" | **Resume** | follow `/develop:start` from the phase in `state.md` |
 | a new capability or a change in behavior | **Feature** | section 2 |
 | something is broken or wrong | **Fix** | section 2 |

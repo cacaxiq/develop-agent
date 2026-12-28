@@ -30,7 +30,7 @@ Context is paid for on every run, so each thing loads as late as it can:
 | 1 | Discovery and pitch | `po` | `discovery.md`, `pitch.md`, `prd.md`, `backlog.md` | answers to the open questions; `pitch` |
 | 2 | Architecture | `architect`, `security` | `architecture.md`, `adr/`, `tasks/`, `security/design.md` | `architecture` |
 | 3 | Specs | `architect` | `specs/SP-NNN-*.md`, `specs/plan.md`, `tasks/` | `specs` |
-| 4 | Foundation | `infra`, `deploy`, `security` | walking skeleton, pipeline, environments, `infra.md`, `security/foundation.md` | provider; first commit and push; `foundation` |
+| 4 | Foundation | `infra`, `deploy`, `security` | walking skeleton, pipeline, environments, `infra.md`, `cycles/01/` | provider; first commit and push; `foundation` |
 | 5 | Cycles, one spec at a time | `dev-*`, `reviewer`, `security`, `qa`, `deploy` | code and tests, `cycles/NN/` reports, a published increment | each `spec`, unless an autonomy grant covers it |
 | 6 | Production release | `security`, `deploy` | release audit, `cycles/NN/deploy.md` | `production`, always |
 

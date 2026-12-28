@@ -1,6 +1,6 @@
 ---
 id: C-000
-type: feature            # feature | fix | tweak | change-request
+type: feature            # foundation | feature | fix | tweak | change-request
 title:
 status: open             # open | in-progress | accepted | rejected | cancelled
 requested: 2026-01-01
@@ -10,6 +10,7 @@ story:                   # e.g. S-003
 cycles: []               # e.g. [04, 05]
 risk:                    # low | medium | high; decides which checks the gate asks for. Empty: high
 first_use:               # yes | no: a person will see or do something new, so somebody new tries it
+targets:                 # where it was proven; written when it is closed
 commits: []
 branch:                  # empty when committed straight to the base branch
 pull_request:            # its address, once open
@@ -45,7 +46,7 @@ published:               # environment and version, once live
 | security | |
 | QA in the running product | |
 | first use | |
-| published and smoke-tested | |
+| published | |
 
 ## Not verified
 
