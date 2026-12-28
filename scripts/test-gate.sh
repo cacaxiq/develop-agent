@@ -177,6 +177,8 @@ rep 01/verify PASSED; rep 01/review APPROVED; rep 01/qa REJECTED
 no "closed with a refusal" close C-001 --what done
 r again C-001 --risk high || fail "record.sh again: $(cat out)"
 grep -q '^cycles: \[01, 02\]$' "$c" || fail "the second cycle is not in the record"
+grep -q '|cycles/01/qa.md|' .develop/ledger.log || fail "the report that sent it back was not sealed"
+grep -q '^change: C-001$' .develop/stories/S-001-files.md && grep -q '^status: in progress$' .develop/stories/S-001-files.md || fail "the story does not know its change"
 no "lowered the risk" again C-001 --risk low
 for f in verify:PASSED review:APPROVED security:APPROVED qa:APPROVED; do rep "02/${f%%:*}" "${f#*:}"; done
 sh "$here/check-cycle.sh" 02 > out && fail "the gate passed with no target proven"; grep -q 'MISSING  target windows' out || fail "$(cat out)"
@@ -213,6 +215,21 @@ grep -q '^- \*\*Spec:\*\* SP-0012$' .develop/state.md || fail "the state does no
 sh "$here/ledger.sh" verify >/dev/null || fail "the closed record was not sealed"
 sh "$here/audit.sh" >/dev/null || fail "the audit refuses what record.sh closed"
 no "closed twice" close C-001 --what done
+cp -r .develop keep; back() { rm -rf .develop; cp -r keep .develop; }
+rep 01/qa APPROVED; sh "$here/audit.sh" >/dev/null && fail "a refusal was turned into an approval and the audit passed"; back
+rm -r .develop/cycles/01; sh "$here/audit.sh" >/dev/null && fail "a refused cycle was deleted and the audit passed"; back
+rm .develop/ledger.log; sh "$here/audit.sh" >/dev/null && fail "the ledger was deleted and the audit passed"; back
+printf -- '---\nid: C-009\nstatus: accepted\nspec:\ncycles: [02]\ncommits: []\n---\n' > .develop/changes/C-009-loose.md; sh "$here/audit.sh" >/dev/null && fail "a closed change with no spec and no commit passed the audit"; back
+r open SP-001 --risk medium --first-use yes || fail "an accepted spec cannot be changed: $(cat out)"
+n=.develop/changes/C-002-import-read-files-all.md
+grep -q '^type: change-request$' $n && grep -q '^change: C-002$' .develop/specs/SP-001-import.md && grep -q '^status: in progress$' .develop/specs/SP-001-import.md || fail "the new change of an accepted spec is not right"
+printf 'targets: []\n' > .develop/config.yml; rep 03/verify PASSED; rep 03/review APPROVED; rep 03/qa APPROVED; rep 03/first-use "NOT RUN"; rep 03/deploy PUBLISHED
+sh "$here/check-cycle.sh" 03 | grep -q 'nobody new tried it' || fail "NOT RUN is not told"
+git commit -q --allow-empty -m "feat: again" -m "Change: C-002"
+r close C-002 --what "It does it differently" || fail "$(cat out)"
+grep -q '| first use | NOT RUN |' $n || fail "the record hides that nobody new tried it"
+sh "$here/audit.sh" >/dev/null || fail "the audit refuses two changes of one spec"
+back; rm -rf keep
 echo more >> .develop/cycles/02/qa.md
 no "opened a loose change with no request" open - --title x --risk low --first-use no
 r open - --title "A label" --request "change the label" --type tweak --risk low --first-use no || fail "tweak: $(cat out)"

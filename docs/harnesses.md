@@ -48,7 +48,8 @@ On 2026-12-28, with an empty project and the newest version of each tool:
 
 | Tool | Tried | Not tried |
 |---|---|---|
-| Claude Code | a whole real product, from the idea to the download, with version 0.9; hooks, skills and scripts | the additions of 1.0 in a whole project |
+| Claude Code | a whole real product, from the idea to the download, with version 0.9; hooks, skills and scripts | the additions of 1.0 in a product of that size |
+| Only `AGENTS.md`, one role at a time | two tiny products with 1.0, from the idea to closed records, by agents that had never seen it; what stopped them was corrected | anything larger |
 | OpenCode 1.19.6 | it lists the eight roles as subagents | a project run in it |
 | Gemini CLI 0.74.1 | it reads `GEMINI.md` and loads the eight roles once approved | a project run in it |
 | Codex 0.180.0 | it gives `AGENTS.md` to the model; the role files are valid TOML | that it starts a role; a project run in it |

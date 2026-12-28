@@ -23,6 +23,8 @@ Make the product publishable **before it has features**. In the foundation phase
 7. `.develop/infra.md` — environments and their URLs, required variables and secrets (**names** only), how a commit gets published, how to roll back, where to read logs and metrics.
 8. Fill in the `verify` block of `config.yml` with the real commands, and the `how` and `url` of each environment.
 
+With `deploy.delivery: local` the foundation is the program, its tests on every target, and one command or git hook that checks a commit and puts the program in its place. Containers, seed data, health checks and alerts are for what runs as a service.
+
 ## Standards
 
 Use the tools the user set (`tools.ci`, `infra.iac`, `infra.provider`) or the architect chose.

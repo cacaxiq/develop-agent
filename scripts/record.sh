@@ -6,6 +6,7 @@
 #   record.sh open <SP-NNN|-> --risk <low|medium|high> --first-use <yes|no>
 #             [--cycle NN] [--type foundation|feature|fix|tweak|change-request] [--title T] [--story S-NNN]
 #             [--request "what was asked, in the user's words"] [--why T]   without a spec, title and request are needed
+#   A spec whose change is closed gets a new one, of type change-request.
 #   record.sh again <C-NNN> [--cycle NN] [--risk <medium|high>]   the same change goes through one more cycle
 #   record.sh close <C-NNN> --what "what a person can do now"
 #             [--not-verified T] [--skipped T] [--only-user T] [--unpublished "why it is not published"]
@@ -43,7 +44,7 @@ last_cycle() { ls "$D/cycles" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tail 
 is_risk() { case "$1" in low|medium|high) ;; *) die "--risk is low, medium or high; in doubt, the higher one" ;; esac; }
 
 cmd=$1; id=$2
-[ $# -ge 2 ] || { sed -n '6,12p' "$0" | sed 's/^# *//' >&2; exit 1; }
+[ $# -ge 2 ] || { sed -n '6,13p' "$0" | sed 's/^# *//' >&2; exit 1; }
 shift 2
 risk= first= cycle= type= why= title= story= request= what= notv=none skipped=none only=none unpub=
 while [ $# -gt 0 ]; do
@@ -67,7 +68,10 @@ open)
   if [ "$id" != - ]; then
     spec=$(one specs "$id"); [ -n "$spec" ] || die "no spec $id"
     open=$(fmv "$spec" change)
-    [ -z "$open" ] || die "$id already has the change $open; use: record.sh again $open"
+    if [ -n "$open" ]; then # a closed change stays as it is: what changes now is a new one
+      o=$(one changes "$open")
+      case "$([ -n "$o" ] && fmv "$o" status)" in *accepted*|*rejected*|*cancelled*) type=${type:-change-request} ;; *) die "$id already has the change $open; use: record.sh again $open" ;; esac
+    fi
     [ -n "$title" ] || title=$(fmv "$spec" title); [ -n "$story" ] || story=$(fmv "$spec" story)
   fi
   if [ -n "$spec" ]; then
@@ -90,6 +94,8 @@ open)
   setfm "$f" requested "$today"; setfm "$f" spec "${spec:+$id}"; setfm "$f" story "$story"; setfm "$f" cycles "[$cycle]"
   setfm "$f" risk "$risk"; setfm "$f" first_use "$first"
   setpart "$f" Request "$request"; setpart "$f" Why "${why:-Not said.}"; setpart "$f" Scope "$scope"
+  s=; [ -z "$story" ] || s=$(one stories "$story")
+  if [ -n "$s" ]; then [ -n "$(fmv "$s" change)" ] || setfm "$s" change "$c"; [ -z "$spec" ] || setfm "$s" status "in progress"; fi
   if [ -n "$spec" ]; then setfm "$spec" status "in progress"; setfm "$spec" change "$c"; setstate Spec "$id"; fi
   case "$type" in foundation) setstate "Current phase" foundation ;; *) setstate "Current phase" cycles ;; esac
   setstate Cycle "$cycle"; setstate "Updated at" "$today"
@@ -100,12 +106,15 @@ again)
   f=$(one changes "$id"); [ -n "$f" ] || die "no change $id"
   case "$(fmv "$f" status)" in *accepted*) die "$id is closed; open a new change" ;; esac
   cycle=${cycle:-$next}
+  # What sent it back is evidence too.
+  sent=$(fmv "$f" cycles | tr -d '[] ' | awk -F, '{ print $NF }')
   if [ -n "$risk" ]; then
     is_risk "$risk"; r=$(fmv "$f" risk)
     case "$r-$risk" in high-medium|high-low|medium-low|-low|-medium) die "the risk of $id is ${r:-high}: it can go up, never down" ;; esac
     setfm "$f" risk "$risk"
   fi
   setfm "$f" cycles "[$(fmv "$f" cycles | tr -d '[] ' | sed 's/,/, /g; s/$/, /; s/^, $//')$cycle]"
+  [ -z "$sent" ] || [ "$sent" = "$cycle" ] || [ ! -d "$D/cycles/$sent" ] || sh "$here/ledger.sh" seal "$sent"
   mkdir -p "$D/cycles/$cycle/evidence"; setstate Cycle "$cycle"; setstate "Updated at" "$today"
   sh "$here/board.sh" refresh; echo "$id goes on in cycle $cycle"
   ;;
@@ -169,7 +178,7 @@ Not published: $unpub"
   [ -f "$D/history.md" ] || cp "$here/../templates/history.md" "$D/history.md"
   printf '| %s | %s | %s | %s | %s | %s | %s |\n' "$today" "$id" "$(fmv "$f" type)" "${st:-—}" "$(line "$what")" "$version" "${published:-no}" >> "$D/history.md"
   todo=$(for o in "$D"/specs/SP-*.md; do [ -f "$o" ] || continue; case "$(fmv "$o" status)" in accepted|cancelled) ;; *) echo "$(fmv "$o" order) $(fmv "$o" id)" ;; esac; done | sort -n | awk 'NR == 1 { print $2 }')
-  case "$(fmv "$f" type)" in foundation) setstate "Foundation closed" yes ;; esac
+  case "$(fmv "$f" type)" in foundation) setstate "Foundation closed" yes; setstate "Current phase" cycles ;; esac
   [ -n "$todo" ] || setstate "Current phase" "every spec accepted"
   setstate Spec "${todo:-none, every spec is accepted}"; setstate "Updated at" "$today"
   sh "$here/ledger.sh" seal "$cycle"; sh "$here/board.sh" refresh

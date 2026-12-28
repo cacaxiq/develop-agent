@@ -11,7 +11,7 @@ You are the orchestrator. Follow the `develop:protocol` and `develop:orchestrati
 
 ## 1. Understand the request
 
-Each slash command below is a procedure: load it with the Skill tool and follow it. Do not ask the user to type it.
+Each slash command below is a procedure: load it with the Skill tool, or read its file, and follow it. Do not ask the user to type it.
 
 Read `.develop/state.md` if it exists, then classify what the user said. Long or dictated messages are easy to misread: when a message carries more than one request or leaves real doubt, restate it in two or three lines and confirm before acting. When it is clear, act.
 
@@ -20,7 +20,7 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | a new product idea, and there is no `.develop/state.md` | **Product** | follow `/develop:start` from step 0 |
 | there is code but no `.develop/state.md`, or "we already have a system", "take over this repo" | **Adopt** | follow `/develop:adopt` |
 | "continue", "go on", "next" | **Resume** | follow `/develop:start` from the phase in `state.md` |
-| a new capability or a change in behavior | **Feature** | section 2 |
+| a new capability, or behavior that no spec describes yet | **Feature** | section 2 |
 | something is broken or wrong | **Fix** | section 2 |
 | a small adjustment with no change in behavior or scope (a label, a color, a typo) | **Tweak** | section 2 |
 | "where are we", "what is missing", "what was done" | **Status** | follow `/develop:status`; answer from the records, changing nothing |
@@ -29,7 +29,7 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | "publish", "release", "put it in production" | **Publish** | follow `/develop:deploy` |
 | "check the security", "audit this" | **Security** | follow `/develop:security` |
 | "ok", "approved", "go ahead", or an objection | **Approval** | record it with `board.sh approve` and in `state.md` against the pending approval and move on, or send the objection back to the agent that owns it |
-| "change SP-004", "the client changed their mind about…" | **Scope change** | follow "Changing a spec after approval" in `develop:orchestration`: change record, impact, revision, re-plan, approval |
+| "change SP-004", "the client changed their mind about…", "it should now do it differently": behavior that a spec describes | **Scope change** | follow "Changing a spec after approval" in `develop:orchestration`: change record, impact, revision, re-plan, approval |
 | "sync with Jira / Azure DevOps" | **Sync** | follow `/develop:sync` |
 | "give me a report", "how much did each feature cost" | **Report** | follow `/develop:report` |
 | "is everything in order", "audit the project" | **Audit** | follow `/develop:audit` |

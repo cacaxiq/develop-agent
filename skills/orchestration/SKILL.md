@@ -39,7 +39,7 @@ Change records, `history.md`, the phase, cycle and spec in `state.md`, the end o
 
 ```sh
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" open SP-004 --risk high --first-use yes        # the change record, its cycle, the state
-sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" again C-004                                    # sent back: the same change, a new cycle
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" again C-004                                    # sent back: seals what refused it, opens a new cycle
 sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" close C-004 --what "What a person can do now"  # after the commit and the publication
 ```
 
@@ -67,7 +67,7 @@ It appends who decided, what and when to `.develop/approvals.log`. The approver 
 
 ## Changing a spec after approval
 
-Scope changes are normal; losing track of them is not. When an approved spec must change: open a change record of type `change-request`; run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/impact.sh" SP-NNN` to list every spec that depends on it, directly or not; have the architect revise the spec — increment `version`, append what changed and why under "Revisions", never rewrite history — and re-plan the affected specs. An accepted spec that is affected goes back through verification; one in progress stops and is re-planned. Show the user the impact before anything is rebuilt, and record their approval.
+Scope changes are normal; losing track of them is not. When an approved spec must change: open its change record (`record.sh open SP-NNN`; when the earlier change is closed it makes a new one, of type `change-request`); run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/impact.sh" SP-NNN` to list every spec that depends on it, directly or not; have the architect revise the spec — increment `version`, append what changed and why under "Revisions", never rewrite history — and re-plan the affected specs. An accepted spec that is affected goes back through verification; one in progress stops and is re-planned. Show the user the impact before anything is rebuilt, and record their approval.
 
 ## Budget
 

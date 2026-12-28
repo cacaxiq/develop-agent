@@ -10,7 +10,7 @@ Whoever built, reviewed or tested the product can no longer see what is missing 
 ## Prepare — the orchestrator
 
 1. An empty folder outside the repository with only what a person would have: the guide, the product as it is delivered (or its address), invented files if it needs any, and an empty place for its data. Nothing of the specs, the code or the reports.
-2. A **fresh** agent, never one that worked on the project: `sh "${CLAUDE_PLUGIN_ROOT}/scripts/pick-model.sh" first-use` says the model. Its brief is the text below and nothing else about the product.
+2. A **fresh** agent, never one that worked on the project: `sh "${CLAUDE_PLUGIN_ROOT}/scripts/pick-model.sh" first-use` says the model. Its brief is the text below and nothing else about the product. Where your tool has no subagents, a new session opened in that folder is one: ask the user to open it and paste the brief. You cannot be the newcomer to what you built; if there is nobody, write the report with `VERDICT: NOT RUN` and the reason. The gate lets the cycle pass with a note, and a release does not go out like that.
 3. Limit it to **what changed in this cycle**, plus getting there from the start. The whole product, only before a release.
 
 If the product has no guide yet, the first cycle a person can use writes one: how to get it, open it, do the main thing, and what to do when it goes wrong.
@@ -29,5 +29,6 @@ What was tried, a line for each part (done without doubt, done with a guess, cou
 
 `VERDICT: APPROVED` — nothing stops and nothing misleads.
 `VERDICT: REJECTED`
+`VERDICT: NOT RUN` — nobody new was available.
 
 Findings go to the dev of the interface when the screen is at fault, to `po` when the guide is. After a correction the same reader tries only those places; a new reader is for the next cycle.

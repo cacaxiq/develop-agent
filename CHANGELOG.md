@@ -18,6 +18,8 @@ What the first full run on a real product taught.
 - **`deploy.delivery`**: a product to download gets a release page with one lasting address, checked from outside; never a pipeline artifact.
 
 ### Changed
+- An accepted spec is changed with a new change record of its own. What sends a cycle back is sealed, and the audit looks at every closed change, with a spec or without, and refuses a project whose ledger is gone.
+- A small product gets a small process, never fewer checks; `deploy.delivery: local` is for the user's own machine.
 - The README is a front page: the team at work, the product it built with its numbers and its cost, and how to install in each tool. The manual moved whole to `docs/guide.md`.
 - OpenCode roles are in `.opencode/agents/`; the folder of earlier versions is cleaned on install.
 - The architecture is an index with one file for each topic, and each task names the sections to read.

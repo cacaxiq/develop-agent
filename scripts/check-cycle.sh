@@ -59,7 +59,10 @@ done
 if [ "$level" -ge 2 ]; then check review.md APPROVED; fi
 if [ "$level" -ge 3 ]; then check security.md APPROVED; fi
 check qa.md APPROVED
-if [ "$first" = yes ]; then check first-use.md APPROVED; fi
+if [ "$first" = yes ]; then
+  if grep -Eq '^`?VERDICT: NOT RUN`? *$' "$dir/$n/first-use.md" 2>/dev/null; then echo "NOTE     nobody new tried it: $dir/$n/first-use.md says why. It has to be done before a release"
+  else check first-use.md APPROVED; fi
+fi
 # A check that was not needed but was made, and refuses, counts.
 for r in review security first-use; do
   [ -f "$dir/$n/$r.md" ] && grep -Eq '^`?VERDICT: REJECTED`? *$' "$dir/$n/$r.md" && [ "$(grep -E '^`?VERDICT:' "$dir/$n/$r.md" | tail -1 | tr -d '`\r ')" = "VERDICT:REJECTED" ] && { [ "$fail" = 1 ] || echo "BLOCKED  $dir/$n/$r.md refuses the cycle"; fail=1; }

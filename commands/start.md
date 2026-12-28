@@ -53,9 +53,9 @@ In autonomous mode (`cycle.mode`, or the user saying so) the approvals below do 
 
 1. If `infra.provider` or the first environment is not defined, ask the user where the product will be published — a local environment counts. Never choose a provider.
 2. Delegate the foundation to `develop:infra`: walking skeleton, reproducible build, local environment, pipeline, every entry of `targets`, environments, and the `verify` commands in `config.yml`.
-3. Ask before the first commit and the first push (`git.commit`, `git.push`); if `git.pull_requests` was never set, ask that too: a pull request per spec, or commits straight to the base branch. Record the answers in `state.md`. From here on every commit, push, pull request and tag follows the `develop:version-control` skill.
-4. Delegate to `develop:deploy` to prove the path: the skeleton is published to the first environment through the configured route, health is checked, and the way back is exercised.
-5. The security report of this cycle is the **foundation** audit of `develop:security`; there is no other one.
+3. Verify, review, security and QA, then the gate, all before the commit. The security report of this cycle is the **foundation** audit of `develop:security`; there is no other one.
+4. Ask before the first commit and the first push (`git.commit`, `git.push`); if `git.pull_requests` was never set, ask that too: a pull request per spec, or commits straight to the base branch. Record the answers in `state.md`. From here on every commit, push, pull request and tag follows the `develop:version-control` skill.
+5. Delegate to `develop:deploy` to prove the path: that commit is published to the first environment through the configured route, health is checked, and the way back is exercised. If it fails, `record.sh again` and correct it.
 6. Hand the user the "Only the user can do" list (accounts, secrets, domains) with the steps, and wait for what blocks the path.
 7. If the graph tool under `memory.graph` is available, build the project index now.
 8. Approval `foundation`: show the environment URL and how long a commit takes to be live. The phase is closed only when a commit on the delivery branch reaches the first environment with no manual step and every target is proven on the skeleton: finding out late that the product does not run where it must is the dearest surprise of all. Close it with `record.sh close`.
