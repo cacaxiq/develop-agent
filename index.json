@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "title": "Develop Agent",
+  "description": "A full team of agents that takes an idea to a published product.",
+  "plugins": [
+    {
+      "name": "dsh-develop-agent",
+      "title": "Develop Agent",
+      "description": "A full team of agents (PO, architect, specialist devs, reviewer, security, QA, infra and deploy) that takes an idea to a published product in cycles.",
+      "author": "cacaxiq",
+      "homepage": "https://github.com/cacaxiq/develop-agent#readme",
+      "repository": {
+        "url": "https://github.com/cacaxiq/develop-agent"
+      },
+      "versions": [
+        {
+          "version": "1.0.1",
+          "publishTimestamp": 1798481643,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/cacaxiq/develop-agent",
+            "commit": "c4225666fd1afb0197900841dde077a57f0ba772"
+          }
+        }
+      ]
+    }
+  ]
+}

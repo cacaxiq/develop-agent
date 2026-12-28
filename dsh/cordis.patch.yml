@@ -1,0 +1,12 @@
+# DeepSeek Harness bundle layer: adds this package's dsh/skills directory as
+# one more skill root. Nothing else is changed; the team itself is installed
+# into each project by the develop-team skill.
+- insert:
+    - id: develop-agent-skills
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: develop-agent
+        includeDefaultRoots: false
+        watch: false
+        customSkillDirs:
+          - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-develop-agent/package.json')), 'dsh', 'skills')

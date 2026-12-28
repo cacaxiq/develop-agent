@@ -74,6 +74,7 @@ You never memorize a command. "Continue", "the login is broken", "where are we?"
 | **Claude Code** | plugin, below | as subagents, with hooks and `/develop:*` shortcuts |
 | **GitHub Copilot** (VS Code, CLI, GitHub.com) | `copilot` | as custom agents, in `.github/agents/` |
 | **OpenCode** (any provider, local models too) | `opencode` | as subagents, in `.opencode/agents/` |
+| **DeepSeek Harness** | plugin index or `dsh plugin add`, [as described here](docs/harnesses.md#deepseek-harness) | one skill that installs the team in the project, then as `agents-md` |
 | **OpenAI Codex** | `codex` | as custom agents, in `.codex/agents/` |
 | **Gemini CLI** | `gemini` | as subagents, in `.gemini/agents/` |
 | **Cursor, Windsurf, Zed** and any other that reads `AGENTS.md` | `agents-md` | one role at a time, or with the subagents of the tool |

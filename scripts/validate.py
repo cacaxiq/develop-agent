@@ -51,6 +51,24 @@ changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 if f"## [{plugin['version']}]" not in changelog:
     err(f"CHANGELOG.md: no entry for version {plugin['version']}")
 
+# DeepSeek Harness bundle and index
+bundle = json.loads((ROOT / "package.json").read_text())
+if bundle.get("version") != plugin.get("version"):
+    err("package.json: version differs from plugin.json")
+patch = bundle.get("dsh", {}).get("bundle", {}).get("patch", "")
+if not patch or not (ROOT / patch).is_file():
+    err("package.json: dsh.bundle.patch does not name a file")
+index_path = ROOT / "index.json"
+if index_path.is_file():
+    index = json.loads(index_path.read_text())
+    if index.get("format") != 1:
+        err("index.json: format must be 1")
+    listed = index.get("plugins") or [{}]
+    if listed[0].get("name") != bundle.get("name"):
+        err("index.json: plugin name differs from package.json")
+    if plugin.get("version") not in [v.get("version") for v in listed[0].get("versions", [])]:
+        err(f"index.json: no version {plugin.get('version')}")
+
 # Agents
 agents = {}
 for path in sorted((ROOT / "agents").glob("*.md")):
