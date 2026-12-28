@@ -210,7 +210,7 @@
 
 <main id="view-team" role="tabpanel" aria-labelledby="tab-team">
   <section class="card mine">
-    <div id="pit" hidden><div id="stage"><canvas></canvas></div></div><nav id="specRail" aria-label="Recent specs"></nav><svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
+    <div id="pit" hidden><div id="stage"><canvas></canvas></div></div><nav id="specRail" aria-label="Specs, in the order they are built"></nav><svg id="scene" viewBox="0 0 1240 470" role="group" aria-label="The mine: each miner is an agent of the team. Select a miner or a gem for details."></svg>
     <div class="mine-foot">
       <span>Each miner is an agent. The tool in hand is the skill it is using; a moving tool means it is working; a gem in hand means its part is done; “!” means it is blocked. The bar under each miner is its energy: it drains as the agent spends tokens against the budget, and a tired miner slows down.</span>
       <span>Every accepted spec becomes a gem in the vault and fills the great gem, which is the finished product. Select a miner, a gem or any row below for the full trace.</span>
@@ -502,8 +502,15 @@
 
   // ---- render ----------------------------------------------------------------
   var mine;try{mine=Mine.createMine(document.querySelector('#stage canvas'),open)}catch(error){console.warn(error)}
+  /** The specs being built now. `spec` is written by people: one id, several, or a sentence with none. */
+  function specsNow() {
+    var named = String(S.spec || '').match(/[A-Z]+-\d+/g) || [];
+    var open = arr(S.specs).concat(arr(S.stories)).filter(function (u) { return !/accepted/i.test(u.status); });
+    return open.filter(function (u) { return named.indexOf(u.id) >= 0; }).map(function (u) { return u.id; });
+  }
   function render(state) {
     S = state || {};
+    S.now = specsNow();
     document.getElementById('title').textContent = S.project ? S.project + ' — Develop Agent' : 'Develop Agent';
     document.getElementById('phase').textContent = S.phase || 'not started';
     document.getElementById('cycle').textContent = S.cycle || '—';
@@ -524,9 +531,9 @@
     AGENTS.forEach(function (a) {
       var st = (agents[a.id] || {}).status || 'idle', doing = (agents[a.id] || {}).doing || '', g = miners[a.id];
       var was = prev && ((prev.agents || {})[a.id] || {}).status;
-      var C = S.cost || {}, lim = +C.limitSpec || 0, cur = S.spec || '';
-      var used = lim && cur ? spent(function (e) { return e.agent === a.id && e.ref === cur; }) : spent(function (e) { return e.agent === a.id; });
-      var cap = lim && cur ? lim : (+C.limitTotal || 0), ratio = cap ? used / cap : 0;
+      var C = S.cost || {}, lim = +C.limitSpec || 0, cur = S.now;
+      var used = lim && cur.length ? spent(function (e) { return e.agent === a.id && cur.indexOf(e.ref) >= 0; }) : spent(function (e) { return e.agent === a.id; });
+      var cap = lim && cur.length ? lim * cur.length : (+C.limitTotal || 0), ratio = cap ? used / cap : 0;
       var mood = !cap ? '' : ratio >= 1 ? ' exhausted' : ratio >= (+C.warnAt || 80) / 100 * .6 ? ' tired' : '';
       var tool = toolOf(a.id), skill = currentSkill(a.id);
       if (g.getAttribute('data-tool') !== tool) { drawTool(g.querySelector('.pick'), tool); g.setAttribute('data-tool', tool); }

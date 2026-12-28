@@ -4,7 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The bar under the mine has every spec, in the order they are built, with buttons and swipe. It stands at the one being built and follows the team, but stays where you left it while that one does not change.
+
 ### Fixed
+- The board looked for the current spec as if the state always named exactly one. With several, or a sentence, the bar stayed at the first three, and the energy of the miners never went down.
 - The commit guard no longer takes a file name such as `undo-ask-again-…` for an access key. Real keys are still refused, and both cases are tested.
 
 ## [0.9.0] - 2026-12-27

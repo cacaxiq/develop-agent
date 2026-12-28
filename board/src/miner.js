@@ -2361,6 +2361,91 @@ export function createMine(canvas, open) {
       if (m.material !== solid) m.material?.dispose();
     });
   }
+  // Every spec, in order. It stands at the one being built, and follows it, but
+  // stays where the person left it for as long as that one does not change.
+  const rail = document.getElementById("specRail");
+  const track = document.createElement("div");
+  track.className = "track";
+  const [back, on] = [
+    ["‹", "Earlier specs", -1],
+    ["›", "Later specs", 1],
+  ].map(([sign, label, way]) => {
+    const b = document.createElement("button");
+    b.className = "step";
+    b.textContent = sign;
+    b.title = b.ariaLabel = label;
+    b.onclick = () => slide(track.scrollLeft + way * track.clientWidth * 0.9);
+    return b;
+  });
+  let drawn, standing;
+  function slide(left, at_once) {
+    track.scrollTo({
+      left,
+      behavior: at_once || reduced.matches ? "instant" : "smooth",
+    });
+  }
+  function ends() {
+    back.disabled = track.scrollLeft < 2;
+    on.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 2;
+  }
+  track.addEventListener("scroll", ends, { passive: true });
+  function toStanding(at_once) {
+    const b = [...track.children].find((c) => c.dataset.id === standing);
+    if (b)
+      slide(b.offsetLeft - (track.clientWidth - b.offsetWidth) / 2, at_once);
+    ends();
+  }
+  new ResizeObserver(() => toStanding(true)).observe(track);
+  function drawRail(units, accepted, kind, S) {
+    const state = (u) =>
+      accepted.includes(u)
+        ? "done"
+        : S.now.includes(u.id)
+          ? "active"
+          : "pending";
+    const next = JSON.stringify([
+      kind,
+      units.map((u) => [u.id, u.title, u.status, state(u)]),
+    ]);
+    if (next === drawn) return;
+    const first = drawn === undefined,
+      left = track.scrollLeft,
+      focused = track.contains(document.activeElement)
+        ? document.activeElement.dataset.id
+        : undefined;
+    drawn = next;
+    track.replaceChildren(
+      ...units.map((u) => {
+        const b = document.createElement("button");
+        const code = document.createElement("strong"),
+          title = document.createElement("span"),
+          status = document.createElement("small");
+        code.textContent = u.id;
+        title.textContent = b.title = u.title;
+        status.textContent = u.status;
+        b.dataset.id = u.id;
+        b.dataset.state = state(u);
+        if (state(u) === "active") b.ariaCurrent = "step";
+        b.append(code, title, status);
+        b.onclick = () => open(kind, u.id);
+        return b;
+      }),
+    );
+    rail.replaceChildren(...(units.length ? [back, track, on] : []));
+    track.scrollLeft = left;
+    [...track.children]
+      .find((c) => c.dataset.id === focused)
+      ?.focus({ preventScroll: true });
+    // What is being built; or what comes next; or, at the end, the last one.
+    const now =
+      units.find((u) => state(u) === "active") ||
+      units.find((u) => state(u) === "pending") ||
+      units.at(-1);
+    if (now?.id !== standing) {
+      standing = now?.id;
+      toStanding(first);
+    } else ends();
+  }
   function update(list, accepted, units, kind, S, prev) {
     const active = document.activeElement.dataset.role;
     flight = null;
@@ -2384,7 +2469,7 @@ export function createMine(canvas, open) {
         .at(-1)?.ref;
       return (
         units.find((u) => u.id === ref) ||
-        units.find((u) => u.id === S.spec) ||
+        units.find((u) => S.now.includes(u.id)) ||
         accepted.at(-1)
       );
     }
@@ -2507,27 +2592,7 @@ export function createMine(canvas, open) {
         ["Delivery", "Planning"].includes(zone) ? 15.4 : 7.58,
         "zone",
       );
-    const rail = document.getElementById("specRail");
-    const at = units.findIndex((u) => u.id === S.spec);
-    const start = Math.max(0, at - 2);
-    const buttons = units.slice(start, start + 3).map((u) => {
-      const b = document.createElement("button");
-      const code = document.createElement("strong"),
-        title = document.createElement("span"),
-        status = document.createElement("small");
-      code.textContent = u.id;
-      title.textContent = u.title;
-      status.textContent = u.status;
-      b.dataset.state = accepted.includes(u)
-        ? "done"
-        : u.id === S.spec
-          ? "active"
-          : "pending";
-      b.append(code, title, status);
-      b.onclick = () => open(kind, u.id);
-      return b;
-    });
-    rail.replaceChildren(...buttons);
+    drawRail(units, accepted, kind, S);
     const fraction = units.length ? accepted.length / units.length : 0;
     if (fraction === 1 && !ready) loadedAt = time + 0.01;
     ready = fraction === 1;
@@ -2541,7 +2606,7 @@ export function createMine(canvas, open) {
       12.8,
       "zone",
     );
-    const current = units.find((u) => u.id === S.spec) || units.at(-1);
+    const current = units.find((u) => S.now.includes(u.id)) || units.at(-1);
     tag(
       ready ? "Product ready" : "Product · " + Math.round(100 * fraction) + "%",
       0,
