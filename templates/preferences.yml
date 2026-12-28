@@ -64,7 +64,7 @@ budget:                    # token budget; empty limits mean no limit
   warn_at: 80              # percent at which the team warns you
   on_limit: ask            # ask: stop and ask you | stop: stop the run
 
-models:                    # a role asks for a tier; map tiers to the models of whatever tool you use
+models:                    # each run gets the lightest tier that fits it; map tiers to the models of whatever tool you use
   tiers:
     strong:                # e.g. claude-opus, gpt-5, deepseek-reasoner
     standard:              # e.g. claude-sonnet, deepseek-chat, a local model

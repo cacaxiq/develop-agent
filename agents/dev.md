@@ -14,7 +14,7 @@ Before anything else load the one skill named after the owner in your brief: `de
 
 ## Every task
 
-1. Read the task, its spec, and the parts of `architecture.md` it cites.
+1. Read the task, its spec, and what the task lists under "Read".
 2. Work test-first: the failing test for the acceptance criterion, the unit tests, the code that passes them, then refactor.
 3. Implement all of the task and nothing else, in the structure the architect defined. Work owned by another specialty is requested, not done on the side.
 4. Run the full suite, then run what you built in the real application and exercise it once.

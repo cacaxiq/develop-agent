@@ -6,7 +6,7 @@ touch "$D/cost.log"; mkdir -p "$D/board"; touch "$D/board/findings.txt"
 {
   echo "# Delivery report"; echo; echo "Generated $(date -u +%Y-%m-%dT%H:%MZ) from the project records."; echo
   awk -F'|' '
-    FILENAME ~ /cost\.log$/ { cost[$3] += $4; total += $4; agent[$2] += $4; next }
+    FILENAME ~ /cost\.log$/ { cost[$3] += $4; total += $4; agent[$2] += $4; m = ($5 == "" ? "not recorded" : $5); model[m] += $4; runs[m]++; next }
     FILENAME ~ /findings\.txt$/ { if ($2 == "open") open[$6]++; next }
     FNR == 1 { fm = 0; kind = FILENAME ~ /\/changes\// ? "c" : "s"; cur = "" }
     $0 == "---" { fm++; next }
@@ -30,6 +30,8 @@ touch "$D/cost.log"; mkdir -p "$D/board"; touch "$D/board/findings.txt"
         printf "| %s | %s | %s | %s | %d | %d | %s | %s | %d |\n", s, title[s], status[s], est[s], cyc[s], cost[s], req[s], clo[s], open[s] }
       print "\n## Tokens by agent\n\n| Agent | Tokens |\n|---|---|"
       for (g in agent) printf "| %s | %d |\n", g, agent[g]
+      print "\n## Tokens by model\n\n| Model | Tokens | Runs |\n|---|---|---|"
+      for (g in model) printf "| %s | %d | %d |\n", g, model[g], runs[g]
       print "\nA spec that needed more than one cycle was sent back at least once. Token figures count agent runs only."
     }' "$D/cost.log" "$D/board/findings.txt" "$D"/specs/SP-*.md $(ls "$D"/changes/*.md 2>/dev/null)
 } > "$D/report.md"

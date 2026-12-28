@@ -8,6 +8,8 @@ closed:
 spec:                    # e.g. SP-004
 story:                   # e.g. S-003
 cycles: []               # e.g. [04, 05]
+risk:                    # low | medium | high; decides which checks the gate asks for. Empty: high
+first_use:               # yes | no: a person will see or do something new, so somebody new tries it
 commits: []
 branch:                  # empty when committed straight to the base branch
 pull_request:            # its address, once open
@@ -42,6 +44,7 @@ published:               # environment and version, once live
 | review | |
 | security | |
 | QA in the running product | |
+| first use | |
 | published and smoke-tested | |
 
 ## Not verified

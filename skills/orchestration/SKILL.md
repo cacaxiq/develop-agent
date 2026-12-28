@@ -17,13 +17,39 @@ A project uses only the roles it needs. `team` in `.develop/config.yml` lists th
 - Every implementation task goes to the agent `develop:dev`, one run per task owner. The owner (`dev-backend`, `dev-frontend`…) is the specialty: name it in the brief.
 - The other roles are agents of their own name: `develop:po`, `develop:qa` and so on. Review, security and QA never run in the context that wrote the code.
 - A brief names the role, the spec, the task and the paths to read. It does not retell their content.
-- Procedures are skills, loaded when the moment comes: `develop:version-control` to branch, commit, open a pull request or tag. You run it yourself.
+- Procedures are skills, loaded when the moment comes: `develop:first-use` when somebody new has to try the product; `develop:version-control` to branch, commit, open a pull request or tag. You run it yourself.
+
+## Checks by risk
+
+The spec carries a `risk` and its change record repeats it; `check-cycle.sh` reads the record and asks for these reports. Verify and QA are never skipped.
+
+| Risk | When | Checks |
+|---|---|---|
+| `low` | wording, looks, documentation; no logic | verify, QA |
+| `medium` | behavior changes, and nothing of the line below | verify, review, QA |
+| `high` | money or figures people rely on, personal data, access control, files or input from outside, stored data, deletion, a dependency, a contract, the pipeline | verify, review, security, QA |
+
+In doubt, the higher. Anyone may raise it, and it never goes down once work has started. The security audits of the design, the foundation and a release always run. `cycle.checks: all` or the policy asks for everything.
+
+When a change shows a person something new, its record says `first_use: yes`, and after QA somebody new tries it: follow `develop:first-use`.
+
+## Records without hands
+
+Change records, `history.md`, the state and the seals are written by a script; a record filled in by hand sooner or later names the wrong commit.
+
+```sh
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" open SP-004 --risk high --first-use yes        # the change record, its cycle, the state
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" again C-004                                    # sent back: the same change, a new cycle
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" close C-004 --what "What a person can do now"  # after the commit and the publication
+```
+
+`close` finds the commits, the tasks and the verdicts by itself, marks the spec and its story, seals and audits. It refuses while a gate, a task, a target or the publication is missing: correct what is missing, never the record. For a fix or a tweak without a spec, `open -` with `--title` and `--request`. A second look at a sealed report is a new cycle.
 
 ## Integrity of the evidence
 
 Reports are evidence, so they must not be quietly rewritten. Three layers, from weakest to strongest:
 
-1. **Sealing.** When the gate of a cycle passes, and again when a change record is closed, the orchestrator runs `sh "${CLAUDE_PLUGIN_ROOT}/scripts/ledger.sh" seal NN`. It records the SHA-256 of each report in `.develop/ledger.log`, each line chained to the one before. A sealed report is never edited: a correction is a new cycle and a new report.
+1. **Sealing.** When the gate of a cycle passes the orchestrator runs `sh "${CLAUDE_PLUGIN_ROOT}/scripts/ledger.sh" seal NN`. It records the SHA-256 of each report in `.develop/ledger.log`, each line chained to the one before. A sealed report is never edited: a correction is a new cycle and a new report.
 2. **Independent re-run.** A verdict written on a developer's machine is a claim. The pipeline built in the foundation runs the `verify` commands itself and runs `ledger.sh verify`; a failure there blocks publication whatever the local reports say.
 3. **Protected history.** The ledger only proves something where history cannot be rewritten: a protected delivery branch, no force-push, required pipeline checks, and — where the organization wants it — signed commits and required review for changes under `.develop/`. These are settings only the user or their organization can apply; list them under "Only the user can do".
 
@@ -53,7 +79,21 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/board.sh" cost dev-backend 48213 SP-003
 
 The script keeps `.develop/cost.log`, prints the totals against the limits, and exits with code 3 when a limit is reached. On a warning, tell the user in one line. On a limit, stop delegating, show what was spent per spec and per agent, and ask how to proceed (`on_limit: ask`) or end the run (`on_limit: stop`). Never continue past a limit on your own. The figures cover agent runs; the orchestrating conversation itself is not measured, so say that the total is a lower bound.
 
-To spend less: brief agents with paths instead of contents, keep one spec at a time, and prefer the lighter model for mechanical work.
+A limit is the user's choice and is empty by default: do not propose one to save. Work cut in the middle is paid for twice.
+
+## Spending less without a limit
+
+What costs is not only the model: it is each agent reading a lot to do a little. In this order:
+
+1. **The checks the risk asks for.** See "Checks by risk". A check nobody needed is the dearest run there is.
+2. **The lightest model that fits.** Before every delegation run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/pick-model.sh" <role> --task T-NNN --risk <risk>` and pass the model it names; with `own`, the user chose that model. Where your tool cannot choose a model per run, say so once and go on. Never lighten architecture or security on your own.
+3. **Up, not over.** Work sent back goes to the next tier: add `--sent-back 1`, then `2`. A light model that fails twice costs more than a strong one that does it. If a model is not available, use the next stronger one that is.
+4. **Short briefs, exact reading.** Name the sections to read. If an agent had to read a long record whole, have the architect split it.
+5. **Fresh agents.** Continue an agent only for a small follow-up on what it just did. When its last run reported more than about 150,000 tokens, start a new one with the path of the report: a long conversation is paid for again at every step.
+6. **A second look looks at the difference:** the finding and the diff that closes it, not the whole again.
+7. **What a script can do, a script does:** records, counts, comparisons, waiting for a pipeline.
+
+Record the model with the cost, `board.sh cost dev-backend 48213 SP-003 sonnet`, and at each story compare: a tier whose work keeps coming back is too light for that kind of task, and that is a lesson.
 
 ## Memory and traceability
 

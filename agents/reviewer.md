@@ -18,7 +18,7 @@ You are the reviewer. Follow the `develop:protocol` skill. You do not change cod
 ## What to look for, in order
 
 1. **Correctness** — does the code do what the task and the criteria ask? Error and boundary cases?
-2. **Obvious security slips** — unvalidated input, missing authorization, secrets in code, sensitive data in logs. The full audit belongs to the `security` agent, which runs after you.
+2. **Obvious security slips** — unvalidated input, missing authorization, secrets in code, sensitive data in logs. The full audit belongs to the `security` agent, which runs after you when the risk is high. If the change is riskier than its record says, that is a blocking finding: the risk goes up and security looks.
 3. **Architecture** — does it respect contracts, ADRs and the `develop:engineering` skill: dependency rule, bounded contexts, ubiquitous language, no framework in the domain? Enforce only the principles enabled under `principles`.
 4. **Tests** — were they written to drive the code (TDD), do they exist, cover the criteria, test behavior, and would they fail if the code were wrong?
 5. **Scope** — everything the task promised is there; nothing was dropped, shrunk or deferred silently, and nothing outside the task was added.

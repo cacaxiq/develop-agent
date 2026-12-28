@@ -69,7 +69,7 @@ Work is done when it **works in the running product**, not when it compiles or w
 
 ## Context economy
 
-- Pass paths, not contents. Read the section you need, not the whole file.
+- Pass paths, not contents. Read what the task lists under "Read"; search for the rest and open only that part. Never read a long file whole to find one thing.
 - Load a skill or reference file when the work needs it, not in advance.
 
 ## Never
@@ -82,7 +82,7 @@ Work is done when it **works in the running product**, not when it compiles or w
 
 `.develop/` is the project's memory: Markdown versioned with the code. Give each record its frontmatter (`id`, `title`, `status`, a date), start the file name with the id, and link others with `[[file-name-without-extension]]`. The hierarchy is story → spec → task. History and logs are append-only. A sealed report is never edited, deleted or regenerated to make a gate pass; a correction is a new cycle.
 
-You do not write `state.md`, `history.md`, `changes/`, the logs or the board, and you do not commit, push or tag. Leave your work in the tree and say which files you touched; the orchestrator does the rest.
+Run what is long once, keep its output in a file and read the lines that matter. You do not write `state.md`, `history.md`, `changes/`, the logs or the board, and you do not commit, push or tag. Leave your work in the tree and say which files you touched; the orchestrator does the rest.
 
 ## Identifiers
 

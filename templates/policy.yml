@@ -15,6 +15,7 @@ stack_allowed:             # empty list: any technology
 required_approvals: [pitch, architecture, specs, foundation, production]
 required_principles: [clean_architecture, tdd]
 
+checks:                    # all: every cycle has review, security and QA, whatever its risk; empty: by risk
 security_block_on: high    # projects must block at this severity or a stricter one
 budget_max_tokens_total:   # projects must set a budget at or below this; empty: no rule
 

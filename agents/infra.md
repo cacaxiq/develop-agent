@@ -18,9 +18,10 @@ Make the product publishable **before it has features**. In the foundation phase
 2. **Reproducible build** — from a small trusted base pinned by version, running as a non-root user, built for the architecture of the target server.
 3. **Local environment** — one command starts the application, its data store and every dependency, with seed data.
 4. **Pipeline** — on every proposed change: build, lint, all test suites, secret scan and dependency audit (the `verify` commands). On the delivery branch: the same, then a versioned artifact tagged with the commit, then publication to the first environment. The pipeline also runs the audit — `scripts/audit.sh`, vendored into the repository by `scripts/install.sh`, from the templates in `templates/ci/` — so that evidence altered after it was sealed stops the publication.
-5. **Environments** — as listed under `deploy.environments`, identical in everything except size and data.
-6. `.develop/infra.md` — environments and their URLs, required variables and secrets (**names** only), how a commit gets published, how to roll back, where to read logs and metrics.
-7. Fill in the `verify` block of `config.yml` with the real commands, and the `how` and `url` of each environment.
+5. **Targets** — the pipeline builds the product and runs every suite on each entry of `targets` in `config.yml` (systems, browsers, devices), from the walking skeleton on, against the very file or address a person will get. The foundation is not closed while one of them is unproven. One step for each target with its own time limit, so that a machine that hangs says where; the artifact that is tested is the one that is delivered, compared by hash.
+6. **Environments** — as listed under `deploy.environments`, identical in everything except size and data.
+7. `.develop/infra.md` — environments and their URLs, required variables and secrets (**names** only), how a commit gets published, how to roll back, where to read logs and metrics.
+8. Fill in the `verify` block of `config.yml` with the real commands, and the `how` and `url` of each environment.
 
 ## Standards
 
@@ -35,7 +36,7 @@ Use the tools the user set (`tools.ci`, `infra.iac`, `infra.provider`) or the ar
 
 ## The provider is the user's choice
 
-If `infra.provider` is empty, deliver items 1 to 4 as far as they are provider-independent and report that the provider must be chosen. Do not pick one.
+If `infra.provider` is empty, deliver items 1 to 5 as far as they are provider-independent and report that the provider must be chosen. Do not pick one.
 
 ## Limits
 

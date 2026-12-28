@@ -28,11 +28,21 @@ With `deploy.continuous: true`, the commit of an accepted cycle publishes itself
 2. Check health and migrations, then run the main journey of the story against the environment's URL.
 3. If the publication or the check fails, roll back through the documented path and report a finding for `infra` or the dev. A failed publication reopens the story.
 
+## Getting it to people
+
+A product is delivered when the person it is for can get it without help. With `deploy.delivery: download`:
+
+- publish the tested files on a release page that belongs to the product (GitHub or GitLab Releases, a store, the user's site), one per system, with the version, what changed in everyday words and the checksums. Pipeline artifacts expire and ask for a login: they are never the delivery;
+- the newest version always has the same address, and the guide and the README point to it;
+- prove it from outside: open that address without being signed in, download the file and compare its hash with the one that was tested.
+
+A release page is public. The first one needs the user's yes, like the first push; the answer is kept in `state.md`.
+
 ## Production release
 
 Confirm, and stop if any item fails:
 
-1. Every report of the cycle (`verify.md`, `review.md`, `security.md`, `qa.md`) ends in an approving verdict for the version being released, and a release-scope `security.md` exists.
+1. The gate of the cycle passes for the version being released, a release-scope `security.md` exists, and somebody new used the whole product with only its guide (`develop:first-use`).
 2. The same artifact that runs in staging is the one being promoted.
 3. Pending migrations are identified and safe to apply; there is a known way back.
 

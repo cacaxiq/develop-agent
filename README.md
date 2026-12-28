@@ -8,7 +8,7 @@ You describe what you want in plain language. A product owner, an architect, spe
 
 [Watch the 24-second tour](docs/mine.mp4) · [Run the offline demo](board/src/README.md)
 
-> **Status: v0.9 — early.** The plugin validates, and its scripts, hooks, board and installer are covered by automated tests. The first full run on a real product is in progress; expect rough edges and please report them.
+> **Status: v1.0.** The team took a first real product from an idea to a program people download on Windows and Mac. That run was in Claude Code; for the other tools the installation was checked, and a full project in each has not been run yet. Reports are welcome.
 
 ---
 
@@ -38,7 +38,7 @@ You describe what you want in plain language. A product owner, an architect, spe
 - **A real process behind the conversation.** Discovery, architecture, specifications, a delivery pipeline before any feature, then one small spec at a time through verification, review, security and QA.
 - **Proof instead of promises.** QA uses the running product. A script reads the verdicts before anything is published. Reports are sealed so later edits are detectable.
 - **A record of everything.** What was asked, what was decided, what changed, who approved it and where it runs — plain Markdown in your repository.
-- **Your stack, your tools, your model.** No built-in technology. Works as a Claude Code plugin and, through a plain-files install, with any agent that reads `AGENTS.md`.
+- **Your stack, your tools, your model.** No built-in technology. Works in Claude Code, GitHub Copilot, OpenCode, Codex, Gemini CLI, Cursor and any other agent that reads `AGENTS.md`.
 - **Something to look at.** A board where each agent is a miner you can watch working, and click for its full trace.
 
 ## The premises
@@ -59,7 +59,7 @@ These are the ideas the whole thing is built on. If you disagree with them, this
 
 | You need | Why |
 |---|---|
-| A coding agent: [Claude Code](https://claude.com/claude-code), or any tool that reads `AGENTS.md` | runs the team |
+| A coding agent: [Claude Code](https://claude.com/claude-code), GitHub Copilot, OpenCode, Codex, Gemini CLI, Cursor, or any other that reads `AGENTS.md` | runs the team |
 | Git | versioning; the records live in the repository |
 | A POSIX shell (`sh`) | the gate, board, audit and export scripts — on Windows, Git Bash provides it |
 
@@ -68,6 +68,19 @@ There is **nothing to `npm install`**. The plugin is Markdown, JSON and shell. T
 Optional, used when present: the `security-review` skill (Claude Code's built-in) for audits, a design skill such as Impeccable or UI UX Pro Max, and a graph index such as Graphify. Without them the team falls back to its own checklist, its built-in design baseline and the Markdown records.
 
 ## Install
+
+It works with **any coding agent**. The team is the same everywhere: the same roles, procedures, scripts, records and board. Only the way in changes.
+
+| Your tool | Install | How the roles run |
+|---|---|---|
+| **Claude Code** | plugin, below | as subagents, with hooks and `/develop:*` shortcuts |
+| **GitHub Copilot** (VS Code, CLI, GitHub.com) | `copilot` | as custom agents, in `.github/agents/` |
+| **OpenCode** (any provider, local models too) | `opencode` | as subagents, in `.opencode/agents/` |
+| **OpenAI Codex** | `codex` | as custom agents, in `.codex/agents/` |
+| **Gemini CLI** | `gemini` | as subagents, in `.gemini/agents/` |
+| **Cursor, Windsurf, Zed** and any other that reads `AGENTS.md` | `agents-md` | one role at a time, or with the subagents of the tool |
+
+What was tried in each one, and what was not, is in [docs/harnesses.md](docs/harnesses.md#what-has-been-tested).
 
 ### Claude Code
 
@@ -89,7 +102,7 @@ Then check the installation:
 
 To update later: `/plugin marketplace update develop-agent`. To remove: `/plugin uninstall develop@develop-agent`.
 
-### Any other coding agent (Copilot, OpenCode, Codex, Cursor…)
+### Every other tool
 
 Clone this repository once:
 
@@ -97,13 +110,15 @@ Clone this repository once:
 git clone https://github.com/cacaxiq/develop-agent
 ```
 
-Then install the team into your project:
+Then install the team into your project, with the word of your tool from the table — here, `copilot`:
 
 ```bash
-sh develop-agent/scripts/install.sh agents-md /path/to/your/project
+sh develop-agent/scripts/install.sh copilot /path/to/your/project
 ```
 
-This copies the team to `.develop/team/` inside your project and writes an `AGENTS.md` that tells any agent how to run it. Other targets: `copilot`, `opencode`, `all`. Re-run the same command to update. Models, tiers and what has been tested on each tool are in [docs/harnesses.md](docs/harnesses.md).
+If people in the project use different tools, use `all`: they work on the same records. Then open your agent in the project and say what you want, as in Claude Code.
+
+The command copies the team to `.develop/team/` and writes the files your tool reads. To update, `git pull` in the clone and run it again: it replaces only its own files and its own block in the instruction files. On Windows, run it in Git Bash. Gemini CLI asks you to approve the new roles the first time.
 
 ## Your first run, step by step
 
@@ -122,7 +137,7 @@ Here is what happens, and what you will be asked.
 | 3 | **Architecture** | The architect designs the domain, structure and contracts, then maps technology. Where the requirements do not point to one answer, it asks you. Security audits the design. | Choose between options when asked. Approve the architecture. |
 | 4 | **Specs** | The work is cut into small ordered specifications with dependencies and parallel waves. | Approve the sequence; reorder, split or merge if you want. |
 | 5 | **Foundation** | A walking skeleton, the pipeline and the first environment — before any feature. | Say where it will be published (a local environment counts). Allow the first commit. |
-| 6 | **Cycles** | For each spec: implement test-first → deterministic checks → review → security → QA in the running product → gate → commit or pull request → publish → smoke test. Findings go back to whoever owns them and the cycle repeats. | By default, approve each spec's plan. Or grant a run: *"do SP-002 to SP-008 without stopping."* |
+| 6 | **Cycles** | For each spec: implement test-first → deterministic checks on every system it must run on → review and security as the risk asks → QA in the running product → somebody new with only the guide → gate → commit or pull request → publish → smoke test. Findings go back to whoever owns them and the cycle repeats. | By default, approve each spec's plan. Or grant a run: *"do SP-002 to SP-008 without stopping."* |
 | 7 | **Release** | A release audit, then production. | Confirm. Production always asks. |
 
 At any moment you can ask "where are we?" or open the [board](#the-board). If the session is closed or the context is compacted, the team resumes from the saved state.
@@ -202,7 +217,7 @@ Procedures are **skills**, read only when their moment comes: branches, commits 
 
 **The team fits the project.** The architect lists the roles the product needs under `team` in `.develop/config.yml`. No mobile app means no mobile dev, in the work or on the board.
 
-Roles ask for a model **tier** — strong, standard or light — which you can map to the models of whatever tool you use.
+Each run gets a model **tier** — strong, standard or light — chosen by a script from the role, the task and the risk; you can map tiers to the models of whatever tool you use.
 
 ```
 request → PO → Architect → Specs → Infra + Deploy ─► ┌ Devs → Verify → Reviewer → Security → QA ┐ ─► published
@@ -279,7 +294,7 @@ Optional shortcuts; everything above works by conversation.
 
 **Can it run without me?** Yes. Say "do it all and call me when it is ready", or set `cycle.mode: autonomous`. It asks its questions once at the start, then works until the product passes every check. It stops only for what a person alone can resolve: a login or secret, spending, a destructive action on real data, publishing to other people, or a budget limit. Choices it made on the way are listed for you.
 
-**It is spending a lot of tokens.** Set a budget under `budget` in your preferences; the team warns at the percentage you choose and stops at the limit. Map a lighter model to the `standard` tier. Run one spec at a time.
+**It is spending a lot of tokens.** Say "it is spending too much": the team shows where it went. It already gives each run the lightest model that fits, asks for the checks the risk of a change needs, and moves to a stronger model only when work is sent back. You do not have to name models; you can, under `models`. A hard limit under `budget` exists for whoever needs one, but it can stop work in the middle.
 
 **Which technology does it use?** Whatever you set. With nothing set, the architect chooses from the requirements, writes down why, and asks you when there is no clear winner. It never picks where you publish.
 

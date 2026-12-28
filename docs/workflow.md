@@ -73,12 +73,13 @@ plan → implement → verify → review → security → QA → gate → commit
 | Step | Who | Report | Approving verdict |
 |---|---|---|---|
 | Verify | the orchestrator runs the `verify` commands | `cycles/NN/verify.md` | `PASSED` |
-| Review | `reviewer` | `cycles/NN/review.md` | `APPROVED` |
-| Security | `security` | `cycles/NN/security.md` | `APPROVED` |
+| Review, medium and high risk | `reviewer` | `cycles/NN/review.md` | `APPROVED` |
+| Security, high risk | `security` | `cycles/NN/security.md` | `APPROVED` |
 | QA | `qa`, in the running product | `cycles/NN/qa.md` | `APPROVED` |
+| First use, when a person sees something new | a fresh agent with only the guide | `cycles/NN/first-use.md` | `APPROVED` |
 | Publish | `deploy` confirms, `qa` smoke-tests | `cycles/NN/deploy.md` | `PUBLISHED` |
 
-`scripts/check-cycle.sh` reads the first four and refuses the cycle unless all approve.
+`scripts/check-cycle.sh` reads the risk in the change record, asks for the reports it needs and refuses the cycle unless all approve. With no risk recorded, or `cycle.checks: all`, it asks for all of them. `scripts/record.sh` opens and closes the change records; closing refuses while anything is missing.
 
 ### Where findings go
 
@@ -145,6 +146,8 @@ When an approved spec changes, `scripts/impact.sh` lists every spec that depends
 ## Budget
 
 `budget` in the configuration sets a token limit for the project and per spec. After each delegation the orchestrator records the agent's usage with `scripts/board.sh cost`; the script warns at the configured percentage and returns a distinct exit code at the limit, where the team stops and asks. Totals count agent runs, not the orchestrating conversation, so they are a lower bound.
+
+No limit is set by default. `scripts/pick-model.sh` chooses the model of each run from the role, the task and the risk, and a stronger one for work that was sent back; `board.sh cost` records the model, and the report shows the tokens of each.
 
 ## Hooks
 

@@ -16,8 +16,9 @@ Green tests are necessary and not sufficient. Products routinely pass their test
 2. **Scope check.** List every item the spec and its tasks promise. Each must be present; anything dropped, shrunk or deferred without the user's approval is a finding, even if all implemented criteria pass.
 3. **Tests.** Run every suite required in `config.yml` and record the command and the real result. For each acceptance criterion, confirm there is a test that proves it and that it passes; if one is missing, write the business, UI or accessibility test yourself.
 4. **Run the product.** Start the application as a user would get it and walk every journey of the story through the real interface — browser, device, window or API client — including errors, boundaries, empty states and denied permissions. Read the logs while you do it. Save screenshots of each screen to `.develop/cycles/NN/evidence/`.
-5. **Integrations.** Where a test used a fake, exercise the real integration in its sandbox mode if one is configured; otherwise list it under "Not verified".
-6. Write `.develop/cycles/NN/qa.md` from `.develop/templates/qa.md`.
+5. **Risk.** At low risk there was no review: read the diff first. If it does more than the record says, reject and say so.
+6. **Integrations.** Where a test used a fake, exercise the real integration in its sandbox mode if one is configured; otherwise list it under "Not verified".
+7. Write `.develop/cycles/NN/qa.md` from `.develop/templates/qa.md`.
 
 When asked to **smoke-test an environment**, repeat step 4 against its URL for the main journey of each accepted story and report in `.develop/cycles/NN/deploy.md`.
 

@@ -4,9 +4,11 @@
 #
 #   install.sh <target> [project directory]
 #
-#   agents-md   AGENTS.md entry point, read by most coding agents (Copilot, Codex, OpenCode, Cursor, ...)
-#   copilot     agents-md + .github/copilot-instructions.md
-#   opencode    agents-md + .opencode/agent/ subagents (any provider: DeepSeek, local models, ...)
+#   agents-md   AGENTS.md entry point, read by most coding agents (Cursor, Windsurf, Zed, ...)
+#   copilot     agents-md + .github/copilot-instructions.md + .github/agents/ (VS Code, CLI, GitHub.com)
+#   opencode    agents-md + .opencode/agents/ (any provider: DeepSeek, local models, ...)
+#   codex       agents-md + .codex/agents/
+#   gemini      agents-md + GEMINI.md + .gemini/agents/
 #   all         everything above
 #
 # It copies agents, skills, commands, templates, scripts and the board to
@@ -15,7 +17,7 @@
 
 target=$1
 proj=${2:-.}
-case "$target" in agents-md|copilot|opencode|all) ;; *) echo "usage: install.sh <agents-md|copilot|opencode|all> [project directory]" >&2; exit 1 ;; esac
+case "$target" in agents-md|copilot|opencode|codex|gemini|all) ;; *) echo "usage: install.sh <agents-md|copilot|opencode|codex|gemini|all> [project directory]" >&2; exit 1 ;; esac
 src=$(cd "$(dirname "$0")/.." && pwd)
 [ -d "$proj" ] || { echo "No such directory: $proj" >&2; exit 1; }
 proj=$(cd "$proj" && pwd)
@@ -72,18 +74,29 @@ put() { # file: replace the block if present, append otherwise
 }
 
 put "$proj/AGENTS.md"
-case "$target" in copilot|all) put "$proj/.github/copilot-instructions.md" ;; esac
-case "$target" in opencode|all)
-  mkdir -p "$proj/.opencode/agent"; rm -f "$proj"/.opencode/agent/develop-*.md
+
+# The roles as subagents, in the form each tool reads. The text is the same everywhere.
+described() { awk '/^description:/{sub(/^description: /,""); gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); print; exit}' "$1"; }
+told() { # role file: what the subagent is told
+  printf 'Before working, read these skills: %s\n' "$(awk '/^skills:/{sub(/^skills: */,""); gsub(/, /,", .develop/team/skills/"); print ".develop/team/skills/" $0; exit}' "$1" | sed 's#,#/SKILL.md,#g; s#$#/SKILL.md#')"
+  awk 'f>=2{print} /^---$/{f++}' "$1"
+}
+roles() { # folder extension format
+  mkdir -p "$proj/$1"; rm -f "$proj/$1"/develop-*
   for f in "$T"/agents/*.md; do
-    n=$(basename "$f" .md)
-    d=$(awk -F': ' '/^description:/{sub(/^description: /,""); print; exit}' "$f")
-    { printf -- '---\ndescription: %s\nmode: subagent\n---\n\n' "$d"
-      printf 'Before working, read these skills: %s\n' "$(awk '/^skills:/{sub(/^skills: */,""); gsub(/, /,", .develop/team/skills/"); print ".develop/team/skills/" $0}' "$f" | sed 's#,#/SKILL.md,#g; s#$#/SKILL.md#')"
-      awk 'f>=2{print} /^---$/{f++}' "$f"
-    } > "$proj/.opencode/agent/develop-$n.md"
+    n=develop-$(basename "$f" .md)
+    case "$3" in
+      toml) q="'''"; printf 'name = "%s"\ndescription = "%s"\ndeveloper_instructions = %s\n%s\n%s\n' "$n" "$(described "$f")" "$q" "$(told "$f")" "$q" ;;
+      mode) printf -- '---\ndescription: "%s"\nmode: subagent\n---\n\n%s\n' "$(described "$f")" "$(told "$f")" ;;
+      *) printf -- '---\nname: %s\ndescription: "%s"\n---\n\n%s\n' "$n" "$(described "$f")" "$(told "$f")" ;;
+    esac > "$proj/$1/$n.$2"
   done
-  echo "wrote .opencode/agent/ ($(ls "$proj/.opencode/agent" | wc -l | tr -d ' ') roles)"
-  ;;
-esac
+  echo "wrote $1/ ($(ls "$proj/$1" | grep -c '^develop-') roles)"
+}
+case "$target" in copilot|all) put "$proj/.github/copilot-instructions.md"; roles .github/agents agent.md name ;; esac
+case "$target" in opencode|all)
+  rm -f "$proj"/.opencode/agent/develop-*.md; rmdir "$proj/.opencode/agent" 2>/dev/null   # the folder of earlier versions
+  roles .opencode/agents md mode ;; esac
+case "$target" in codex|all) roles .codex/agents toml toml ;; esac
+case "$target" in gemini|all) put "$proj/GEMINI.md"; roles .gemini/agents md name ;; esac
 echo "Team installed in ${T#$proj/} ($(awk -F'"' '/"version"/{print $4}' "$T/version.json"))."

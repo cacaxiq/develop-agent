@@ -16,9 +16,13 @@ languages:
 
 team: []                   # roles this project uses; filled in with the architecture. Empty: every role
 
+targets: []                # where the product must run, e.g. [windows, macos, firefox]; each is proven from the
+                           # foundation on, and in every cycle
+
 cycle:
   mode: guided             # guided: waits at the points below | autonomous: runs to the finished product,
                            # stopping only for what a person alone can resolve
+  checks: by_risk          # by_risk: review and security when the risk asks for them | all: always the three
   max_qa_cycles: 5         # on reaching it, stop and ask for a human decision
   human_approval:          # points that wait for your "ok"
     - pitch
@@ -92,6 +96,8 @@ infra:
   iac:
 
 deploy:
+  delivery:                # how a person gets it: url | download | store. A download has one lasting public
+                           # address for the newest version (a release page), never a pipeline artifact
   continuous: true         # every commit on the delivery branch is published to the first environment
   branch:                  # delivery branch; empty: decided in the foundation phase
   environments:
@@ -110,7 +116,8 @@ budget:                    # token budget; empty limits mean no limit
   warn_at: 80              # percent at which the team warns you
   on_limit: ask            # ask: stop and ask you | stop: stop the run
 
-models:                    # a role asks for a tier; map tiers to the models of whatever tool you use
+models:                    # scripts/pick-model.sh gives each run the lightest tier that fits it, and a stronger one
+                           # when the work is sent back; here you map tiers to the models of whatever tool you use
   tiers:
     strong:                # e.g. claude-opus, gpt-5, deepseek-reasoner
     standard:              # e.g. claude-sonnet, deepseek-chat, a local model

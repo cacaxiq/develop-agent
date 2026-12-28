@@ -25,7 +25,8 @@ Unless `principles.tdd` is turned off, work in red → green → refactor: start
 - **Traceability.** Every business test names the criterion it covers (`S-001/AC-2`) in its name or in a comment. A criterion without a test is a criterion not met.
 - **Behavior, not implementation.** Test what the user or the caller observes.
 - **The happy path is not enough.** Cover errors, boundaries and denied permissions.
-- **Determinism.** No dependency on the clock, external network or execution order.
+- **Determinism.** No dependency on the clock, external network or execution order. Wait for the state a step means, never for a time: a test that passes here and fails on a slower or faster machine is wrong, not unlucky.
+- **Where it will run.** The suites run on every entry of `targets`, from the first cycle. A failure on one target is a defect until its cause is known; repeating it until it passes is not a cause.
 - **Never weaken a test to make it pass.** If the test is wrong, explain why in the delivery notes.
 - **Actually run them.** Report the command and the real result; do not claim "passes" without having run it.
 

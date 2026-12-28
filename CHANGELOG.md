@@ -4,7 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-28
+
+What the first full run on a real product taught.
+
+### Added
+- **Every coding agent, not one.** The installer has `codex` and `gemini` besides `copilot` and `opencode`, and writes the roles as subagents in the form each tool reads. The README says how to install in each, and `docs/harnesses.md` what was tried in it.
+- **Checks by risk.** A spec and its change record carry `low`, `medium` or `high`. The gate asks for the checks that risk needs: security at high, review at medium and high, QA always. With no risk recorded it asks for all, as before; `cycle.checks: all` or the policy keeps it so.
+- **The model of each run is chosen by a script** (`pick-model.sh`) from the role, the task and the risk, and goes one tier up when work is sent back. No limit of spending is set or proposed. The cost log and the report say the model.
+- **Somebody new in every cycle that shows something new** (`first-use`): a fresh agent with only the guide and the product.
+- **`targets`**: the systems, browsers and devices the product must run on, proven on the walking skeleton and in every cycle. A change does not close while one is missing.
+- **Records without hands** (`record.sh`): opens and closes change records, finding the commits, tasks and verdicts by itself. It refuses to close while something is missing.
+- **`deploy.delivery`**: a product to download gets a release page with one lasting address, checked from outside; never a pipeline artifact.
+
 ### Changed
+- OpenCode roles are in `.opencode/agents/`; the folder of earlier versions is cleaned on install.
+- The architecture is an index with one file for each topic, and each task names the sections to read.
+- An agent that has grown long is not continued; a second look reads the difference.
 - The bar under the mine has every spec, in the order they are built, with buttons and swipe. It stands at the one being built and follows the team, but stays where you left it while that one does not change.
 
 ### Fixed

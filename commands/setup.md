@@ -24,7 +24,7 @@ Create or update the user's preferences so they never have to repeat them to the
    - memory: the graph index tool (`graphify` by default — local and free; `none`; or another tool by name). Explain in one line that the memory itself is always plain Markdown in the repository, readable by Obsidian or any editor, and that the graph is an optional index on top. Check that the chosen tool is available and say how to install it if it is not;
    - languages: conversation, artifacts, code and commits;
    - git: whether to ask before commits and pushes; a pull request per spec or direct commits; who merges; the base branch; and the commit format;
-   - budget: a token limit for the project and per spec, the warning percentage, and what to do at the limit (ask or stop). Explain that it counts agent runs and is a lower bound;
+   - budget: only if the user wants a hard limit — tokens for the project and per spec, the warning percentage, and what to do at the limit (ask or stop). Explain that the team already picks the lightest model and the checks that fit, that a limit can stop work in the middle, and that the count is a lower bound;
    - models: which real model each tier (`strong`, `standard`, `light`) maps to, when the user is not on Claude Code or wants different ones;
    - any free-text instruction, saved under `notes`.
 3. Accept any technology the user names; the options you offer are suggestions, not a closed list.

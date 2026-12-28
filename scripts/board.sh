@@ -8,7 +8,7 @@
 #   board.sh skill <agent> <skill>       the skill the agent is using now
 #   board.sh resolve <finding number>
 #   board.sh approve <what> <approved|rejected> [note]   records who decided, in approvals.log
-#   board.sh cost <agent> <tokens> [reference]   records usage; exit 3 when a budget limit is reached
+#   board.sh cost <agent> <tokens> [reference] [model]   records usage; exit 3 when a budget limit is reached
 #   board.sh refresh
 #
 # POSIX sh and awk only. Data lives in plain text next to the records:
@@ -16,7 +16,7 @@
 #   .develop/board/agents.txt    name|status|doing
 #   .develop/board/findings.txt  number|open or closed|from|to|type|reference|summary
 #   .develop/board/skills.txt   time|agent|skill
-#   .develop/cost.log            time|agent|reference|tokens   (append-only)
+#   .develop/cost.log            time|agent|reference|tokens|model   (append-only; older lines have no model)
 
 D=.develop
 B=$D/board
@@ -82,9 +82,9 @@ case "$cmd" in
     printf '%s|%s|%s|%s|%s\n' "$(now)" "user" "team" "$what" "$what $dec by $(clean "$who")" >> "$D/activity.log"
     ;;
   cost)
-    [ $# -ge 2 ] || { echo "usage: board.sh cost <agent> <tokens> [reference]" >&2; exit 1; }
+    [ $# -ge 2 ] || { echo "usage: board.sh cost <agent> <tokens> [reference] [model]" >&2; exit 1; }
     case "$2" in ''|*[!0-9]*) echo "tokens must be a whole number" >&2; exit 1 ;; esac
-    printf '%s|%s|%s|%s\n' "$(now)" "$1" "$3" "$2" >> "$D/cost.log"
+    printf '%s|%s|%s|%s%s\n' "$(now)" "$1" "$3" "$2" "${4:+|$(clean "$4")}" >> "$D/cost.log"
     total=$(awk -F'|' '{ s += $4 } END { print s + 0 }' "$D/cost.log")
     spec=$(awk -F'|' -v r="$3" '$3 == r { s += $4 } END { print s + 0 }' "$D/cost.log")
     msg="Tokens: $total spent in the project"

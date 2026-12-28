@@ -36,6 +36,7 @@ Read `.develop/state.md` if it exists, then classify what the user said. Long or
 | "export this to Jira / Azure DevOps / Excel" | **Export** | follow `/develop:export` |
 | "do it all", "do not stop", "call me when it is ready" | **Autonomous** | set the grant and the finish line in `state.md` and follow "Autonomous mode" in `develop:orchestration` |
 | "run specs X to Y without stopping", "do the next three" | **Autonomy** | record the bounded grant in `state.md` |
+| "it is spending too much", "use cheaper models" | **Cost** | follow "Spending less without a limit" in `develop:orchestration`; show where it went with `/develop:report` |
 | "how much has this cost", "set a limit of…" | **Budget** | answer from `.develop/cost.log` per spec and per agent, or save the limit under `budget` in `.develop/config.yml` |
 | "always use…", "from now on…" | **Preference** | offer to save it under `notes` in `.develop/config.yml` (this project) or `~/.develop/preferences.yml` (every project) |
 | a question about the code or the product | **Question** | answer it; no record needed |
@@ -44,15 +45,15 @@ A request that arrives while a spec is in progress is queued in `state.md` for a
 
 ## 2. Every change gets a record
 
-Nothing is done loose. Before any work on a Feature, Fix or Tweak, create `.develop/changes/C-NNN-short-title.md` from `.develop/templates/change.md` with what was asked (in the user's words), why, and the lane. Then:
+Nothing is done loose. Before any work on a Feature, Fix or Tweak, open its record with `sh "${CLAUDE_PLUGIN_ROOT}/scripts/record.sh" open` (see "Records without hands" in `develop:orchestration`), with what was asked in the user's words and its risk. Then:
 
 - **Feature** — `develop:po` writes or updates the story and its acceptance criteria (restating first if the request is unclear); `develop:architect` writes the spec or specs with their dependencies and tasks, places them in `specs/plan.md`, and adds an ADR if a decision changed; then run the cycle in `/develop:cycle`.
 - **Fix** — `develop:qa` reproduces the problem from the user's report and records the steps; the owning dev fixes it test-first (a failing test that shows the bug, then the fix); then the cycle from "Verify" on. A fix that reveals a wrong requirement goes to `develop:po`.
-- **Tweak** — the owning dev makes the change; run "Verify"; `develop:qa` checks it in the running product. `develop:reviewer` and `develop:security` are skipped only when the change touches no logic, data, access control, dependency or configuration; say in the record that they were skipped and why.
+- **Tweak** — the owning dev makes the change; run "Verify"; `develop:qa` checks it in the running product. It is `low` risk only when it touches no logic, data, access control, dependency or configuration.
 
 If a "tweak" turns out to change behavior or scope, promote it to a Feature and say so.
 
-Close the record when the change is accepted: fill in what was done, the tasks, the commits, the verdicts with links to the reports, what was not verified, and where it is published. Append one line to `.develop/history.md`. Use `[[wikilinks]]` between records, as `develop:orchestration` describes.
+Close it with `record.sh close` when the change is accepted; it writes the trace and the history.
 
 ## 3. Keep the user informed without making them ask
 
