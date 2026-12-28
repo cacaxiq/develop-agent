@@ -18,6 +18,7 @@ What the first full run on a real product taught.
 - **`deploy.delivery`**: a product to download gets a release page with one lasting address, checked from outside; never a pipeline artifact.
 
 ### Changed
+- The README is a front page: the team at work, the product it built with its numbers and its cost, and how to install in each tool. The manual moved whole to `docs/guide.md`.
 - OpenCode roles are in `.opencode/agents/`; the folder of earlier versions is cleaned on install.
 - The architecture is an index with one file for each topic, and each task names the sections to read.
 - An agent that has grown long is not continued; a second look reads the difference.

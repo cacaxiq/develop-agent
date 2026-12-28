@@ -51,8 +51,8 @@ claude plugin validate .
 Then:
 
 - add a line under `## [Unreleased]` in `CHANGELOG.md`;
-- if you added an agent or a specialty, add it to the README and to the board's node list;
-- if you added a command, add it to the README table;
+- if you added an agent or a specialty, add it to `docs/guide.md` and to the board's node list;
+- if you added a command, add it to the table in `docs/guide.md`;
 - try the change in a real session with `claude --plugin-dir .`.
 
 ## Releasing

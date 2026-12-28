@@ -109,13 +109,30 @@ for path, text in texts.items():
         if not (ROOT / "templates" / ref).exists():
             err(f"{rel}: template {ref} does not exist")
 
-readme = (ROOT / "README.md").read_text(encoding="utf-8")
+readme = "\n".join((ROOT / p).read_text(encoding="utf-8") for p in ("README.md", "docs/guide.md"))
 for name in commands:
     if f"/{ns}:{name}" not in readme:
-        err(f"README.md: command /{ns}:{name} is not documented")
+        err(f"README.md or docs/guide.md: command /{ns}:{name} is not documented")
 for name in agents:
     if f"`{name}`" not in readme:
-        err(f"README.md: agent {name} is not documented")
+        err(f"README.md or docs/guide.md: agent {name} is not documented")
+
+# Every relative link and anchor of the pages people read
+def anchors(text):
+    return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.+)$", text, re.M)}
+
+
+for path in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+    text = path.read_text(encoding="utf-8")
+    for ref in re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|href)="([^"]+)"', text):
+        if re.match(r"[a-z]+:", ref):
+            continue
+        file, _, anchor = ref.partition("#")
+        target = (path.parent / file).resolve() if file else path
+        if not target.exists():
+            err(f"{path.relative_to(ROOT)}: broken link {ref}")
+        elif anchor and target.suffix == ".md" and anchor not in anchors(target.read_text(encoding="utf-8")):
+            err(f"{path.relative_to(ROOT)}: no such section {ref}")
 
 # Board shows every agent
 board = (ROOT / "board/index.html").read_text(encoding="utf-8")
@@ -126,7 +143,7 @@ if board_ids != roles:
     err(f"board/index.html: miners differ from the roles: {sorted(board_ids ^ roles)}")
 for name in specialties:
     if f"`{name}`" not in readme:
-        err(f"README.md: specialty {name} is not documented")
+        err(f"README.md or docs/guide.md: specialty {name} is not documented")
 
 role_skills = dict(re.findall(r"(\w+): \[([^\]]*)\]", board[board.index("var ROLE_SKILLS"):board.index("var SKILLS")]))
 for name, (fields, _) in agents.items():
