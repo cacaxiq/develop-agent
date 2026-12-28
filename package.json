@@ -1,0 +1,28 @@
+{
+  "name": "dsh-develop-agent",
+  "version": "1.0.0",
+  "description": "A full team of agents (PO, architect, specialist devs, reviewer, security, QA, infra and deploy) that takes an idea to a published product in cycles.",
+  "license": "MIT",
+  "author": "cacaxiq",
+  "homepage": "https://github.com/cacaxiq/develop-agent#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cacaxiq/develop-agent.git"
+  },
+  "keywords": ["dsh", "deepseek-harness", "agents", "workflow", "multi-agent", "qa", "security"],
+  "files": [
+    ".claude-plugin/plugin.json",
+    "agents",
+    "skills",
+    "commands",
+    "templates",
+    "scripts",
+    "board/index.html",
+    "dsh"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./dsh/cordis.patch.yml"
+    }
+  }
+}
