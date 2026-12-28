@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The picture of the product built with the team is in English, like everything else here.
+
 ## [1.0.0] - 2026-12-28
 
 What the first full run on a real product taught.

@@ -34,7 +34,8 @@ A single agent grades its own homework. This is a **team**, and nothing leaves u
 
 ## It has already built a real product
 
-<a href="https://github.com/cacaxiq/bank-classifier"><img src="docs/built-with-it.png" alt="Two screens of Bank Classifier: income and expenses by month, and spending by place. The data is invented." width="880"></a>
+<a href="https://github.com/cacaxiq/bank-classifier"><img src="docs/built-with-it.png" alt="Two screens of Bank Classifier: income and expenses by month, and the report of a month." width="880"></a><br>
+<sub>Two of its screens, translated for this page, with invented data. Today its interface is in Portuguese.</sub>
 
 [**Bank Classifier**](https://github.com/cacaxiq/bank-classifier) turns bank statements into a clear picture of where the money goes. One person described it, answered the questions at the start, and let the team work.
 
