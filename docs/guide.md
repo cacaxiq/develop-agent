@@ -70,7 +70,7 @@ Tell the team what you always work with and it stops asking. Preferences live in
 
 Three ways to create the file:
 
-1. **The form** — open the board and go to the Preferences tab. Tick the layers you build, pick from the lists (or "Decide per project", or type your own), and download the file.
+1. **The form** — open the board and go to the Preferences tab. Tick the layers you build, pick from the lists (or "Decide per project", or type your own), press **Download preferences.yml** and move the download to `~/.develop/preferences.yml`. The form cannot write there itself, and what you filled in is lost if you close the page first.
 2. **`/develop:setup`** — guided questions in the conversation.
 3. **By hand** — copy [templates/preferences.yml](../templates/preferences.yml).
 

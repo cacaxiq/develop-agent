@@ -126,6 +126,22 @@ I want an app where my barbershop's clients book a time.
 Ask me what you need, then do it all and call me when it is ready.
 ```
 
+### Your preferences, once
+
+Say what you always work with and the team stops asking. The file is `~/.develop/preferences.yml`, in your home folder (on Windows, `C:\Users\<you>\.develop\preferences.yml`), and it applies to every project. It does not exist until you create it:
+
+- **In Claude Code**, run `/develop:setup`: it asks and writes the file in the right place.
+- **In the board**, the Preferences tab only builds the file: a page in the browser cannot write to your home folder. Press **Download preferences.yml**, then move the download there:
+
+  ```bash
+  mkdir -p ~/.develop && mv ~/Downloads/preferences.yml ~/.develop/preferences.yml
+  ```
+
+  What you filled in is lost if you close the page before downloading.
+- **By hand**, copy [templates/preferences.yml](templates/preferences.yml) there and edit it.
+
+In any tool but Claude Code, this is also where you map the model tiers to models you have, under `models.tiers`. A project's `.develop/config.yml` wins over this file. More in the [guide](docs/guide.md#set-your-preferences-once).
+
 ## Is it for you?
 
 **Yes**, if you want a product and not a snippet, if a mistake costs you something, or if someone will ask who approved it and why.

@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The README says where `preferences.yml` lives and that the board's form only builds it: the file has to be downloaded and moved to `~/.develop/`.
+
 ## [1.0.1] - 2026-12-28
 
 ### Added
