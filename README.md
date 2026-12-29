@@ -119,12 +119,22 @@ If people in the project use different tools, use `all`: they work on the same r
 
 The command copies the team to `.develop/team/` and writes the files your tool reads. To update, `git pull` in the clone and run it again: it replaces only its own files and its own block in the instruction files. On Windows, run it in Git Bash. Gemini CLI asks you to approve the new roles the first time.
 
-### Then say this
+### Then start a project
+
+Open your agent in the project's folder, with `git init` already done, and say what you want:
 
 ```
 I want an app where my barbershop's clients book a time.
 Ask me what you need, then do it all and call me when it is ready.
 ```
+
+| Where | How to start | After that |
+|---|---|---|
+| **Claude Code** | `/develop:start <your idea>`, or just say it | plain conversation, or the `/develop:*` commands in the [guide](docs/guide.md) |
+| **DeepSeek Harness** | `/develop-team <your idea>`; the first time it installs the team into the project | plain conversation; `/develop-team` again if the agent does not pick the team up |
+| **Every other tool** | say it; the agent reads `AGENTS.md` | plain conversation |
+
+The `/develop:*` commands exist only in Claude Code. Everywhere, later sessions go on with "continue", "where are we?", "add export to PDF", "the login is broken" or "publish it".
 
 ### Your preferences, once
 
