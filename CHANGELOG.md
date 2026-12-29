@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+- The README says how to use the team, not only how to install it: starting in each tool (`/develop:start` in Claude Code, `/develop-team` in DeepSeek Harness, plain conversation in the others), taking over an existing project, day to day, and where everything is.
+- It tells `~/.develop/preferences.yml` from `.develop/config.yml`: whose each is, which wins, and that the board's form only builds the first, which has to be downloaded and moved to `~/.develop/`.
+
 ## [1.0.1] - 2026-12-28
 
 ### Added
