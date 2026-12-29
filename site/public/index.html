@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Develop Agent: one request in, a finished, checked product out</title>
+<meta name="description" content="A crew of AI specialists plans your product, builds it, attacks it, tries it and delivers it. The ones who check are never the ones who built. Plain files, MIT, for Claude Code, Copilot, OpenCode, Codex, Gemini CLI and Cursor.">
+<meta name="theme-color" content="#172131">
+<meta property="og:title" content="Develop Agent">
+<meta property="og:description" content="One request in. A finished, checked product out.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/img/mine-poster.webp">
+<link rel="icon" href="assets/img/gem.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="nav">
+  <div class="container nav-in">
+    <a class="brand" href="#top" aria-label="Develop Agent, to the top">
+      <svg class="brand-gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11L22 9 12 21 2 9z"/><path class="facet" d="M2 9h20M6.5 3 9 9l3 12 3-12 2.5-6M9 9l3-6 3 6"/></svg>
+      <span>Develop Agent</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#built">What it built</a>
+      <a href="#fit">Is it for you</a>
+      <a href="https://github.com/cacaxiq/develop-agent">GitHub</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="#install">Install</a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="container hero-head">
+    <h1>One request in. A finished, checked product out.</h1>
+    <div class="hero-side">
+      <p class="lead">A crew of AI specialists plans it, builds it, attacks it, tries it and delivers it. The ones who check are never the ones who built.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#install">Install the team</a>
+        <a class="btn btn-quiet" href="#built">See what it built</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <figure class="mine" id="mine">
+      <div class="mine-frame">
+        <img class="mine-poster" src="assets/img/mine-poster.webp" width="1800" height="802" alt="A quarry at night where each robot in an orange helmet is one agent of the team. Two plan at a drawing table, one prepares the ground, three dig a pink gem out of the rock, three inspect it, and one loads gems into a truck. A large diamond in the middle fills as the product gets done." fetchpriority="high">
+      </div>
+      <figcaption>
+        <span id="mine-note">The board every project gets, replaying an invented 60-second project.</span>
+        <a href="mine/#demo" id="mine-open">Open the board on its own</a>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="problem">
+  <div class="container">
+    <h2 class="head-wide">An AI writes code in minutes. Then you find out it was not finished.</h2>
+
+    <div class="exhibits">
+      <article class="exhibit ex-button">
+        <div class="ex-stage">
+          <button type="button" class="dud" id="dud">Save changes</button>
+          <p class="ex-read" id="dud-read" aria-live="polite">Go on, press it</p>
+        </div>
+        <h3>The button that does nothing</h3>
+      </article>
+
+      <article class="exhibit ex-total">
+        <div class="ex-stage">
+          <table class="receipt">
+            <tbody>
+              <tr><td>Haircut</td><td class="num">19.99</td></tr>
+              <tr><td>Beard trim</td><td class="num">12.50</td></tr>
+              <tr><td>Wax</td><td class="num">5.49</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><td>Total</td><td class="num"><span class="wrong">37.97</span></td></tr>
+            </tfoot>
+          </table>
+        </div>
+        <h3>The total that is wrong by a few cents</h3>
+      </article>
+
+      <article class="exhibit ex-test">
+        <div class="ex-stage">
+<pre class="code"><code>test("charges the card once", () =&gt; {
+  expect(true).toBe(true)
+})</code></pre>
+          <p class="ex-read ok">1 passed, 0 failed</p>
+        </div>
+        <h3>The test that passes because it checks nothing</h3>
+      </article>
+
+      <article class="exhibit ex-smaller">
+        <div class="ex-stage">
+          <p class="asked">Asked for: export as CSV, PDF and Excel</p>
+          <ul class="menu" aria-label="What was delivered">
+            <li>Export as CSV</li>
+            <li class="gone">Export as PDF</li>
+            <li class="gone">Export as Excel</li>
+          </ul>
+        </div>
+        <h3>The feature that quietly became smaller</h3>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="team">
+  <div class="container team">
+    <div class="team-text">
+      <h2>A single agent grades its own homework. This is a team.</h2>
+      <p class="lead">Nothing leaves until others, with other jobs and no part in writing it, have tried to break it.</p>
+
+      <dl class="rules">
+        <div>
+          <dt>It asks before it builds</dt>
+          <dd>A product owner tells you what it understood, and gives an honest go or no-go.</dd>
+        </div>
+        <div>
+          <dt>It checks like it means it</dt>
+          <dd>QA uses the running product. Security attacks it. Somebody who has never seen it tries it with only the guide.</dd>
+        </div>
+        <div>
+          <dt>It sends work back</dt>
+          <dd>A finding is not a note at the end. It goes to whoever owns it, and the checks run again.</dd>
+        </div>
+        <div>
+          <dt>Its gate is a script</dt>
+          <dd>No AI decides that it is good enough. A program reads the verdicts: one missing, no delivery.</dd>
+        </div>
+        <div>
+          <dt>It leaves everything written</dt>
+          <dd>What you asked, what was decided, what changed, who checked it: Markdown, in your repository.</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="gate" id="gate">
+      <h3>Try the gate</h3>
+      <p class="gate-hint">Change a verdict and the script answers. This is its real output.</p>
+      <div class="gate-rows" id="gate-rows">
+        <div class="gate-row" data-file="verify.md" data-ok="PASSED">
+          <span class="gate-who">Tests and build</span>
+          <button type="button" class="verdict" data-state="ok" aria-label="Tests and build: passed. Change the verdict">passed</button>
+        </div>
+        <div class="gate-row" data-file="review.md" data-ok="APPROVED">
+          <span class="gate-who">Reviewer</span>
+          <button type="button" class="verdict" data-state="ok" aria-label="Reviewer: approved. Change the verdict">approved</button>
+        </div>
+        <div class="gate-row" data-file="security.md" data-ok="APPROVED">
+          <span class="gate-who">Security</span>
+          <button type="button" class="verdict" data-state="no" aria-label="Security: rejected. Change the verdict">rejected</button>
+        </div>
+        <div class="gate-row" data-file="qa.md" data-ok="APPROVED">
+          <span class="gate-who">QA</span>
+          <button type="button" class="verdict" data-state="ok" aria-label="QA: approved. Change the verdict">approved</button>
+        </div>
+        <div class="gate-row" data-file="first-use.md" data-ok="APPROVED">
+          <span class="gate-who">Somebody new</span>
+          <button type="button" class="verdict" data-state="ok" aria-label="Somebody new: approved. Change the verdict">approved</button>
+        </div>
+      </div>
+<pre class="term" id="gate-out" aria-live="polite"><code>$ sh scripts/check-cycle.sh 03
+OK       .develop/cycles/03/verify.md (VERDICT: PASSED)
+OK       .develop/cycles/03/review.md (VERDICT: APPROVED)
+BLOCKED  .develop/cycles/03/security.md (VERDICT: REJECTED)
+OK       .develop/cycles/03/qa.md (VERDICT: APPROVED)
+OK       .develop/cycles/03/first-use.md (VERDICT: APPROVED)
+Cycle 03: gate NOT passed.</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="built">
+  <div class="container">
+    <div class="built-head">
+      <h2>It has already built a real product</h2>
+      <p class="lead"><a href="https://github.com/cacaxiq/bank-classifier">Bank Classifier</a> turns bank statements into a clear picture of where the money goes. One person described it, answered the questions at the start, and let the team work.</p>
+    </div>
+
+    <figure class="built-shot">
+      <a href="https://github.com/cacaxiq/bank-classifier"><img src="assets/img/bank-classifier.webp" width="3200" height="1640" loading="lazy" alt="Two screens of Bank Classifier: income and expenses by month, and the report of one month."></a>
+      <figcaption>Two of its screens, translated for this page, with invented data. Today its interface is in Portuguese.</figcaption>
+    </figure>
+
+    <dl class="figures">
+      <div>
+        <dt class="num">~24 hours</dt>
+        <dd>from the first commit to the final version</dd>
+      </div>
+      <div>
+        <dt class="num">22 specs, 86 criteria</dt>
+        <dd>every acceptance criterion with a test that names it</dd>
+      </div>
+      <div>
+        <dt class="num">3 machines</dt>
+        <dd>the file people download was tested on Windows and on both kinds of Mac</dd>
+      </div>
+      <div>
+        <dt class="num">88 problems</dt>
+        <dd>found and dealt with by its own checks before delivery, 6 of them serious</dd>
+      </div>
+    </dl>
+
+    <div class="built-notes">
+      <div>
+        <h3>One of the six</h3>
+        <p>A certain kind of file lost the cents of every amount, without a word. All the tests were green. The reviewer found it by trying to break it.</p>
+      </div>
+      <div>
+        <h3>What it cost, too</h3>
+        <p>At least 29 million tokens, all on the strongest model. Version 1.0 is what we learned from that: it picks the lightest model that fits each task and asks only for the checks a change needs. How much that saves has not been measured yet.</p>
+        <p>Everything, mistakes included, is <a href="https://github.com/cacaxiq/bank-classifier/tree/main/.develop">in the open</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="how-head">
+      <h2>How it works</h2>
+      <p class="lead">You never memorize a command. Say “continue”, “the login is broken”, “where are we?” or “publish it”, and the team knows what to do.</p>
+    </div>
+
+    <div class="stations" id="stations">
+      <div class="rail" role="tablist" aria-label="The stops of a product, in order">
+        <button type="button" role="tab" id="st-tab-plan" aria-controls="st-plan" aria-selected="true" class="stop"><span class="stop-n num">1</span><span class="stop-name">Plan</span></button>
+        <button type="button" role="tab" id="st-tab-foundation" aria-controls="st-foundation" aria-selected="false" tabindex="-1" class="stop"><span class="stop-n num">2</span><span class="stop-name">Foundation</span></button>
+        <button type="button" role="tab" id="st-tab-build" aria-controls="st-build" aria-selected="false" tabindex="-1" class="stop"><span class="stop-n num">3</span><span class="stop-name">Build</span></button>
+        <button type="button" role="tab" id="st-tab-check" aria-controls="st-check" aria-selected="false" tabindex="-1" class="stop"><span class="stop-n num">4</span><span class="stop-name">Check</span></button>
+        <button type="button" role="tab" id="st-tab-deliver" aria-controls="st-deliver" aria-selected="false" tabindex="-1" class="stop"><span class="stop-n num">5</span><span class="stop-name">Delivered</span></button>
+      </div>
+      <p class="back-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a4 4 0 0 1-4 4H5m4-4-4 4 4 4"/></svg>What Check refuses goes back to Build, and is checked again</p>
+
+      <div class="station" role="tabpanel" id="st-plan" aria-labelledby="st-tab-plan">
+        <img src="assets/img/station-plan.webp" width="1200" height="893" loading="lazy" alt="Two robots lean over a blue drawing table at the edge of the quarry.">
+        <div class="station-text">
+          <h3>Say what you want, in your own words</h3>
+          <p>The product owner asks what is missing, once, tells you what it understood and gives an honest go or no-go. The architect turns it into small steps, in order, each with what “done” means.</p>
+          <p class="you">You approve the plan, or say “do it all and call me when it is ready”.</p>
+          <p class="crew">Product owner, architect</p>
+        </div>
+      </div>
+
+      <div class="station" role="tabpanel" id="st-foundation" aria-labelledby="st-tab-foundation">
+        <img src="assets/img/station-foundation.webp" width="1200" height="893" loading="lazy" alt="One robot shovels earth beside a survey line, preparing the ground.">
+        <div class="station-text">
+          <h3>The ground comes before the first feature</h3>
+          <p>Infra sets up a build anyone can repeat, the pipeline and the environments. Deploy proves that a commit reaches a running environment, and security audits the design before anything is built on it.</p>
+          <p class="you">You answer once where it should run. Nothing is asked twice.</p>
+          <p class="crew">Infra, deploy, security</p>
+        </div>
+      </div>
+
+      <div class="station" role="tabpanel" id="st-build" aria-labelledby="st-tab-build">
+        <img src="assets/img/station-build.webp" width="1200" height="893" loading="lazy" alt="Three robots work a rock with a pick, a compass and a brush, and a pink gem shows inside it.">
+        <div class="station-text">
+          <h3>Each step goes to the specialist that owns it</h3>
+          <p>Back end, front end, database, mobile, desktop or UX: one task at a time, written test first. Every finished step is a gem on the board.</p>
+          <p class="you">You watch the mine, or come back when it calls you.</p>
+          <p class="crew">The developers, one per specialty</p>
+        </div>
+      </div>
+
+      <div class="station" role="tabpanel" id="st-check" aria-labelledby="st-tab-check">
+        <img src="assets/img/station-check.webp" width="1200" height="893" loading="lazy" alt="Three robots inspect gems: one through a magnifying glass, one with a clipboard, one on a pair of scales.">
+        <div class="station-text">
+          <h3>Others try to break it</h3>
+          <p>The reviewer reads the change. Security attacks it. QA uses the running product. Somebody who has never seen it tries it with only the guide. A finding goes to whoever owns it, and the checks run again.</p>
+          <p class="you">You are told what was found and what was done about it.</p>
+          <p class="crew">Reviewer, security, QA, somebody new</p>
+        </div>
+      </div>
+
+      <div class="station" role="tabpanel" id="st-deliver" aria-labelledby="st-tab-deliver">
+        <img src="assets/img/station-deliver.webp" width="1200" height="893" loading="lazy" alt="A robot wheels gems out of a vault into an orange truck.">
+        <div class="station-text">
+          <h3>The product goes where people can get it</h3>
+          <p>A script reads the verdicts. With every one in place, deploy publishes the product on the systems you said it must run on, checks that it is healthy and keeps a way back.</p>
+          <p class="you">You get the product, and the record of who checked what.</p>
+          <p class="crew">Deploy</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-raised" id="install">
+  <div class="container">
+    <div class="install-head">
+      <h2>Install</h2>
+      <p class="lead">Plain files. No server, no account, no lock-in. You need a coding agent, Git and a POSIX shell. There is nothing to npm install.</p>
+    </div>
+
+    <div class="tools" id="tools">
+      <div class="tool-tabs" role="tablist" aria-label="Your tool">
+        <button type="button" role="tab" id="tool-tab-claude" aria-controls="tool-claude" aria-selected="true">Claude Code</button>
+        <button type="button" role="tab" id="tool-tab-copilot" aria-controls="tool-copilot" aria-selected="false" tabindex="-1">GitHub Copilot</button>
+        <button type="button" role="tab" id="tool-tab-opencode" aria-controls="tool-opencode" aria-selected="false" tabindex="-1">OpenCode</button>
+        <button type="button" role="tab" id="tool-tab-codex" aria-controls="tool-codex" aria-selected="false" tabindex="-1">OpenAI Codex</button>
+        <button type="button" role="tab" id="tool-tab-gemini" aria-controls="tool-gemini" aria-selected="false" tabindex="-1">Gemini CLI</button>
+        <button type="button" role="tab" id="tool-tab-dsh" aria-controls="tool-dsh" aria-selected="false" tabindex="-1">DeepSeek Harness</button>
+        <button type="button" role="tab" id="tool-tab-agents" aria-controls="tool-agents" aria-selected="false" tabindex="-1">Cursor and others</button>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-claude" aria-labelledby="tool-tab-claude">
+        <h3>Claude Code</h3>
+        <p>The roles run as subagents, with hooks and <code>/develop:*</code> shortcuts. Inside Claude Code, run these two commands, then check the installation.</p>
+        <div class="cmd"><pre><code>/plugin marketplace add cacaxiq/develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>/plugin install develop@develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>/develop:doctor</code></pre></div>
+        <p class="fine">To update later: <code>/plugin marketplace update develop-agent</code>. To remove: <code>/plugin uninstall develop@develop-agent</code>.</p>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-copilot" aria-labelledby="tool-tab-copilot">
+        <h3>GitHub Copilot</h3>
+        <p>In VS Code, the CLI and GitHub.com. The roles run as custom agents, in <code>.github/agents/</code>. Clone this repository once, then install the team into your project.</p>
+        <div class="cmd"><pre><code>git clone https://github.com/cacaxiq/develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>sh develop-agent/scripts/install.sh copilot <span class="path">/path/to/your/project</span></code></pre></div>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-opencode" aria-labelledby="tool-tab-opencode">
+        <h3>OpenCode</h3>
+        <p>With any provider, local models too. The roles run as subagents, in <code>.opencode/agents/</code>. Clone this repository once, then install the team into your project.</p>
+        <div class="cmd"><pre><code>git clone https://github.com/cacaxiq/develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>sh develop-agent/scripts/install.sh opencode <span class="path">/path/to/your/project</span></code></pre></div>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-codex" aria-labelledby="tool-tab-codex">
+        <h3>OpenAI Codex</h3>
+        <p>The roles run as custom agents, in <code>.codex/agents/</code>. Clone this repository once, then install the team into your project.</p>
+        <div class="cmd"><pre><code>git clone https://github.com/cacaxiq/develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>sh develop-agent/scripts/install.sh codex <span class="path">/path/to/your/project</span></code></pre></div>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-gemini" aria-labelledby="tool-tab-gemini">
+        <h3>Gemini CLI</h3>
+        <p>The roles run as subagents, in <code>.gemini/agents/</code>. Gemini CLI asks you to approve the new roles the first time. Clone this repository once, then install the team into your project.</p>
+        <div class="cmd"><pre><code>git clone https://github.com/cacaxiq/develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>sh develop-agent/scripts/install.sh gemini <span class="path">/path/to/your/project</span></code></pre></div>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-dsh" aria-labelledby="tool-tab-dsh">
+        <h3>DeepSeek Harness</h3>
+        <p>One skill installs the team in the project, and it then runs from <code>AGENTS.md</code>. From the command line:</p>
+        <div class="cmd"><pre><code>dsh plugin --profile &lt;name&gt; add github:cacaxiq/develop-agent</code></pre></div>
+        <p>Or, from Discover, turn on Custom plugin indexes under Plugins, choose Add index source and enter this address:</p>
+        <div class="cmd"><pre><code>https://github.com/cacaxiq/develop-agent</code></pre></div>
+      </div>
+
+      <div class="tool" role="tabpanel" id="tool-agents" aria-labelledby="tool-tab-agents">
+        <h3>Cursor, Windsurf, Zed and any other that reads AGENTS.md</h3>
+        <p>One role at a time, or with the subagents of the tool. Clone this repository once, then install the team into your project.</p>
+        <div class="cmd"><pre><code>git clone https://github.com/cacaxiq/develop-agent</code></pre></div>
+        <div class="cmd"><pre><code>sh develop-agent/scripts/install.sh agents-md <span class="path">/path/to/your/project</span></code></pre></div>
+      </div>
+
+      <div class="tool-foot" id="tool-foot">
+        <label class="path-field" for="project-path">Your project folder, to fill it into the command
+          <input id="project-path" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="/path/to/your/project">
+        </label>
+        <p class="fine">If people in the project use different tools, use <code>all</code> in place of the word of your tool: they work on the same records. To update, <code>git pull</code> in the clone and run the command again. It replaces only its own files. On Windows, run it in Git Bash.</p>
+      </div>
+    </div>
+
+    <div class="say">
+      <h3>Then say this</h3>
+      <div class="cmd cmd-say"><pre><code>I want an app where my barbershop's clients book a time.
+Ask me what you need, then do it all and call me when it is ready.</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fit">
+  <div class="container fit">
+    <h2>Is it for you?</h2>
+    <div class="fit-yes">
+      <h3>Yes</h3>
+      <p>If you want a product and not a snippet, if a mistake costs you something, or if someone will ask who approved it and why.</p>
+    </div>
+    <div class="fit-no">
+      <h3>No</h3>
+      <p>If you need a quick script. This is more process than that deserves, and it spends more tokens than a single agent.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="more">
+  <div class="container">
+    <h2>Go further</h2>
+    <ul class="more">
+      <li><a href="https://github.com/cacaxiq/develop-agent/blob/main/docs/guide.md">Guide</a><span>First run step by step, day to day, the board, preferences, commands, questions</span></li>
+      <li><a href="https://github.com/cacaxiq/develop-agent/blob/main/docs/harnesses.md">Every tool, every model</a><span>What was tested in each, local models, how models are chosen</span></li>
+      <li><a href="https://github.com/cacaxiq/develop-agent/blob/main/docs/workflow.md">Workflow</a><span>The gates, the evidence, the limits of both</span></li>
+      <li><a href="https://github.com/cacaxiq/develop-agent/blob/main/docs/guide.md#for-organizations">For organizations</a><span>A policy above everyone, approvals, an audit with no AI in it, Azure DevOps and Jira</span></li>
+    </ul>
+    <p class="version">Version 1.0. The full run above was in Claude Code, with the version before this one. In the other tools the installation was checked and a whole project has not been run yet: here is <a href="https://github.com/cacaxiq/develop-agent/blob/main/docs/harnesses.md#what-has-been-tested">the exact list</a>. Tell us how yours goes.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <p class="foot-brand">Develop Agent</p>
+    <p class="foot-line">Pull requests are welcome and go to the develop branch. Every change is reviewed by the maintainer.</p>
+    <nav class="foot-links" aria-label="Project">
+      <a href="https://github.com/cacaxiq/develop-agent">GitHub</a>
+      <a href="https://github.com/cacaxiq/develop-agent/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/cacaxiq/develop-agent/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/cacaxiq/develop-agent/blob/main/SECURITY.md">Report a vulnerability</a>
+      <a href="https://github.com/cacaxiq/develop-agent/blob/main/LICENSE">MIT license</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

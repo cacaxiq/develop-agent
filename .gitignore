@@ -1,1 +1,4 @@
 .DS_Store
+site/public/mine/
+node_modules/
+.wrangler/
