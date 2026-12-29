@@ -119,28 +119,80 @@ If people in the project use different tools, use `all`: they work on the same r
 
 The command copies the team to `.develop/team/` and writes the files your tool reads. To update, `git pull` in the clone and run it again: it replaces only its own files and its own block in the instruction files. On Windows, run it in Git Bash. Gemini CLI asks you to approve the new roles the first time.
 
-### Then start a project
+## How to use it
 
-Open your agent in the project's folder, with `git init` already done, and say what you want:
+### Start a new project
 
-```
-I want an app where my barbershop's clients book a time.
-Ask me what you need, then do it all and call me when it is ready.
-```
+1. Create the folder and run `git init` in it. The team commits every change.
+2. Open your agent in that folder and say what you want:
+
+   ```
+   I want an app where my barbershop's clients book a time.
+   Ask me what you need, then do it all and call me when it is ready.
+   ```
 
 | Where | How to start | After that |
 |---|---|---|
-| **Claude Code** | `/develop:start <your idea>`, or just say it | plain conversation, or the `/develop:*` commands in the [guide](docs/guide.md) |
+| **Claude Code** | `/develop:start <your idea>`, or just say it | plain conversation, or the `/develop:*` [commands](docs/guide.md#commands) |
 | **DeepSeek Harness** | `/develop-team <your idea>`; the first time it installs the team into the project | plain conversation; `/develop-team` again if the agent does not pick the team up |
 | **Every other tool** | say it; the agent reads `AGENTS.md` | plain conversation |
 
-The `/develop:*` commands exist only in Claude Code. Everywhere, later sessions go on with "continue", "where are we?", "add export to PDF", "the login is broken" or "publish it".
+The `/develop:*` commands exist only in Claude Code. In the other tools, ask for the same thing in words.
 
-### Your preferences, once
+What happens next, and what you are asked:
 
-Say what you always work with and the team stops asking. The file is `~/.develop/preferences.yml`, in your home folder (on Windows, `C:\Users\<you>\.develop\preferences.yml`), and it applies to every project. It does not exist until you create it:
+| # | Step | The team | You |
+|---|---|---|---|
+| 1 | Understanding | restates the idea and asks what changes the product | answer |
+| 2 | Pitch | research, go or no-go, requirements and stories | approve or send back |
+| 3 | Architecture | the design and the technology, audited by security | choose when asked, approve |
+| 4 | Specs | small ordered steps | approve the order |
+| 5 | Foundation | a running skeleton, the pipeline, the first environment | say where it is published |
+| 6 | Cycles | for each spec: build, check, review, security, QA, publish | approve each plan, or grant a run |
+| 7 | Release | a release audit, then production | confirm |
 
-- **In Claude Code**, run `/develop:setup`: it asks and writes the file in the right place.
+The first steps take time and tokens before any code is written. [Each step in detail](docs/guide.md#your-first-run-step-by-step).
+
+### Take over a project that already exists
+
+Open your agent in the repository and say *"take over this repository"*; in Claude Code, `/develop:adopt` does the same. The team reads the code before changing anything. It writes down the architecture as it is, the stories the product already fulfils and what passes and fails today, all marked as inferred for you to confirm. It also creates `.develop/config.yml` with the stack it found. New work is planned on top.
+
+### Day to day
+
+Say it as you would to a colleague:
+
+| You say | The team |
+|---|---|
+| "continue" | resumes from where it stopped, also after a closed session |
+| "add export to PDF" | opens a change record, writes the story and the spec, runs the cycle |
+| "the login is broken" | reproduces it, fixes it test-first, runs the checks |
+| "where are we?" | answers from the records |
+| "run the next three specs without stopping" | works without asking, within that limit |
+| "publish it" | runs the gate and the release |
+| "show me the board" | opens `.develop/board/index.html`, a page with the team at work and every record |
+| "how much has this cost?" | reports tokens for each spec and agent |
+
+[The whole list](docs/guide.md#working-with-the-team-day-to-day).
+
+### The two settings files
+
+They have the same kind of fields on purpose: one is yours, the other is the project's, and the project's wins field by field. Neither is a copy of the other.
+
+| | `~/.develop/preferences.yml` | `.develop/config.yml` |
+|---|---|---|
+| **Whose** | yours, in your home folder | the project's, inside the repository |
+| **Applies to** | every project of yours | that project only |
+| **In Git** | no | yes, shared by everyone on the project |
+| **Created by** | you, in one of the ways below | the team, when it starts or takes over the project |
+| **For** | what you always use, so the team stops asking | what was decided for this project; what the agents read as they work |
+
+- **When they differ**, the order is: the organization's `policy.yml`, then `config.yml`, then `preferences.yml`, then the architect's decision. An empty field lets the next one decide.
+- **Only in `config.yml`**: the project's name, where the product must run, the cycle and its approval points, the build, lint and test commands, the approval of dependencies, the environments.
+- **You need neither to begin.** A project works with `config.yml` alone, and the team writes that one.
+
+`preferences.yml` does not exist until you create it. On Windows it is `C:\Users\<you>\.develop\preferences.yml`.
+
+- **In Claude Code**, run `/develop:setup`: it asks and writes the file in the right place. `/develop:setup project` does the same for `config.yml`.
 - **In the board**, the Preferences tab only builds the file: a page in the browser cannot write to your home folder. Press **Download preferences.yml**, then move the download there:
 
   ```bash
@@ -148,9 +200,22 @@ Say what you always work with and the team stops asking. The file is `~/.develop
   ```
 
   What you filled in is lost if you close the page before downloading.
-- **By hand**, copy [templates/preferences.yml](templates/preferences.yml) there and edit it.
+- **By hand**, copy [templates/preferences.yml](templates/preferences.yml) there and edit it. For a project, edit `.develop/config.yml`; its fields are in [templates/config.yml](templates/config.yml).
 
-In any tool but Claude Code, this is also where you map the model tiers to models you have, under `models.tiers`. A project's `.develop/config.yml` wins over this file. More in the [guide](docs/guide.md#set-your-preferences-once).
+In any tool but Claude Code, map the model tiers (`strong`, `standard`, `light`) to models you have, under `models.tiers` in either file. [Every field](docs/configuration.md).
+
+### Where everything is
+
+All of it is in `.develop/` in your repository, in plain text, versioned with the code: `config.yml`, the stories, the specs, the tasks, one change record for each feature or fix, the reports of each cycle, the approvals, the cost, and `state.md`, which is how the team resumes. [The whole tree](docs/guide.md#what-ends-up-in-your-repository).
+
+### When something goes wrong
+
+- **The session ended in the middle:** open the agent in the same folder and say "continue".
+- **It asks too much:** that is the start. After the architecture is approved, grant a run.
+- **A check keeps failing:** ask "why is SP-003 blocked?".
+- **The setup looks wrong:** in Claude Code, run `/develop:doctor`.
+
+[More questions](docs/guide.md#questions-and-problems).
 
 ## Is it for you?
 
